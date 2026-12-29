@@ -54,6 +54,8 @@ const expressionSlots = {
   round: [["value"]],
   count: [[]],
   each: [["items"], ["return"]],
+  filter: [["items"], ["where"]],
+  sort: [["items"], ["by", 0, "value"]],
   transform: [["value"]],
 };
 
@@ -119,7 +121,7 @@ const numeric = [
   "round",
   "count",
 ];
-const computedList = [...dynamic, "each"];
+const computedList = [...dynamic, "each", "filter", "sort"];
 const list = [...computedList, "list"];
 const allowed: Record<string, string[]> = {
   $and: computedList,
@@ -130,6 +132,10 @@ const allowed: Record<string, string[]> = {
   "$if.condition": boolean,
   "$lookup.in": [...dynamic, "structure", "literal"],
   "$lookup.value": [...dynamic, "string"],
+  "$filter.where": boolean,
+  "$filter.items": list,
+  "$sort.items": list,
+  "$sort.by.0.value": [...numeric, "string"],
   "$each.items": list,
   $count: list,
   $multiply: computedList,

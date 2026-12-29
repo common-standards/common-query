@@ -7,6 +7,8 @@ import { isDataObject } from "./value.js";
 import type { Transform, Transforms } from "./transform.js";
 
 const supportedFeatures = new Set([
+  "filter",
+  "sort",
   "computed-boolean-lists",
   "typed-comparisons",
 ]);

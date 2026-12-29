@@ -11,6 +11,29 @@ test("like matches Unicode code points and escaped wildcards", () => {
   expect(match("A%")).toEqual({ present: true, value: false });
   expect(() => match("a\\")).toThrow(/escape/);
 });
+test("sort breaks ties in order and puts null and missing last", () => {
+  const input = [
+    { a: null, b: 2 },
+    { a: 3, b: 2 },
+    { a: 3, b: 1 },
+    { b: 3 },
+    { a: 2, b: 0 },
+  ];
+  expect(
+    run(
+      {
+        $sort: {
+          items: { $get: "$$INPUT" },
+          by: [
+            { value: { $get: "a" }, order: "desc" },
+            { value: { $get: "b" } },
+          ],
+        },
+      },
+      input,
+    ),
+  ).toEqual({ present: true, value: [2, 1, 4, 0, 3].map((i) => input[i]) });
+});
 test("literal dollar keys do not change scope", () => {
   expect(
     run(

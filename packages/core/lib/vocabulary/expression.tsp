@@ -27,5 +27,7 @@ union Expression {
   Round,
   Count,
   Each,
+  Filter,
+  Sort,
   Transform,
 }

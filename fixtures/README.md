@@ -5,8 +5,8 @@
   - [`invalid/`](evaluation/invalid/) pairs evaluator calls with expected errors, such as [a missing required transform](evaluation/invalid/missing-transform.json).
   - [`proposed/`](evaluation/proposed/README.md) records example inputs and expected behavior for capabilities still under design.
 - [`schema/`](schema/) exercises the generated query schema.
-  - [`valid/`](schema/valid/README.md) provides one sample per keyword, such as [`$literal`](schema/valid/literal.json). The TypeSpec suite also nests these samples in expression arguments.
-  - [`invalid/`](schema/invalid/README.md) covers rejection cases such as [malformed `$literal` syntax](schema/invalid/literal.json) and [a bare expression without the query wrapper](schema/invalid/array-at-root.json).
+  - [`valid/`](schema/valid/README.md) provides one sample per keyword, such as [`$filter`](schema/valid/filter.json). The TypeSpec suite also nests these samples in expression arguments.
+  - [`invalid/`](schema/invalid/README.md) covers rejection cases such as [malformed `$filter` syntax](schema/invalid/filter.json) and [a bare expression without the query wrapper](schema/invalid/array-at-root.json).
 - [`codecs/`](codecs/) exercises data decoding independently of queries. The [basic case](codecs/README.md) also checks JSON and YAML parity in TypeScript.
 
 ## Add an evaluation example

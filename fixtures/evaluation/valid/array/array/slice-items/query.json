@@ -1,0 +1,35 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Take a range of array items"
+  },
+  "query": {
+    "$filter": {
+      "items": {
+        "$get": "$$INPUT"
+      },
+      "where": {
+        "$and": [
+          {
+            "$is": {
+              "left": {
+                "$get": "$$INDEX"
+              },
+              "operator": "gte",
+              "right": 1
+            }
+          },
+          {
+            "$is": {
+              "left": {
+                "$get": "$$INDEX"
+              },
+              "operator": "lt",
+              "right": 3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

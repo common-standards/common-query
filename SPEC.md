@@ -149,16 +149,16 @@ Arithmetic accepts numbers and decimal strings. Empty strings are invalid. Each 
 ```
 
 - A path is field names joined by `.`, read from the current scope.
-- A path never crosses a list. `[i]` selects one item and the path can go on (`sites[0].name`, `codes[-1]`).
+- A path never crosses a list. `[i]` selects one item and the path can go on (`sites[0].name`, `codes[-1]`). Use `$filter` with `$$INDEX` to select a range.
 - Use `$each` to map a list's items: `{ "$each": { "items": { "$get": "lines" }, "return": { "$get": "amount" } } }`.
-- `$each` opens a scope per item. Its `items` expression is evaluated in the enclosing scope, and `return` is evaluated in each item's scope.
+- `$each`, `$filter`, and `$sort` open a scope per item. Their `items` expressions are evaluated in the enclosing scope, and `return`, `where`, and `by` are evaluated in each item's scope.
 
 **Scope references.** A plain field path reads from the current scope. A named scope can also be used alone to read that entire value, or followed by path steps to read part of it.
 
 | Reference | Reads |
 |---|---|
-| `$$CURRENT` | The current value. It starts as the input and becomes the current item inside `$each`. |
-| `$$INPUT` | The original input, including from inside a nested `$each`. |
+| `$$CURRENT` | The current value. It starts as the input and becomes the current item inside `$each`, `$filter`, or `$sort`. |
+| `$$INPUT` | The original input, including from inside a nested `$each`, `$filter`, or `$sort`. |
 | `$$INDEX` | The zero-based position in the innermost collection. Missing outside a collection. |
 | `$$TARGET` | Proposed. The output values in a query that supports target references. |
 | `$$DATA` | Reserved. Reference data provided by the caller. |
@@ -199,6 +199,8 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 | `$round` | `{ value, places? }` | Rounded with ties away from zero to `places` (default 0) |
 | `$count` | An expression that evaluates to a list | The array length, including entries that are null or empty |
 | `$each` | `{ items, return? }` | A list: `return` once per item, in its scope, or the items themselves |
+| `$filter` | `{ items, where }` | The original items for which `where` evaluates to true, in input order |
+| `$sort` | `{ items, by? }` | Supply a nonempty list of `{ value, order? }` criteria. Ascending by default. Null and missing tie for last in either direction. Equal keys retain input order. |
 | `$transform` | `{ name, value, params? }` | The value, changed by a transform the program registered |
 
 Use `$$INDEX` for collection positions. Arithmetic or a transform can derive other numbering formats.
@@ -212,7 +214,11 @@ returned unchanged. Use `else` for expression fallbacks consistently with
 `$if`. Future shared data and document constants can supply the dictionary
 through their ordinary references.
 
-`$each` preserves an empty input array as an empty result, and a missing source produces no value. `$and` of an empty array is true, and `$or` of an empty array is false.
+To count only matching items, pass a `$filter` expression to `$count`.
+
+`$each`, `$filter`, and `$sort` preserve an empty input array as an empty result, and a missing source produces no value. A filter predicate must return a boolean or missing. `$and` of an empty array is true, and `$or` of an empty array is false.
+
+The draft `$sort` supports one key per item. Keys must be all numbers or all strings. Numbers sort numerically and strings sort by Unicode code point. Missing keys, null keys, and mixed key types produce an error. An empty list returns an empty list. A global sort may need the full collection before it can return a result.
 
 Arithmetic is intended to use exact decimal values. A numeric input can be represented as a JSON number or, where an operator accepts it, as a decimal string to preserve precision.
 

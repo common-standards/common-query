@@ -8,6 +8,7 @@ These cases cover malformed expressions and bare expressions that require a wrap
 - [`divide`](divide.json) — The divisor argument is required.
 - [`each`](each.json) — The source list expression is required even when a map expression is present.
 - [`exists`](exists.json) — An existence check takes an expression, so an unknown nested operator is rejected.
+- [`filter`](filter.json) — Filter requires both items and a predicate expression.
 - [`get`](get.json) — A field path must be a non-empty string.
 - [`if`](if.json) — A conditional expression requires a condition. This case supplies only the then branch.
 - [`is`](is.json) — The comparison operator must be one of the vocabulary's comparison tokens. The token => is rejected.
@@ -19,6 +20,7 @@ These cases cover malformed expressions and bare expressions that require a wrap
 - [`not`](not.json) — Negation takes an expression. Its nested field reference has an invalid numeric path.
 - [`or`](or.json) — The operand must be a valid expression. Boolean item types are checked separately from expression syntax.
 - [`round`](round.json) — The optional places argument must be an integer.
+- [`sort`](sort.json) — Sort requires items and accepts ascending or descending order.
 - [`subtract`](subtract.json) — The amounts argument must be a list of expressions. A single number is rejected.
 - [`sum`](sum.json) — A sum accepts a list expression. This case supplies an unknown operator.
 - [`transform`](transform.json) — The transform name must be a non-empty string.

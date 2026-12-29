@@ -50,7 +50,7 @@ models directly. The TypeSpec JSON Schema emitter generates the same
 constraints in `Query.json`. Run `pnpm build:schema` to regenerate it.
 
 For example, `$multiply` references `NumericListExpression`. An inline
-array must contain numeric expressions. A handler such as `$each` can
+array must contain numeric expressions. A handler such as `$filter` can
 also supply a list. A direct `$count` cannot, because it returns a number.
 Each named group includes `DynamicExpression`, so a lookup such as
 `{"$get":"factors"}` works wherever its result might fit.
@@ -114,6 +114,62 @@ For a nested object like `shipping`, define the fields inline or give
 the child model a name if you plan to reuse it. Put `@value` on the
 child fields. They use the same input as the parent model.
 [Build a shipping object from flat fields](../../fixtures/evaluation/valid/object/object/nest-flat-fields/README.md)
+
+## Return a scalar or a collection
+
+If you only want the invoice total, put all three decorators on the
+scalar. Compile this to `InvoiceTotal.query.json` and the runtime gives
+you a number.
+
+```typespec
+import "@common-query/core";
+using CommonQuery;
+using CommonQuery.Expr;
+
+model Line { amount: numeric | null; }
+model Invoice { lines: Line[]; }
+
+@query(Versions.v0_1_0, #{
+  title: "Sum a field across a nested array",
+})
+@input(Invoice)
+@value(Sum<Each<Invoice.lines, Line.amount>>)
+scalar InvoiceTotal extends numeric;
+```
+
+[Invoice input, serialized query, and output](../../fixtures/evaluation/valid/object/number/sum-nested-row-field/README.md)
+
+You can also put the decorators on a model property if you want the
+property's value directly. Here, that gives you an array of ready rows.
+
+```typespec
+import "@common-query/core";
+using CommonQuery;
+using CommonQuery.Expr;
+
+model Row { ready: boolean; }
+
+model ReadyRows {
+  @query(Versions.v0_1_0)
+  @input(Row[])
+  @value(Filter<$$INPUT<Row[]>, Row.ready>)
+  result: Row[];
+}
+```
+
+This emits `ReadyRows.result.query.json` and returns the filtered array.
+Inside a collection or mapped array, use `Input.reorderAt` to read a root
+field and `StockItem.quantity` to read an item field. The emitter resolves
+the declaration and adds `$$INPUT.` only to the root path. If the same
+property declaration belongs to both models, the local field takes priority.
+Use `$$INPUT<Input.reorderAt>` to disambiguate that case.
+
+Use `$$INPUT<Value>` to refer to the entire input with its TypeSpec type.
+Use `Path<[Source, Member]>` to read a nested property. For example,
+`Path<[CatalogEntry.item, CatalogItem.name]>` checks that `name` belongs to the
+model at `CatalogEntry.item`. The emitter writes the serialized path.
+`Get<Path, Value>` is available for input keys whose shape is only known
+at runtime.
 
 ## Checks on mappings
 

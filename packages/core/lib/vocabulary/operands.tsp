@@ -64,6 +64,8 @@ union NumericExpression {
 
 union ComputedList {
   Each,
+  Filter,
+  Sort,
   DynamicExpression,
 }
 

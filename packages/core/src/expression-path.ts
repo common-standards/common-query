@@ -110,7 +110,7 @@ export function compilePath(
     };
   }
 
-  if (name === "Item") {
+  if (name === "Item" || name === "Slice") {
     const source = visit(args[0], scope);
     if (
       source.type?.kind !== "Model" ||
@@ -125,10 +125,25 @@ export function compilePath(
     ) {
       throw new Error(`${name} needs a field reference.`);
     }
-    return {
-      json: { $get: `${source.json.$get}[${visit(args[1]).json}]` },
-      type: source.type.indexer.value,
-    };
+    if (name === "Item") {
+      return {
+        json: { $get: `${source.json.$get}[${visit(args[1]).json}]` },
+        type: source.type.indexer.value,
+      };
+    }
+    if (name === "Slice") {
+      const start = visit(args[1]).json;
+      const stop = visit(args[2]).json;
+      const bound = (operator: string, right: unknown) => ({
+        $is: { left: { $get: "$$INDEX" }, operator, right },
+      });
+      const lower = bound("gte", start);
+      const where = stop == null ? lower : { $and: [lower, bound("lt", stop)] };
+      return {
+        json: { $filter: { items: source.json, where } },
+        type: source.type,
+      };
+    }
   }
 
   throw new Error("Unknown path template " + name);
