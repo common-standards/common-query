@@ -14,7 +14,7 @@ concurrency:
 jobs:
   preview:
     if: >-
-      vars.DOCS_DEPLOY_ENABLED == 'true' &&
+      vars.DOCS_PREVIEW_ENABLED == 'true' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
@@ -38,7 +38,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           output="$(pnpm --filter @common-query/website exec wrangler preview --name "$PREVIEW_NAME" --json)"
-          url="$(jq -er '.preview.urls[0] | select(startswith("https://"))' <<< "$output")"
+          # Wrangler prints asset upload progress before the JSON.
+          url="$(sed -n '/^{/,$p' <<< "$output" | jq -er '.preview.urls[0] | select(startswith("https://"))')"
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - uses: actions/github-script@v9.0.0
         env:

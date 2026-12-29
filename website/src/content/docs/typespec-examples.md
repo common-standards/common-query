@@ -19,7 +19,7 @@ so `location` is `""` here. If there's no `bin` key, the output leaves
 ### TypeSpec program
 
 ```typespec
-import "@common-query/typespec";
+import "@common-query/core";
 
 using CommonQuery;
 using CommonQuery.Expr;
@@ -107,7 +107,7 @@ namespace Output {
 }
 ```
 
-[Shared evaluation fixture](https://github.com/widal001/common-query/tree/main/fixtures/evaluation/valid/object/object/inventory)
+[Shared evaluation fixture](https://github.com/common-standards/common-query/tree/main/fixtures/evaluation/valid/object/object/inventory)
 
 ## Rename fields in every row
 
@@ -120,7 +120,7 @@ the same shape.
 ### TypeSpec program
 
 ```typespec
-import "@common-query/typespec";
+import "@common-query/core";
 
 using CommonQuery;
 using CommonQuery.Expr;
@@ -185,7 +185,7 @@ namespace Output {
 ]
 ```
 
-[Shared evaluation fixture](https://github.com/widal001/common-query/tree/main/fixtures/evaluation/valid/array/array/rename-fields-per-object)
+[Shared evaluation fixture](https://github.com/common-standards/common-query/tree/main/fixtures/evaluation/valid/array/array/rename-fields-per-object)
 
 ## Sum a field across invoice lines
 
@@ -196,7 +196,7 @@ null amount is skipped, so you get `42.25`.
 ### TypeSpec program
 
 ```typespec
-import "@common-query/typespec";
+import "@common-query/core";
 
 using CommonQuery;
 using CommonQuery.Expr;
@@ -257,7 +257,7 @@ namespace Output {
 42.25
 ```
 
-[Shared evaluation fixture](https://github.com/widal001/common-query/tree/main/fixtures/evaluation/valid/object/number/sum-nested-row-field)
+[Shared evaluation fixture](https://github.com/common-standards/common-query/tree/main/fixtures/evaluation/valid/object/number/sum-nested-row-field)
 
 ## Check text with a registered transform
 
@@ -270,7 +270,7 @@ for the supplied `text`. With that function, `"SKU-A123"` returns `true`.
 ### TypeSpec program
 
 ```typespec
-import "@common-query/typespec";
+import "@common-query/core";
 
 using CommonQuery;
 using CommonQuery.Expr;
@@ -336,10 +336,10 @@ namespace Output {
 true
 ```
 
-[Shared evaluation fixture](https://github.com/widal001/common-query/tree/main/fixtures/evaluation/valid/string/boolean/contains-text)
+[Shared evaluation fixture](https://github.com/common-standards/common-query/tree/main/fixtures/evaluation/valid/string/boolean/contains-text)
 
 ## More examples
 
-Browse the [fixture index](https://github.com/widal001/common-query/blob/main/fixtures/evaluation/valid/README.md)
+Browse the [fixture index](https://github.com/common-standards/common-query/blob/main/fixtures/evaluation/valid/README.md)
 for filtering, sorting, comparisons, and other operations. Each fixture includes
 its TypeSpec source, emitted query, input, and expected output.

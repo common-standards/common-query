@@ -9,7 +9,7 @@ hero:
       link: /getting-started/
       icon: right-arrow
     - text: Browse the repository
-      link: https://github.com/widal001/common-query
+      link: https://github.com/common-standards/common-query
       variant: minimal
       icon: github
 ---

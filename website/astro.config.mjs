@@ -12,7 +12,7 @@ export default defineConfig({
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/widal001/common-query",
+          href: "https://github.com/common-standards/common-query",
         },
       ],
       customCss: ["./src/styles/custom.css"],

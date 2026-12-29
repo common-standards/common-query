@@ -15,8 +15,8 @@ pnpm format:check
 pnpm test
 pnpm build
 pnpm --filter @common-query/website check
-(cd packages/runtime-python && uv run ruff check . && uv run ruff format --check . && uv run pytest && uv build)
-(cd packages/runtime-go && go vet ./... && go test ./...)
+(cd packages/python/runtime && uv run ruff check . && uv run ruff format --check . && uv run pytest && uv build)
+(cd packages/go/runtime && go vet ./... && go test ./...)
 ```
 
 Use `pnpm format` for TypeScript and `uv run ruff format .` from the Python package for Python. The JavaScript packages emit ES modules, and Vitest runs their TypeScript suites. The Python development group supplies Ruff and pytest.
@@ -45,7 +45,7 @@ All three runtimes execute the shared saved-query cases through their public eva
 
 ## Website
 
-Use `pnpm docs:dev` for local development. Docs CI runs without deployment. When you're ready to publish to the `common-query-docs` Cloudflare Worker, set the repository Actions variable `DOCS_DEPLOY_ENABLED` to `true` to enable production deploys and PR previews. Set `DOCS_SITE_URL` for the canonical public URL.
+Use `pnpm docs:dev` for local development. Docs CI runs without deployment. When you're ready to publish to the `common-query-docs` Cloudflare Worker, set the repository Actions variable `DOCS_DEPLOY_ENABLED` to `true` to enable production deploys. Set `DOCS_PREVIEW_ENABLED` to `true` to enable PR previews. Set `DOCS_SITE_URL` for the canonical public URL.
 
 Configure `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the `cloudflare-production` and `cloudflare-preview` GitHub environments. Enable a workers.dev subdomain in the Cloudflare account and allow Workers Scripts edits for the deployment token. GitHub Actions runs the build and invokes Wrangler directly. A same-repository pull request gets a named preview on the same Worker. The preview updates on each push to the PR branch. Fork PRs run the CI checks. The Cloudflare Git integration can stay disconnected.
 
@@ -55,4 +55,4 @@ Set the repository Actions variable `PACKAGE_RELEASE_ENABLED` to `true` when you
 
 Configure npm trusted publishing for both npm packages with `release-please.yml` and the `npm` environment. Configure a PyPI trusted publisher for `common-query` with the same workflow and the `pypi` environment. Create the npm scope and claim the package names during registry setup.
 
-Go reads the `packages/runtime-go/vX.Y.Z` tags directly from the repository. The Go module path assumes the repository will be published as `widal001/common-query`. If the destination changes before the first release, change the module path and repository links together.
+Go reads the `packages/go/runtime/vX.Y.Z` tags directly from the repository. The Go module path assumes the repository will be published as `common-standards/common-query`. If the destination changes before the first release, change the module path and repository links together.
