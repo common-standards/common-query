@@ -6,6 +6,8 @@ test("vocabulary models accept compatible expressions before schema emission", a
     t,
     `
     using CommonQuery.Vocabulary;
+    const factors: Multiply = #{ $multiply: #{ $get: "factors" } };
+    const total: Multiply = #{ $multiply: #[1, 2] };
     const ordered: Is = #{ $is: #{ left: 1, operator: "lt", right: 2 } };
   `,
   );
@@ -13,6 +15,7 @@ test("vocabulary models accept compatible expressions before schema emission", a
 });
 
 for (const [target, value, expected] of [
+  ["Multiply", "#{ $multiply: 2 }", "NumericListExpression"],
   ["Is", '#{ $is: #{ left: 1, operator: "lt", right: "two" } }', "IsArguments"],
 ]) {
   test(target + " rejects incompatible operands in TypeSpec", async (t) => {

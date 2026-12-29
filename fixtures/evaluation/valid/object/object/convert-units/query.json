@@ -1,0 +1,19 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Convert units"
+  },
+  "query": {
+    "sku": {
+      "$get": "sku"
+    },
+    "weightGrams": {
+      "$multiply": [
+        {
+          "$get": "weightKg"
+        },
+        1000
+      ]
+    }
+  }
+}

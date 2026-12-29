@@ -24,12 +24,23 @@ union BooleanExpression {
 
 /** Comparisons distinguish JSON numbers from numeric strings by default. */
 union ComputedNumber {
+  Sum,
+  Subtract,
+  Multiply,
+  Divide,
+  Round,
   DynamicExpression,
 }
 
 union NumberExpression {
   numeric,
   LiteralOf<numeric>,
+  ComputedNumber,
+}
+
+union IntegerExpression {
+  int32,
+  LiteralOf<int32>,
   ComputedNumber,
 }
 
@@ -77,4 +88,9 @@ union NumericListExpression {
   NumericExpression[],
   LiteralOf<(numeric | DecimalString | null)[]>,
   ComputedList,
+}
+
+union NumericOrListExpression {
+  NumericExpression,
+  NumericListExpression,
 }

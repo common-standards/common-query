@@ -1,0 +1,21 @@
+{
+  "sample": {
+    "$subtract": {
+      "value": {
+        "$get": "onHand"
+      },
+      "minus": [
+        {
+          "$get": "reserved"
+        },
+        "0.25"
+      ]
+    }
+  },
+  "noAmounts": {
+    "$subtract": {
+      "value": 10,
+      "minus": []
+    }
+  }
+}

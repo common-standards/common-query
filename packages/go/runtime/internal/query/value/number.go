@@ -63,3 +63,11 @@ func Decimal(input any, location string) (*big.Rat, error) {
 	}
 	return nil, fmt.Errorf("%s: expected a decimal number", location)
 }
+
+func AsNumber(input *big.Rat, location string) (float64, error) {
+	result, _ := input.Float64()
+	if math.IsInf(result, 0) {
+		return 0, fmt.Errorf("%s: numeric result exceeds the JSON number range", location)
+	}
+	return result, nil
+}

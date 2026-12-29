@@ -121,8 +121,8 @@ For Go, the general entry point is `EvaluateQuery(document, input any, options .
 ## Expressions
 
 - **One argument:** the word takes it directly. `{ "$not": <expr> }`
-- **Several arguments:** the word takes an object of named arguments.
-- **A list of arguments:** the word takes a list expression.
+- **Several arguments:** the word takes an object of named arguments. `{ "$divide": { "value": <expr>, "by": <expr> } }`
+- **A list of arguments:** the word takes a list expression. `{ "$sum": [<expr>, <expr>] }`
 - **A plain string, number, boolean, or null** is a literal wherever an expression goes. `$literal` is only needed for a literal list or object.
 - **An array** is a list. In a mapping, it's also how repeated elements are written.
 - **An object without a `$` key** constructs an object. Each key names a property in the result.
@@ -138,7 +138,7 @@ A lookup of an absent field produces no value. Object expressions omit propertie
 | `[{"$get":"sku"}]` | `{}` | `[null]` |
 | `{"$get":"sku"}` | `{}` | No result |
 
-Missing and null are distinct. `$exists` returns true for every present value, including null.
+Arithmetic accepts numbers and decimal strings. Empty strings are invalid. Each operation returns a finite binary64 number. Division by zero is an error. Missing and null are distinct. `$exists` returns true for every present value, including null.
 
 ## Paths
 
@@ -169,7 +169,9 @@ Missing and null are distinct. `$exists` returns true for every present value, i
 **Proposed output dependencies.** A query that declares `target-references`
 in `requires.features` can use `$$TARGET` to read calculated output fields.
 Evaluate a field's dependencies before evaluating the field itself, independent
-of JSON key order. A cyclic dependency is an evaluation error. The scope of target references inside nested objects and collections
+of JSON key order. A cyclic dependency is an evaluation error. The
+[invoice examples](fixtures/evaluation/proposed/README.md) illustrate a chain
+and a cycle. The scope of target references inside nested objects and collections
 still needs a decision.
 
 ## Vocabulary
@@ -186,6 +188,11 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 | `$not` | expr | Whether the entry doesn't hold |
 | `$if` | `{ condition, then, else? }` | The selected branch, or no value when the condition is missing or false and there is no `else` |
 | `$lookup` | `{ value, in, else? }` | Read an exact key from a dictionary expression, or evaluate the fallback if absent |
+| `$sum` | list | The sum of the entries |
+| `$subtract` | `{ value, minus }` | Subtract one number or each number in a list from `value` |
+| `$multiply` | list | The product |
+| `$divide` | `{ value, by }` | The quotient. Division by zero is an error |
+| `$round` | `{ value, places? }` | Rounded with ties away from zero to `places` (default 0) |
 | `$transform` | `{ name, value, params? }` | The value, changed by a transform the program registered |
 
 `$lookup` evaluates `value` and `in` in the enclosing scope.
@@ -198,6 +205,8 @@ returned unchanged. Use `else` for expression fallbacks consistently with
 through their ordinary references.
 
 `$and` of an empty array is true, and `$or` of an empty array is false.
+
+Arithmetic is intended to use exact decimal values. A numeric input can be represented as a JSON number or, where an operator accepts it, as a decimal string to preserve precision.
 
 Applications register named transforms used by `$transform`. The query stores the transform name and its arguments so it can be saved and reused.
 
@@ -267,6 +276,17 @@ Consequently, `$not` of missing is true, a missing condition selects `else`
 the item. Explicit null and other present non-boolean values remain errors.
 Empty arrays retain their identities: `$and: []` is true and `$or: []` is false.
 A missing list as a whole produces no value.
+
+### Missing arithmetic operands
+
+Skip missing additive contributions in `$sum` and missing deductions in
+`$subtract`. A missing starting value or multiplicative factor produces no value,
+as does a missing dividend, divisor, or value to round. A missing `places`
+argument to `$round` defaults to zero, just like an omitted argument. A missing
+list as a whole produces no value for list-only handlers. Since `minus` accepts
+a scalar or a list, an absent `minus` expression is treated as an absent
+deduction. Explicit null retains its existing arithmetic semantics. When both null and missing are present and an operation propagates
+missing, missing takes precedence regardless of operand order.
 
 ### Invalid typed comparisons
 

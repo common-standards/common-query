@@ -15,6 +15,8 @@ export const unary = new Map<string, [string, ScalarResult]>([
   ["Not", ["$not", "boolean"]],
   ["And", ["$and", "boolean"]],
   ["Or", ["$or", "boolean"]],
+  ["Sum", ["$sum", "numeric"]],
+  ["Multiply", ["$multiply", "numeric"]],
 ]);
 
 export const named = new Map<
@@ -23,6 +25,9 @@ export const named = new Map<
 >([
   ["Is", ["$is", "boolean", ["left", "operator", "right", "as"]]],
   ["Lookup", ["$lookup", undefined, ["value", "in", "else"]]],
+  ["Subtract", ["$subtract", "numeric", ["value", "minus"]]],
+  ["Divide", ["$divide", "numeric", ["value", "by"]]],
+  ["Round", ["$round", "numeric", ["value", "places"]]],
   ["Transform", ["$transform", undefined, ["name", "value", "params"]]],
 ]);
 
@@ -105,6 +110,25 @@ export function compileOperator(
     checkLiteral(parts.left);
     if (Array.isArray(parts.right)) parts.right.forEach(checkLiteral);
     else checkLiteral(parts.right);
+  }
+  if (name === "Round" && operands[1]) {
+    const places = knownType(program, operands[1]);
+    if (
+      places &&
+      !(places.kind === "Intrinsic" && places.name === "unknown") &&
+      !$(program).type.isAssignableTo(
+        places,
+        program.checker.getStdType("numeric"),
+      )
+    )
+      throw new Error("Round needs numeric decimal places.");
+    if (
+      typeof parts.places === "number" &&
+      (!Number.isInteger(parts.places) || Math.abs(parts.places) > 308)
+    )
+      throw new Error(
+        "Round needs integer decimal places between -308 and 308.",
+      );
   }
   if (name === "Transform") {
     if (typeof parts.name !== "string" || !parts.name)

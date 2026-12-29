@@ -20,5 +20,10 @@ union Expression {
   Not,
   If,
   Lookup,
+  Sum,
+  Subtract,
+  Multiply,
+  Divide,
+  Round,
   Transform,
 }

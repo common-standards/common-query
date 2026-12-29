@@ -23,8 +23,13 @@ var keywordHandlers = map[string]Handler{
 	"$and":       evaluateAnd,
 	"$is":        evaluateIs,
 	"$lookup":    evaluateLookup,
+	"$multiply":  evaluateMultiply,
 	"$not":       evaluateNot,
 	"$or":        evaluateOr,
+	"$divide":    evaluateDivide,
+	"$subtract":  evaluateSubtract,
+	"$round":     evaluateRound,
+	"$sum":       evaluateSum,
 	"$transform": evaluateTransform,
 }
 

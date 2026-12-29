@@ -1,0 +1,18 @@
+{
+  "sample": {
+    "$multiply": [
+      {
+        "$get": "quantity"
+      },
+      "1.25"
+    ]
+  },
+  "singleton": {
+    "$multiply": [
+      2
+    ]
+  },
+  "empty": {
+    "$multiply": []
+  }
+}

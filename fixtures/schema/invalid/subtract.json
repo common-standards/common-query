@@ -1,0 +1,7 @@
+{
+  "sample": {
+    "$subtract": {
+      "value": 10
+    }
+  }
+}
