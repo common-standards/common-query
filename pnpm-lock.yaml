@@ -220,6 +220,10 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
 
   packages/core:
+    dependencies:
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -230,9 +234,6 @@ importers:
       '@typespec/json-schema':
         specifier: 1.18.0
         version: 1.18.0(@typespec/compiler@1.18.0(@types/node@26.6.11))
-      ajv:
-        specifier: 8.20.0
-        version: 8.20.0
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

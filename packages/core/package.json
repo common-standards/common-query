@@ -18,7 +18,11 @@
       "default": "./dist/index.js"
     },
     "./reference.json": "./dist/reference.json",
-    "./query.schema.json": "./dist/schema/Query.json"
+    "./query.schema.json": "./dist/schema/Query.json",
+    "./importer": {
+      "types": "./dist/importer.d.ts",
+      "default": "./dist/importer.js"
+    }
   },
   "files": [
     "tspconfig.yaml",
@@ -42,9 +46,11 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "ajv": "8.20.0",
     "@typespec/compiler": "1.18.0",
     "@typespec/json-schema": "1.18.0",
     "typescript": "catalog:"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
   }
 }
