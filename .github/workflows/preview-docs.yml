@@ -46,13 +46,38 @@ jobs:
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
         with:
           script: |
+            const { existsSync } = require('node:fs');
             const marker = '<!-- common-query-docs-preview -->';
             const issue = { ...context.repo, issue_number: context.issue.number };
             const comments = await github.paginate(github.rest.issues.listComments, issue);
             const previous = comments.find(({ user, body }) =>
               user?.login === 'github-actions[bot]' && body?.startsWith(marker)
             );
-            const body = `${marker}\n[View the documentation preview](${process.env.PREVIEW_URL})`;
+            const { PREVIEW_URL: url } = process.env;
+            const { head, base } = context.payload.pull_request;
+            const repo = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}`;
+            // Link only the pages that this PR's build includes.
+            const pages = [
+              ['Getting started', 'getting-started'],
+              ['Playground', 'playground'],
+              ['Expressions', 'expressions'],
+              ['Paths and scopes', 'paths'],
+              ['TypeSpec', 'typespec'],
+              ['Runtimes', 'runtimes'],
+            ]
+              .filter(([, path]) => existsSync(`website/dist/${path}/index.html`))
+              .map(([title, path]) => `[${title}](${url}/${path}/)`);
+            const body = [
+              marker,
+              '🚀 **Documentation Preview Deployed!**',
+              '',
+              `Preview your changes at: ${url}`,
+              '',
+              `- **Pages:** ${pages.join(' · ')}`,
+              `- **Commit:** [\`${head.sha.slice(0, 7)}\`](${repo}/commit/${head.sha}), merged into \`${base.ref}\``,
+              `- **Deployed:** ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`,
+              `- **Build log:** [Workflow run](${repo}/actions/runs/${context.runId})`,
+            ].join('\n');
             if (previous) {
               await github.rest.issues.updateComment({ ...context.repo, comment_id: previous.id, body });
             } else {
