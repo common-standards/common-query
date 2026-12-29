@@ -14,8 +14,8 @@ Check `result.present` before reading `result.value`.
 
 Reading JSON from a file? Use `parseData` to turn the text into a value and
 `serializeData` to turn the result back into JSON. For another format, pass
-your codec as the second argument. It can implement `decode(source)`,
-`encode(value)`, or both. [Built-in JSON codec](src/document/formats/json.ts)
+your format as the second argument. It can implement `parse(source)`,
+`serialize(value)`, or both. [Built-in JSON format](src/format-json.ts)
 
 For an example that starts with a query file and prints the result, see
 the runtime guide. [Run an emitted query](../../../website/src/content/docs/runtimes.md#run-an-emitted-query)
