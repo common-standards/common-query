@@ -9,7 +9,11 @@ import type {
   Value,
 } from "@typespec/compiler";
 
-import { knownType, requireBoolean } from "./expression-collections.js";
+import {
+  compileCollection,
+  knownType,
+  requireBoolean,
+} from "./expression-collections.js";
 
 import { compilePath, pathStep, hasProperty } from "./expression-path.js";
 import {
@@ -88,7 +92,7 @@ export function compileExpression(
           throw new Error(
             scope === input
               ? "Get reference does not belong to the query source model."
-              : "Expression references a field outside its source model.",
+              : "Collection expression references a field outside the item model.",
           );
         }
         const name = pathStep(arg.name);
@@ -135,12 +139,18 @@ export function compileExpression(
           arg.namespace &&
           getNamespaceFullName(arg.namespace) === "CommonQuery.Expr"
         ) {
+          if (arg.name === "$$INDEX")
+            return {
+              json: { $get: "$$INDEX" },
+              type: program.checker.getStdType("integer"),
+            };
           if (
             arg.templateMapper &&
             (unary.has(arg.name) ||
               named.has(arg.name) ||
               [
                 "Item",
+                "Each",
                 "If",
                 "$$INPUT",
                 "$$CURRENT",
@@ -169,6 +179,16 @@ export function compileExpression(
       const value = visit(args[0]);
       return { ...value, json: { $literal: value.json } };
     }
+
+    if (name === "Each")
+      return compileCollection(
+        program,
+        name,
+        args[0],
+        isNever(args[1]) ? undefined : args[1],
+        scope,
+        visit,
+      );
 
     if (name === "If") {
       const condition = visit(args[0], scope);

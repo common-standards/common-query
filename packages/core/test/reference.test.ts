@@ -1,6 +1,43 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
+test("each reference derives the wire shape and exposes evaluation scope", () => {
+  const { expressions } = JSON.parse(
+    readFileSync(new URL("../dist/reference.json", import.meta.url), "utf8"),
+  );
+  const each = expressions.find(
+    (item: { name: string }) => item.name === "$each",
+  );
+  expect(each).toMatchObject({
+    schemaRef: "./schema/Query.json#/$defs/Each",
+    category: "collections",
+    result: "array",
+    missingInput: "propagate",
+    preservesOrder: true,
+    arguments: {
+      items: {
+        type: "ListExpression",
+        required: true,
+        scope: "enclosing",
+        strategy: "once",
+      },
+      return: {
+        type: "Expression",
+        required: false,
+        scope: "item",
+        strategy: "perItem",
+      },
+    },
+  });
+  const fixture = new URL(
+    "../../../fixtures/" + each.example + "/query.json",
+    import.meta.url,
+  );
+  expect(JSON.parse(readFileSync(fixture, "utf8")).query).toHaveProperty(
+    each.name,
+  );
+});
+
 test("reference links resolve against the generated schema", () => {
   const manifest = new URL("../dist/reference.json", import.meta.url);
   const { schema, expressions } = JSON.parse(readFileSync(manifest, "utf8"));

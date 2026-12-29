@@ -115,3 +115,21 @@ func TestInvalidEvaluations(t *testing.T) {
 		})
 	}
 }
+
+func TestScopedPathsAndLike(t *testing.T) {
+	query := map[string]any{"$each": map[string]any{
+		"items": map[string]any{"$get": "$$INPUT"},
+		"return": map[string]any{
+			"$$index": map[string]any{"$get": "$$INDEX"},
+			"matches": map[string]any{"$is": map[string]any{
+				"left": map[string]any{"$get": "[\"a.b\"][-1]"}, "operator": "like", "right": "_\\%%",
+			}},
+		},
+	}}
+	input := []any{map[string]any{"a.b": []any{"x", "🌿%done"}}}
+	got, present, err := EvaluateQuery(map[string]any{"commonQueryVersion": "0.1.0", "query": query}, input)
+	want := []any{map[string]any{"$index": float64(0), "matches": true}}
+	if err != nil || !present || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v, %t, %v", got, present, err)
+	}
+}

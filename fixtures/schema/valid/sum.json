@@ -11,5 +11,17 @@
     "$sum": {
       "$get": "quantities"
     }
+  },
+  "each": {
+    "$sum": {
+      "$each": {
+        "items": {
+          "$get": "items"
+        },
+        "return": {
+          "$get": "quantity"
+        }
+      }
+    }
   }
 }

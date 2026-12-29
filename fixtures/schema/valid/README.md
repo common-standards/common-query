@@ -3,7 +3,9 @@
 These expressions cover the serialized vocabulary. The TypeSpec suite also nests each keyword sample in expression argument slots.
 
 - [`and`](and.json) — Conjunction takes a list of expressions. This fixture includes a singleton and a multi-operand list.
+- [`count`](count.json) — Counting takes a list expression, including a literal list or a field reference.
 - [`divide`](divide.json) — Division has a dividend and divisor. Both can be expressions.
+- [`each`](each.json) — Iteration can return its source or evaluate a scalar or structure within item scope.
 - [`exists`](exists.json) — Presence checks accept any expression, including blank literals and nested expressions.
 - [`get`](get.json) — A direct reference, a nested path, list selectors, an output-root path, and a quoted field name.
 - [`if`](if.json) — A conditional can include an alternative. Either branch can be an expression.

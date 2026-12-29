@@ -59,3 +59,25 @@ def test_invalid_evaluation(path):
     with pytest.raises((TypeError, ValueError)) as error:
         evaluate_query(fixture["query"], fixture["input"], transforms)
     assert fixture["error"] in str(error.value).lower()
+
+
+def test_scoped_paths_and_like():
+    query = {
+        "$each": {
+            "items": {"$get": "$$INPUT"},
+            "return": {
+                "$$index": {"$get": "$$INDEX"},
+                "matches": {
+                    "$is": {
+                        "left": {"$get": '["a.b"][-1]'},
+                        "operator": "like",
+                        "right": r"_\%%",
+                    }
+                },
+            },
+        }
+    }
+    result = evaluate_query(
+        {"commonQueryVersion": "0.1.0", "query": query}, [{"a.b": ["x", "🌿%done"]}]
+    )
+    assert result.present and result.value == [{"$index": 0, "matches": True}]

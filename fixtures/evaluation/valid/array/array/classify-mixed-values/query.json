@@ -1,0 +1,55 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Classify mixed values"
+  },
+  "query": {
+    "$each": {
+      "items": {
+        "$get": "$$INPUT"
+      },
+      "return": {
+        "$and": [
+          {
+            "$exists": {
+              "$get": "$$CURRENT"
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "$$CURRENT"
+                },
+                "operator": "eq",
+                "right": null
+              }
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "$$CURRENT"
+                },
+                "operator": "eq",
+                "right": ""
+              }
+            }
+          },
+          {
+            "$not": {
+              "$is": {
+                "left": {
+                  "$get": "$$CURRENT"
+                },
+                "operator": "eq",
+                "right": []
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

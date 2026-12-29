@@ -1,0 +1,25 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Summarize inventory"
+  },
+  "query": {
+    "rows": {
+      "$count": {
+        "$get": "$$INPUT"
+      }
+    },
+    "units": {
+      "$sum": {
+        "$each": {
+          "items": {
+            "$get": "$$INPUT"
+          },
+          "return": {
+            "$get": "quantity"
+          }
+        }
+      }
+    }
+  }
+}

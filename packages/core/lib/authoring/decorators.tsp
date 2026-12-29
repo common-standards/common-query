@@ -43,6 +43,23 @@ namespace CommonQuery {
    * `$$INPUT` and lets the compiler check your field references.
    *
    * @param source Input type, which can come from an existing library.
+   *
+   * @example Count values in an input array
+   * ```typespec
+   * using CommonQuery.Expr;
+   *
+   * @query(Versions.v0_1_0)
+   * @input(string[])
+   * @value(Count<$$INPUT<string[]>>)
+   * scalar CountLabels extends numeric;
+   * ```
+   *
+   * Emitted query
+   * ```json
+   * {"commonQueryVersion":"0.1.0","query":{"$count":{"$get":"$$INPUT"}}}
+   * ```
+   *
+   * Input `["small","large"]` gives you `2`.
    */
   extern dec input(target: Model | ModelProperty | Scalar, source: unknown);
 
@@ -117,6 +134,25 @@ namespace CommonQuery {
    * use a field reference, a literal, or a calculation.
    *
    * @param expression Source property, literal, or template from `CommonQuery.Expr`.
+   *
+   * @example Count the rows in an input array
+   * ```typespec
+   * using CommonQuery.Expr;
+   *
+   * model Row { sku: string; }
+   *
+   * @query(Versions.v0_1_0)
+   * @input(Row[])
+   * @value(Count<$$INPUT<Row[]>>)
+   * scalar RowCount extends numeric;
+   * ```
+   *
+   * Emitted query
+   * ```json
+   * {"commonQueryVersion":"0.1.0","query":{"$count":{"$get":"$$INPUT"}}}
+   * ```
+   *
+   * Input `[{"sku":"A123"},{"sku":"B456"}]` gives you `2`.
    */
   extern dec value(target: Model | ModelProperty | Scalar, expression: unknown | valueof unknown);
 }

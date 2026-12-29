@@ -65,6 +65,36 @@ export function compileValue(
   }
   const json = result.json;
   if (
+    list?.kind === "Model" &&
+    hasValueMappings(list, values) &&
+    selected?.kind === "Model" &&
+    isArrayModelType(program, selected)
+  ) {
+    const each =
+      json && typeof json === "object" && "$each" in json
+        ? json.$each
+        : undefined;
+    if (!each || (typeof each === "object" && !("return" in each))) {
+      const items =
+        each && typeof each === "object" && "items" in each ? each.items : json;
+      return mapped({
+        $each: {
+          items,
+          return: compileObject(
+            program,
+            list,
+            selected.indexer.value,
+            values,
+            ancestors,
+            true,
+            "",
+            rootInput,
+          ),
+        },
+      });
+    }
+  }
+  if (
     !list &&
     destination?.kind === "Model" &&
     hasValueMappings(destination, values) &&

@@ -42,6 +42,12 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Preserve a product’s unset discontinuation date.
 - [Read a field from an indexed item](array/string/read-first-sku/README.md) (array → string)
   Use the first line’s SKU in an order preview.
+- [Check whether any item matches](array/boolean/check-any-row/README.md) (array → boolean)
+  Flag a shipment if any line has fewer than ten units.
+- [Check whether every row matches](array/boolean/check-all-rows/README.md) (array → boolean)
+  Validate that every order line contains a SKU key. One incomplete line makes the result false.
+- [Check every item in an empty array](array/boolean/check-all-empty/README.md) (array → boolean)
+  Validate an order with no lines. The proposed result is true because no row fails the predicate.
 - [Check for a substring](string/boolean/contains-text/README.md) (string → boolean)
   Identify SKUs that contain a particular code.
 - [Negate a Boolean](boolean/boolean/invert-flag/README.md) (boolean → boolean)
@@ -65,10 +71,14 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Publish a product listing without its internal cost.
 - [Merge objects with precedence](object/object/merge-overrides/README.md) (object → object)
   Apply deployment overrides on top of default settings.
+- [Project fields and map a nested list](object/object/inventory/README.md) (object → object)
+  Build a catalog record with a SKU, optional location, and variant labels.
 - [Keep answered form fields](object/object/form-answers/README.md) (object → object)
   Keep an explicit false answer. Remove answer from the input to omit it. Empty flags satisfy every condition and satisfy no individual condition. The literal object stays data.
 - [Construct nested objects and lists](object/object/inventory-nested-output/README.md) (object → object)
   Build a warehouse record with nested metadata and a list of selected values.
+- [Omit missing fields and preserve explicit blanks](object/object/missing-and-blank/README.md) (object → object)
+  Leave unknown fields out of an export while keeping fields explicitly cleared.
 - [Remove a field and keep the rest](object/object/remove-nested-field/README.md) (object → object)
   Remove a customer email from an export while preserving the rest of the record.
 - [Replace a field and keep the rest](object/object/replace-nested-field/README.md) (object → object)
@@ -86,12 +96,30 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
 
 ## Map and reorder collections
 
+- [Map nested lists](object/object/inventory-nested-iteration/README.md) (object → object)
+  Reshape inventory groups and the items inside each group.
+- [Map with item-local scope](object/object/inventory-variant-scope/README.md) (object → object)
+  Read each variant’s label without substituting the product label.
+- [Pluck values from a nested array](object/array/pluck-line-skus/README.md) (object → array)
+  List the SKUs from an order’s line items.
 - [Turn object keys and values into rows](object/array/object-to-entries/README.md) (object → array)
   Export warehouse totals stored under dynamic warehouse keys.
 - [Enrich rows from a lookup](object/array/enrich-rows-by-lookup/README.md) (object → array)
   Add a product name to each line using its SKU. The unknown SKU stays in the array and gains no productName field.
+- [Read the current row and the root](object/array/map-with-root-rate/README.md) (object → array)
+  Apply a root-level rate to each line amount.
+- [Pluck values from a root array](array/array/pluck-field-values/README.md) (array → array)
+  Extract a list of SKUs from decoded supplier rows.
+- [Project a field in each row](array/array/project-single-field-objects/README.md) (array → array)
+  Export a one-column SKU list while keeping each row an object.
+- [Rename fields in each row](array/array/rename-fields-per-object/README.md) (array → array)
+  Convert supplier CSV rows to a catalog API’s field names.
+- [Flatten nested arrays](array/array/flatten-order-lines/README.md) (array → array)
+  Combine lines from several orders into one shipment list.
 - [Keep unique values in input order](array/array/deduplicate-values/README.md) (array → array)
   List each shipping region once.
+- [Map a predicate over mixed values](array/array/classify-mixed-values/README.md) (array → array)
+  Show which entries in an imported list are nonblank.
 - [Zip arrays by position](array/array/zip-arrays/README.md) (array → array)
   Pair a column of SKUs with a column of quantities.
 
@@ -105,12 +133,24 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Divide one number by another. A zero divisor raises an error.
 - [Arithmetic boundaries](object/object/arithmetic-boundaries/README.md) (object → object)
   Divide one by three and subtract an empty list. The missing adjustment omits the ratio and leaves the balance unchanged.
+- [Count items in a nested array](object/number/count-nested-items/README.md) (object → number)
+  Count all line item positions on an order, including an explicit null.
 - [Add values from sibling fields](object/number/sum-fields/README.md) (object → number)
   Add materials and labor costs on an estimate.
+- [Sum a field across a nested array](object/number/sum-nested-row-field/README.md) (object → number)
+  Total the recorded amounts on an invoice.
+- [Calculate a value per row and sum the results](object/number/sum-calculated-row-values/README.md) (object → number)
+  Multiply quantity by unit price on each invoice line, then add the line totals.
+- [Combine aggregate results in an object](array/object/summarize-inventory/README.md) (array → object)
+  Return row count and unit total in an inventory report.
 - [Group and sum by a field](array/object/group-rows-by-warehouse/README.md) (array → object)
   Report total stock per warehouse.
+- [Apply arithmetic to each item](array/array/double-numbers/README.md) (array → array)
+  Double the quantities in a batch.
 - [Sum a list of numbers](array/number/sum-numbers/README.md) (array → number)
   Total inventory adjustments, including deductions.
+- [Sum a field across rows](array/number/sum-rows/README.md) (array → number)
+  Total the units across inventory rows.
 - [Convert units on a scalar input](number/number/convert-kilograms-to-grams/README.md) (number → number)
   Convert a standalone package weight to grams.
 - [Round a number](number/number/round-decimal/README.md) (number → number)
@@ -124,12 +164,16 @@ See the [proposed output dependency cases](../proposed/README.md) for calculatio
   Return a plain string without wrapping it in a keyword.
 - [Return a fixed label](string/string/fixed-label/README.md) (string → string)
   Return the same label regardless of the input.
+- [Select a branch and omit an absent result](object/object/inventory-branch-selection/README.md) (object → object)
+  Emit a status field only when its condition selects a value.
 - [Select an alternative branch](object/object/inventory-status/README.md) (object → object)
   Show an out-of-stock label and retain the explicit null shipment date.
 - [Default an absent field](object/string/default-missing-label/README.md) (object → string)
   Label an unnamed item “Untitled.”
 - [Combine fields into a string](object/string/format-display-label/README.md) (object → string)
   Build a catalog label from a SKU and product name.
+- [Recover from an invalid numeric value](array/array/recover-failed-number-conversion/README.md) (array → array)
+  Parse quantity strings and flag an invalid value without losing its position or interrupting the batch.
 - [Join strings with a separator](array/string/join-values/README.md) (array → string)
   Display shipping regions in a comma-separated label.
 - [Convert text to upper and lower case](string/object/change-case/README.md) (string → object)

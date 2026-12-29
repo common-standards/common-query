@@ -13,6 +13,8 @@ On success, a query returns at most one JSON value. The expression at the root d
 | Query | Result |
 |---|---|
 | `{"$get":"$$INPUT"}` | `[{"amount":10},{"amount":20}]` |
+| `{"$each":{"items":{"$get":"$$INPUT"},"return":{"$get":"amount"}}}` | `[10,20]` |
+| `{"$sum":{"$each":{"items":{"$get":"$$INPUT"},"return":{"$get":"amount"}}}}` | `30` |
 | `{"firstAmount":{"$get":"[0].amount"}}` | `{"firstAmount":10}` |
 | `null` | `null` |
 
@@ -148,14 +150,16 @@ Arithmetic accepts numbers and decimal strings. Empty strings are invalid. Each 
 
 - A path is field names joined by `.`, read from the current scope.
 - A path never crosses a list. `[i]` selects one item and the path can go on (`sites[0].name`, `codes[-1]`).
+- Use `$each` to map a list's items: `{ "$each": { "items": { "$get": "lines" }, "return": { "$get": "amount" } } }`.
+- `$each` opens a scope per item. Its `items` expression is evaluated in the enclosing scope, and `return` is evaluated in each item's scope.
 
 **Scope references.** A plain field path reads from the current scope. A named scope can also be used alone to read that entire value, or followed by path steps to read part of it.
 
 | Reference | Reads |
 |---|---|
-| `$$CURRENT` | The current value. It starts as the input. |
-| `$$INPUT` | The original input. |
-| `$$INDEX` | Proposed. The zero-based position in the innermost collection. Missing outside a collection. |
+| `$$CURRENT` | The current value. It starts as the input and becomes the current item inside `$each`. |
+| `$$INPUT` | The original input, including from inside a nested `$each`. |
+| `$$INDEX` | The zero-based position in the innermost collection. Missing outside a collection. |
 | `$$TARGET` | Proposed. The output values in a query that supports target references. |
 | `$$DATA` | Reserved. Reference data provided by the caller. |
 | `$$DOCUMENT` | Reserved. Values stored with the query document. |
@@ -193,7 +197,11 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 | `$multiply` | list | The product |
 | `$divide` | `{ value, by }` | The quotient. Division by zero is an error |
 | `$round` | `{ value, places? }` | Rounded with ties away from zero to `places` (default 0) |
+| `$count` | An expression that evaluates to a list | The array length, including entries that are null or empty |
+| `$each` | `{ items, return? }` | A list: `return` once per item, in its scope, or the items themselves |
 | `$transform` | `{ name, value, params? }` | The value, changed by a transform the program registered |
+
+Use `$$INDEX` for collection positions. Arithmetic or a transform can derive other numbering formats.
 
 `$lookup` evaluates `value` and `in` in the enclosing scope.
 The `in` expression produces a dictionary, which can come from a literal,
@@ -204,7 +212,7 @@ returned unchanged. Use `else` for expression fallbacks consistently with
 `$if`. Future shared data and document constants can supply the dictionary
 through their ordinary references.
 
-`$and` of an empty array is true, and `$or` of an empty array is false.
+`$each` preserves an empty input array as an empty result, and a missing source produces no value. `$and` of an empty array is true, and `$or` of an empty array is false.
 
 Arithmetic is intended to use exact decimal values. A numeric input can be represented as a JSON number or, where an operator accepts it, as a decimal string to preserve precision.
 
@@ -276,6 +284,20 @@ Consequently, `$not` of missing is true, a missing condition selects `else`
 the item. Explicit null and other present non-boolean values remain errors.
 Empty arrays retain their identities: `$and: []` is true and `$or: []` is false.
 A missing list as a whole produces no value.
+
+### Missing values in intermediate results
+
+Preserve missing entries and their positions in intermediate lists, including
+arrays of expressions and results of `$each`. Consuming handlers interpret missing
+entries according to their own semantics. Normalize missing list entries to null
+recursively at the public result boundary and when passing JSON values to external
+transforms. Missing object properties remain omitted. A missing transform input
+as a whole continues to propagate without invoking the transform.
+
+This direction is provisional until shared fixtures demonstrate consistent
+behavior across runtimes, readable implementations, and acceptable performance.
+If the additional distinction proves impractical, reconsider normalizing missing
+entries to null during list construction before stabilizing the behavior.
 
 ### Missing arithmetic operands
 

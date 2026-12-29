@@ -1,6 +1,7 @@
-from .aggregate import evaluate_multiply, evaluate_sum
+from .aggregate import evaluate_count, evaluate_multiply, evaluate_sum
 from .arithmetic import evaluate_divide, evaluate_subtract
 from .context import KeywordHandler
+from .each import evaluate_each
 from .exists import evaluate_exists
 from .get import evaluate_get
 from .if_ import evaluate_if
@@ -13,12 +14,14 @@ from .transform import evaluate_transform
 
 HANDLERS: dict[str, KeywordHandler] = {
     "$literal": evaluate_literal,
+    "$each": evaluate_each,
     "$exists": evaluate_exists,
     "$get": evaluate_get,
     "$if": evaluate_if,
     "$and": evaluate_and,
     "$is": evaluate_is,
     "$lookup": evaluate_lookup,
+    "$count": evaluate_count,
     "$multiply": evaluate_multiply,
     "$not": evaluate_not,
     "$or": evaluate_or,
