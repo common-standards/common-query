@@ -12,6 +12,25 @@ namespace CommonQuery {
    * @param commonQueryVersion Version of the CommonQuery grammar.
    * @param metadata Optional query metadata, such as a title or application revision.
    * @param requires Optional features required by this query.
+   *
+   * @example Map a source field to an output field
+   * ```typespec
+   * model Row { sku: string; }
+   *
+   * @query(Versions.v0_1_0)
+   * @input(Row)
+   * model Inventory {
+   *   @value(Row.sku)
+   *   code: string;
+   * }
+   * ```
+   *
+   * `Inventory.query.json` contains
+   * ```json
+   * {"commonQueryVersion":"0.1.0","query":{"code":{"$get":"sku"}}}
+   * ```
+   *
+   * Input `{"sku":"A123"}` gives you `{"code":"A123"}`.
    */
   extern dec query(
     target: Model | ModelProperty | Scalar,
@@ -28,9 +47,10 @@ namespace CommonQuery {
   extern dec input(target: Model | ModelProperty | Scalar, source: unknown);
 
   /**
-   * Say how to fill this field or produce the whole query result.
+   * Say how to fill this field or produce the whole query result. You can
+   * use a field reference, a literal, or an expression.
    *
-   * @param expression A literal, tuple, or template from `CommonQuery.Expr`.
+   * @param expression Source property, literal, or template from `CommonQuery.Expr`.
    */
   extern dec value(target: Model | ModelProperty | Scalar, expression: unknown | valueof unknown);
 }

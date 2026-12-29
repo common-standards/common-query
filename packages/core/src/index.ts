@@ -140,7 +140,8 @@ function compileQueries(program: Program): Documents {
   const inputs = program.stateMap(inputKey) as Map<QueryTarget, Type>;
   for (const [target, entry] of queries) {
     try {
-      if (!inputs.has(target)) throw new Error("A query requires @input.");
+      const input = inputs.get(target);
+      if (!input) throw new Error("A query requires @input.");
       const id = `${qualifiedName(target)}.query`;
       if (documents.has(id))
         throw new Error(`A query named ${id} already exists.`);
@@ -148,7 +149,7 @@ function compileQueries(program: Program): Documents {
       let query: unknown;
       if (target.kind === "Model" && !isArrayModelType(program, target)) {
         if (slot) throw new Error("Put @value on each object query property.");
-        query = compileObject(program, target, values);
+        query = compileObject(program, target, input, values);
       } else {
         if (!slot)
           throw new Error(
@@ -160,7 +161,7 @@ function compileQueries(program: Program): Documents {
             : target.kind === "Model"
               ? target
               : target.type;
-        query = compileValue(program, slot, expected);
+        query = compileValue(program, slot, expected, input, values);
       }
       documents.set(id, {
         commonQueryVersion: entry.commonQueryVersion,

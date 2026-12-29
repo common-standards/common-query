@@ -12,6 +12,8 @@ On success, a query returns at most one JSON value. The expression at the root d
 
 | Query | Result |
 |---|---|
+| `{"$get":"$$INPUT"}` | `[{"amount":10},{"amount":20}]` |
+| `{"firstAmount":{"$get":"[0].amount"}}` | `{"firstAmount":10}` |
 | `null` | `null` |
 
 An array result is one value, even when it is empty or its items are processed incrementally. Emitting multiple independent results is reserved for a future release.
@@ -96,12 +98,58 @@ For Go, the general entry point is `EvaluateQuery(document, input any) (result a
 - **An array** is a list. In a mapping, it's also how repeated elements are written.
 - **An object without a `$` key** constructs an object. Each key names a property in the result.
 
+## Missing values and errors
+
+A lookup of an absent field produces no value. Object expressions omit properties whose expressions produce no value. Present values pass through unchanged, including JSON `null`, an empty string, and an empty array. A missing array item stays missing during evaluation and becomes `null` at the JSON boundary so the array keeps its positions.
+
+| Expression | Input | Result |
+|---|---|---|
+| `{"code":{"$get":"sku"}}` | `{}` | `{}` |
+| `{"code":{"$get":"sku"}}` | `{"sku":null}` | `{"code":null}` |
+| `[{"$get":"sku"}]` | `{}` | `[null]` |
+| `{"$get":"sku"}` | `{}` | No result |
+
+Missing and null are distinct.
+
+## Paths
+
+```json
+{ "$get": "warehouse.address.state" }
+```
+
+- A path is field names joined by `.`, read from the current scope.
+- A path never crosses a list. `[i]` selects one item and the path can go on (`sites[0].name`, `codes[-1]`).
+
+**Scope references.** A plain field path reads from the current scope. A named scope can also be used alone to read that entire value, or followed by path steps to read part of it.
+
+| Reference | Reads |
+|---|---|
+| `$$CURRENT` | The current value. It starts as the input. |
+| `$$INPUT` | The original input. |
+| `$$INDEX` | Proposed. The zero-based position in the innermost collection. Missing outside a collection. |
+| `$$TARGET` | Proposed. The output values in a query that supports target references. |
+| `$$DATA` | Reserved. Reference data provided by the caller. |
+| `$$DOCUMENT` | Reserved. Values stored with the query document. |
+
+- Scope names are special only at the start of a path. A later step such as `query.$field` reads that exact key. In constructed objects, double a leading dollar sign to emit it literally.
+- The evaluator leaves its input unchanged.
+- `$$THIS` and `$$PARENT` are reserved.
+- A bracketed, quoted step can read a field literally named like a scope, such as `["$$TARGET"]`.
+- Field references use `{"$get": …}`. A plain string is a literal.
+
+**Proposed output dependencies.** A query that declares `target-references`
+in `requires.features` can use `$$TARGET` to read calculated output fields.
+Evaluate a field's dependencies before evaluating the field itself, independent
+of JSON key order. A cyclic dependency is an evaluation error. The scope of target references inside nested objects and collections
+still needs a decision.
+
 ## Vocabulary
 
 The TypeScript, Python, and Go runtimes implement the expressions below.
 
 | Word | Argument | Result |
 |---|---|---|
+| `$get` | path | The value at the path |
 | `$literal` | any JSON | That value |
 
 ## Authoring and validation

@@ -1,13 +1,13 @@
 # CommonQuery for TypeScript
 
 Call `evaluateQuery` with the whole parsed query and the value you want to
-query. Here, the query is a constant, so it returns the same label for any input.
+query. Here, the input is an array and the query picks its first item.
 
 ```ts
 import { evaluateQuery } from "@common-query/runtime";
 
-const result = evaluateQuery({ commonQueryVersion: "0.1.0", query: "In stock" }, null);
-// { present: true, value: "In stock" }
+const result = evaluateQuery({ commonQueryVersion: "0.1.0", query: { $get: "$$INPUT[0]" } }, ["A123"]);
+// { present: true, value: "A123" }
 ```
 
 Check `result.present` before reading `result.value`.

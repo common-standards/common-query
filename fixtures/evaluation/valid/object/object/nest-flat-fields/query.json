@@ -1,0 +1,16 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Nest flat fields"
+  },
+  "query": {
+    "shipping": {
+      "city": {
+        "$get": "shipCity"
+      },
+      "state": {
+        "$get": "shipState"
+      }
+    }
+  }
+}
