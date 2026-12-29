@@ -1,4 +1,5 @@
 import { isDataObject } from "./value.js";
+import type { Transforms } from "./transform.js";
 import { handlers } from "./handlers/index.js";
 
 /** Walk the target shape, evaluating words and omitting missing object properties. */
@@ -7,9 +8,10 @@ export function evaluate(
   scope: unknown,
   location: string,
   root: unknown,
+  transforms: Transforms,
 ): unknown {
   const child = (expression: unknown, scope: unknown, path: string) =>
-    evaluate(expression, scope, path, root);
+    evaluate(expression, scope, path, root, transforms);
   if (Array.isArray(expression)) {
     return expression.map((item, index) =>
       child(item, scope, `${location}[${index}]`),
@@ -43,6 +45,7 @@ export function evaluate(
     scope,
     root,
     location,
+    transforms,
     evaluate: child,
   });
 }

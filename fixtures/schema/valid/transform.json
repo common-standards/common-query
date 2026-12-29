@@ -1,0 +1,19 @@
+{
+  "sample": {
+    "$transform": {
+      "name": "truncate",
+      "value": {
+        "$get": "label"
+      },
+      "params": {
+        "limit": 12
+      }
+    }
+  },
+  "noParams": {
+    "$transform": {
+      "name": "normalize",
+      "value": "A"
+    }
+  }
+}

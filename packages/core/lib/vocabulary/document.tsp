@@ -14,4 +14,12 @@ scalar CommonQueryVersion extends string;
 
 model Requirements {
   features?: string[];
+  transforms?: Record<TransformContract>;
 }
+
+model TransformContract {
+  value: SchemaDeclaration;
+  params?: Record<SchemaDeclaration>;
+}
+
+alias SchemaDeclaration = Record<unknown> | boolean;

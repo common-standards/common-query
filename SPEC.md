@@ -79,15 +79,44 @@ This illustrative document selects rows whose quantity is below their reorder th
 }
 ```
 
+### Registered transforms
+
+Reusable definitions and registered transforms share the same schema-based validation model. A definition supplies a CommonQuery expression body. A transform supplies an implementation through the calling application's registry. A saved document can declare a transform's input schema and named parameter schemas in `requires.transforms`, keyed by the name used in `$transform`. This lets a reader check that it can resolve the dependency and lets tools validate arguments using the same schema vocabulary as definitions. A declaration in the file specifies the expected contract. The application still supplies the code.
+
+For example, this document requires a transform that formats a timestamp string. Its declaration describes the main input in `value` and the named options in `params`.
+
+```json
+{
+  "commonQueryVersion": "0.1.0",
+  "requires": {
+    "transforms": {
+      "format-utc-date": {
+        "value": { "type": "string" },
+        "params": { "pattern": { "type": "string" } }
+      }
+    }
+  },
+  "query": {
+    "$transform": {
+      "name": "format-utc-date",
+      "value": { "$get": "shippedAt" },
+      "params": { "pattern": "yyyy-MM-dd" }
+    }
+  }
+}
+```
+
+Keep the two call forms for the first design. `$call` passes named expression arguments to a definition. `$transform` passes one evaluated value and optional literal JSON parameters to a registered implementation. Bundled and third-party transforms use the same registration and validation path. We can revisit a shared call syntax if the fixtures show equivalent calls are hard to move between definitions and registered transforms.
+
 ## Runtime and formats
 
-The runtime evaluates a parsed query against parsed input in memory. Runtimes currently support `commonQueryVersion` `0.1.0`. The runtime checks required features before it evaluates the expression. It returns a parsed result and its presence. It has no responsibility for opening files, choosing formats, or writing bytes.
+The runtime evaluates a parsed query against parsed input in memory. Runtimes currently support `commonQueryVersion` `0.1.0`. The runtime checks required features and registrations before it evaluates the expression. Before calling a declared transform, it validates the parsed value and checks that the call supplies exactly the declared parameters with matching values. Transform schemas should be self-contained Draft 2020-12 schemas. It returns a parsed result and its presence. It has no responsibility for opening files, choosing formats, or writing bytes.
 
 A format uses `parse` to turn text or bytes into a JSON-compatible value and `serialize` to turn a value back into text or bytes. Bundled and third-party formats use the same interface. A caller such as a CLI, REST API, or ETL pipeline chooses formats for the query, input, and result. For example, a CLI can parse a query from JSON, parse CSV rows into an array of objects, evaluate that array, and serialize the result with a JSON format.
 
 When evaluation produces no value, the caller handles the absence without calling `serialize`. A CLI can create a zero-byte file in that case. An empty file contains no JSON value. An explicit `null` result goes through the JSON serializer and is written as `null`.
 
-For Go, the general entry point is `EvaluateQuery(document, input any) (result any, present bool, err error)`. A missing root result is `(nil, false, nil)`. A present JSON null is `(nil, true, nil)`. The evaluator's missing marker stays private. The Go package exposes `ParseData` and `SerializeData` for JSON and accepts custom formats through `ParseDataWith` and `SerializeDataWith`.
+For Go, the general entry point is `EvaluateQuery(document, input any, options ...EvaluateOptions) (result any, present bool, err error)`. A missing root result is `(nil, false, nil)`. A present JSON null is `(nil, true, nil)`. The evaluator's missing marker stays private. Pass an optional `EvaluateOptions` to supply transforms for a call. The Go package exposes `ParseData` and `SerializeData` for JSON and accepts custom formats through `ParseDataWith` and `SerializeDataWith`.
 
 ## Expressions
 
@@ -157,6 +186,7 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 | `$not` | expr | Whether the entry doesn't hold |
 | `$if` | `{ condition, then, else? }` | The selected branch, or no value when the condition is missing or false and there is no `else` |
 | `$lookup` | `{ value, in, else? }` | Read an exact key from a dictionary expression, or evaluate the fallback if absent |
+| `$transform` | `{ name, value, params? }` | The value, changed by a transform the program registered |
 
 `$lookup` evaluates `value` and `in` in the enclosing scope.
 The `in` expression produces a dictionary, which can come from a literal,
@@ -168,6 +198,8 @@ returned unchanged. Use `else` for expression fallbacks consistently with
 through their ordinary references.
 
 `$and` of an empty array is true, and `$or` of an empty array is false.
+
+Applications register named transforms used by `$transform`. The query stores the transform name and its arguments so it can be saved and reused.
 
 ## Authoring and validation
 

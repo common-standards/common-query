@@ -10,7 +10,12 @@ export function expressionFeatures(query: unknown): string[] {
       const comparison = fields.$is;
       if (comparison && typeof comparison === "object" && "as" in comparison)
         features.add("typed-comparisons");
-      Object.values(fields).forEach(visit);
+      if ("$transform" in fields) {
+        const transform = fields.$transform as { value: unknown };
+        visit(transform.value);
+      } else {
+        Object.values(fields).forEach(visit);
+      }
     }
   }
   visit(query);

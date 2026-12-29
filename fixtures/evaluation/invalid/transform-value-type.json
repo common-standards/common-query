@@ -1,0 +1,27 @@
+{
+  "query": {
+    "commonQueryVersion": "0.1.0",
+    "query": {
+      "$transform": {
+        "name": "trim",
+        "value": {
+          "$get": "$$INPUT"
+        }
+      }
+    },
+    "requires": {
+      "transforms": {
+        "trim": {
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "input": 42,
+  "error": "value does not match its schema",
+  "register": [
+    "trim"
+  ]
+}

@@ -14,5 +14,6 @@ These cases cover malformed expressions and bare expressions that require a wrap
 - [`mixed-word-and-field`](mixed-word-and-field.json) — An operator object has exactly one key. A field lookup cannot be mixed with an ordinary property.
 - [`not`](not.json) — Negation takes an expression. Its nested field reference has an invalid numeric path.
 - [`or`](or.json) — The operand must be a valid expression. Boolean item types are checked separately from expression syntax.
+- [`transform`](transform.json) — The transform name must be a non-empty string.
 - [`unknown-word`](unknown-word.json) — A dollar-prefixed key begins an operator. The query schema rejects an unrecognized operator.
 - [`word-at-root`](word-at-root.json) — An operator is valid as a bare expression. A saved query must wrap it in an object with `commonQueryVersion` and `query`.

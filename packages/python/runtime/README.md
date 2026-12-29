@@ -12,7 +12,8 @@ result = evaluate_query(
 # EvaluationResult(present=True, value="A123")
 ```
 
-Check `result.present` before using `result.value`.
+Check `result.present` before using `result.value`. If the query calls a
+named transform, pass a dictionary of functions as the third argument.
 
 Reading JSON from a file? Use `parse_data` to turn the text into a value and
 `serialize_data` to turn the result back into JSON. For another format,

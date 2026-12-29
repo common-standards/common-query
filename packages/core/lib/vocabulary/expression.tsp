@@ -20,4 +20,5 @@ union Expression {
   Not,
   If,
   Lookup,
+  Transform,
 }

@@ -11,3 +11,4 @@ These expressions cover the serialized vocabulary. The TypeSpec suite also nests
 - [`lookup`](lookup.json) — The table can be a dynamic reference, literal dictionary or constructed object. Use an optional else expression for missing keys.
 - [`not`](not.json) — Negation takes one expression, including the result of another boolean operator.
 - [`or`](or.json) — Disjunction takes a list of expressions. Its operands can include conjunction.
+- [`transform`](transform.json) — A named extension takes an expression and can take a parameter object.

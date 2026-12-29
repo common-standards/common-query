@@ -10,7 +10,8 @@ const result = evaluateQuery({ commonQueryVersion: "0.1.0", query: { $get: "$$IN
 // { present: true, value: "A123" }
 ```
 
-Check `result.present` before reading `result.value`.
+Check `result.present` before reading `result.value`. If the query calls a
+named transform, pass a record of functions as the third argument.
 
 Reading JSON from a file? Use `parseData` to turn the text into a value and
 `serializeData` to turn the result back into JSON. For another format, pass

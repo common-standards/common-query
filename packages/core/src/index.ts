@@ -11,10 +11,19 @@ import type {
   DecoratorContext,
   DiagnosticTarget,
   EmitContext,
+  Enum,
+  EnumMember,
   EnumValue,
+  Namespace,
+  Model,
   Program,
   Type,
 } from "@typespec/compiler";
+import {
+  registeredRequirements,
+  registryKey,
+  transformKey,
+} from "./transforms.js";
 
 import {
   compileValue,
@@ -58,6 +67,21 @@ function report(program: Program, target: DiagnosticTarget, reason: string) {
 
 export const $decorators = {
   CommonQuery: {
+    transform(
+      context: DecoratorContext,
+      target: EnumMember,
+      input: Type,
+      params?: Model,
+    ) {
+      context.program.stateMap(transformKey).set(target, { input, params });
+    },
+    transforms(
+      context: DecoratorContext,
+      target: Namespace | QueryTarget,
+      registry: Enum,
+    ) {
+      context.program.stateMap(registryKey).set(target, registry);
+    },
     value(
       context: DecoratorContext,
       target: QueryTarget,
@@ -164,6 +188,19 @@ function compileQueries(program: Program): Documents {
               : target.type;
         query = compileValue(program, slot, expected, input, values);
       }
+      const registries = program.stateMap(registryKey) as Map<
+        Namespace | QueryTarget,
+        Enum
+      >;
+      let registry = registries.get(target);
+      let namespace =
+        target.kind === "ModelProperty"
+          ? target.model?.namespace
+          : target.namespace;
+      while (!registry && namespace) {
+        registry = registries.get(namespace);
+        namespace = namespace.namespace;
+      }
       let requires = entry.requires;
       const features = expressionFeatures(query);
       if (features.length) {
@@ -172,6 +209,15 @@ function compileQueries(program: Program): Documents {
           ...requires,
           features: [...new Set([...declared, ...features])],
         };
+      }
+      if (registry) {
+        if (requires?.transforms)
+          throw new Error(
+            "Declare transform requirements through the registry or the query requirements.",
+          );
+        const transforms = registeredRequirements(program, registry, query);
+        if (Object.keys(transforms).length)
+          requires = { ...requires, transforms };
       }
       documents.set(id, {
         commonQueryVersion: entry.commonQueryVersion,
