@@ -6,8 +6,11 @@ These cases cover malformed expressions and bare expressions that require a wrap
 - [`array-at-root`](array-at-root.json) — An array is valid as a bare expression. A saved query must wrap it in an object with `commonQueryVersion` and `query`.
 - [`exists`](exists.json) — An existence check takes an expression, so an unknown nested operator is rejected.
 - [`get`](get.json) — A field path must be a non-empty string.
+- [`if`](if.json) — A conditional expression requires a condition. This case supplies only the then branch.
 - [`is`](is.json) — The comparison operator must be one of the vocabulary's comparison tokens. The token => is rejected.
 - [`literal`](literal.json) — A literal can hold any JSON value, while its operator wrapper must have exactly one key.
+- [`lookup`](lookup.json) — The in expression must produce a dictionary. A literal list is rejected.
+- [`missing-required-argument`](missing-required-argument.json) — A conditional expression requires a then branch.
 - [`mixed-word-and-field`](mixed-word-and-field.json) — An operator object has exactly one key. A field lookup cannot be mixed with an ordinary property.
 - [`not`](not.json) — Negation takes an expression. Its nested field reference has an invalid numeric path.
 - [`or`](or.json) — The operand must be a valid expression. Boolean item types are checked separately from expression syntax.

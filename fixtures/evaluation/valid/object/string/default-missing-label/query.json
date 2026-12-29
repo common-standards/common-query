@@ -1,0 +1,19 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Provide a fallback for an absent field"
+  },
+  "query": {
+    "$if": {
+      "condition": {
+        "$exists": {
+          "$get": "label"
+        }
+      },
+      "then": {
+        "$get": "label"
+      },
+      "else": "Untitled"
+    }
+  }
+}

@@ -193,3 +193,31 @@ test("decimal comparisons diagnose known incompatible operands", async (t) => {
     ],
   );
 });
+
+test("lookup authoring accepts a dynamic table and else expression", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Input { code: string; labels: Record<string>; fallback: string; }
+    @query(Versions.v0_1_0)
+    @input(Input)
+    @value(Lookup<Input.code, Input.labels, Input.fallback>)
+    scalar Label extends string;
+    `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map((d) => d.message),
+    [],
+  );
+  const document = JSON.parse(
+    await readFile(join(output, "Label.query.json"), "utf8"),
+  );
+  assert.deepEqual(document.query, {
+    $lookup: {
+      value: { $get: "code" },
+      in: { $get: "labels" },
+      else: { $get: "fallback" },
+    },
+  });
+});

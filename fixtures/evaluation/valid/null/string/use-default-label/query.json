@@ -1,0 +1,23 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Use a default label for null"
+  },
+  "query": {
+    "$if": {
+      "condition": {
+        "$is": {
+          "left": {
+            "$get": "$$CURRENT"
+          },
+          "operator": "eq",
+          "right": null
+        }
+      },
+      "then": "Untitled",
+      "else": {
+        "$get": "$$CURRENT"
+      }
+    }
+  }
+}

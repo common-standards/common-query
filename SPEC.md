@@ -155,6 +155,17 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 | `$exists` | expr | Whether the expression produces a value, including null or empty values |
 | `$and`, `$or` | An expression that evaluates to a list of booleans | Whether every or any entry is true, respectively |
 | `$not` | expr | Whether the entry doesn't hold |
+| `$if` | `{ condition, then, else? }` | The selected branch, or no value when the condition is missing or false and there is no `else` |
+| `$lookup` | `{ value, in, else? }` | Read an exact key from a dictionary expression, or evaluate the fallback if absent |
+
+`$lookup` evaluates `value` and `in` in the enclosing scope.
+The `in` expression produces a dictionary, which can come from a literal,
+constructed object, or dynamic reference. Look up a single exact string key, so a
+code like `"A.1"` stays intact. A missing key produces no value unless an
+`else` expression is provided. An explicitly null entry is present and is
+returned unchanged. Use `else` for expression fallbacks consistently with
+`$if`. Future shared data and document constants can supply the dictionary
+through their ordinary references.
 
 `$and` of an empty array is true, and `$or` of an empty array is false.
 

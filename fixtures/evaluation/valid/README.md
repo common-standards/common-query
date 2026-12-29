@@ -55,6 +55,8 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Rename the postal code inside a shipping address.
 - [Project selected fields](object/object/drop-unselected-fields/README.md) (object → object)
   Publish a product listing without its internal cost.
+- [Keep answered form fields](object/object/form-answers/README.md) (object → object)
+  Keep an explicit false answer. Remove answer from the input to omit it. Empty flags satisfy every condition and satisfy no individual condition. The literal object stays data.
 - [Construct nested objects and lists](object/object/inventory-nested-output/README.md) (object → object)
   Build a warehouse record with nested metadata and a list of selected values.
 - [Wrap a scalar in an object](string/object/wrap-sku/README.md) (string → object)
@@ -66,3 +68,11 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Return a plain string without wrapping it in a keyword.
 - [Return a fixed label](string/string/fixed-label/README.md) (string → string)
   Return the same label regardless of the input.
+- [Select an alternative branch](object/object/inventory-status/README.md) (object → object)
+  Show an out-of-stock label and retain the explicit null shipment date.
+- [Default an absent field](object/string/default-missing-label/README.md) (object → string)
+  Label an unnamed item “Untitled.”
+- [Map a Boolean to a label](boolean/string/select-status-label/README.md) (boolean → string)
+  Show an account as active or inactive.
+- [Default a null input](null/string/use-default-label/README.md) (null → string)
+  Display a placeholder for a null title.

@@ -15,8 +15,10 @@ var keywordHandlers = map[string]Handler{
 	"$literal": evaluateLiteral,
 	"$exists":  evaluateExists,
 	"$get":     evaluateGet,
+	"$if":      evaluateIf,
 	"$and":     evaluateAnd,
 	"$is":      evaluateIs,
+	"$lookup":  evaluateLookup,
 	"$not":     evaluateNot,
 	"$or":      evaluateOr,
 }

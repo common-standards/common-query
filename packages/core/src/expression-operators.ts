@@ -16,8 +16,12 @@ export const unary = new Map<string, [string, ScalarResult]>([
   ["Or", ["$or", "boolean"]],
 ]);
 
-export const named = new Map<string, [string, ScalarResult, string[]]>([
+export const named = new Map<
+  string,
+  [string, ScalarResult | undefined, string[]]
+>([
   ["Is", ["$is", "boolean", ["left", "operator", "right", "as"]]],
+  ["Lookup", ["$lookup", undefined, ["value", "in", "else"]]],
 ]);
 
 export function isNever(arg: Expression) {
@@ -102,6 +106,6 @@ export function compileOperator(
   }
   return {
     json: { [word]: parts },
-    type: program.checker.getStdType(result),
+    type: result && program.checker.getStdType(result),
   };
 }
