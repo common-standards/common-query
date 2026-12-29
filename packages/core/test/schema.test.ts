@@ -37,6 +37,13 @@ for (const [pattern, valid] of [
   }
 }
 
+// Take the outer and nested operators from the shared fixtures. Each path
+// identifies an argument slot that accepts an Expression, including array items.
+const expressionSlots = {
+  is: [["left"], ["right"]],
+  exists: [[]],
+};
+
 const wordFixtures = new URL(
   "../../../fixtures/schema/valid/",
   import.meta.url,
@@ -73,3 +80,50 @@ test("the fixture inventory includes every word in the generated vocabulary", ()
     .sort();
   assert.deepEqual(fixtureWords, schemaWords);
 });
+
+const expressions = {
+  ...samples,
+  string: "sku",
+  number: 2,
+  boolean: false,
+  null: null,
+  list: [1, false],
+  structure: { label: "inventory" },
+};
+
+const allowed: Record<string, string[]> = {};
+
+for (const [outer, paths] of Object.entries(expressionSlots)) {
+  for (const path of paths) {
+    const word = `$${outer}`;
+    const slot = [word, ...path].join(".");
+    test(`compatible expression shapes can occupy ${slot}`, () => {
+      for (const [inner, expression] of Object.entries(expressions)) {
+        const sample = structuredClone(samples[outer]);
+        const keys = [word, ...path];
+        const key = keys.pop();
+        let parent: unknown = sample;
+        for (const step of keys) {
+          assert.ok(
+            parent && typeof parent === "object",
+            `Fixture is missing slot ${slot}`,
+          );
+          parent = Reflect.get(parent, step);
+        }
+        assert.ok(
+          parent &&
+            typeof parent === "object" &&
+            key !== undefined &&
+            Object.hasOwn(parent, key),
+          `Fixture is missing slot ${slot}`,
+        );
+        Reflect.set(parent, key, expression);
+        assert.equal(
+          validateExpression({ sample }),
+          allowed[slot]?.includes(inner) ?? true,
+          `${slot} with ${inner}: ${validator.errorsText(validateExpression.errors)}`,
+        );
+      }
+    });
+  }
+}

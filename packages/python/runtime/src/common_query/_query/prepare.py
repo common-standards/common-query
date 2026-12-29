@@ -1,6 +1,6 @@
 from typing import Any
 
-_SUPPORTED_FEATURES: frozenset[str] = frozenset()
+_SUPPORTED_FEATURES = {"typed-comparisons"}
 
 
 def prepare_query(query: Any) -> Any:

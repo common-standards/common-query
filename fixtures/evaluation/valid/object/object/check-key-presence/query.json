@@ -1,0 +1,18 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Check whether a key is present"
+  },
+  "query": {
+    "cleared": {
+      "$exists": {
+        "$get": "cleared.email"
+      }
+    },
+    "unknown": {
+      "$exists": {
+        "$get": "unknown.email"
+      }
+    }
+  }
+}

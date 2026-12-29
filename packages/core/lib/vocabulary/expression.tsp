@@ -13,4 +13,6 @@ union Expression {
   Structure,
   Get,
   Literal,
+  Is,
+  Exists,
 }

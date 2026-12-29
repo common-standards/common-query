@@ -1,3 +1,4 @@
+import { isArrayModelType } from "@typespec/compiler";
 import type { Program, Type } from "@typespec/compiler";
 import { $ } from "@typespec/compiler/typekit";
 import type { CompiledExpression } from "./expression.js";
@@ -10,4 +11,21 @@ export function knownType(
   const types = [...new Set(value.itemTypes)];
   const item = types.length > 1 ? $(program).union.create(types) : types[0];
   return $(program).array.create(item ?? $(program).intrinsic.any);
+}
+
+export function listItems(
+  program: Program,
+  value: CompiledExpression,
+  operator: string,
+): readonly Type[] {
+  if (value.itemTypes) return value.itemTypes;
+  if (value.type?.kind === "Tuple") return value.type.values;
+  if (value.type?.kind === "Model" && isArrayModelType(program, value.type))
+    return [value.type.indexer.value];
+  if (
+    value.type &&
+    !(value.type.kind === "Intrinsic" && value.type.name === "unknown")
+  )
+    throw new Error(`${operator} needs a list expression.`);
+  return [];
 }

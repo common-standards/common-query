@@ -12,6 +12,7 @@ import type {
 import { knownType } from "./expression-collections.js";
 
 import { compilePath, pathStep, hasProperty } from "./expression-path.js";
+import { compileOperator, unary, named } from "./expression-operators.js";
 
 export type Expression = Type | Value | IndeterminateEntity;
 
@@ -131,9 +132,16 @@ export function compileExpression(
         ) {
           if (
             arg.templateMapper &&
-            ["Item", "$$INPUT", "$$CURRENT", "Path", "Get", "Literal"].includes(
-              arg.name,
-            )
+            (unary.has(arg.name) ||
+              named.has(arg.name) ||
+              [
+                "Item",
+                "$$INPUT",
+                "$$CURRENT",
+                "Path",
+                "Get",
+                "Literal",
+              ].includes(arg.name))
           ) {
             return template(arg.name, arg.templateMapper.args, scope);
           }
@@ -156,7 +164,7 @@ export function compileExpression(
       return { ...value, json: { $literal: value.json } };
     }
 
-    throw new Error(`Unsupported expression template ${name}.`);
+    return compileOperator(program, name, args, scope, visit);
   }
 
   return visit(expression, input);

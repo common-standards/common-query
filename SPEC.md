@@ -109,7 +109,7 @@ A lookup of an absent field produces no value. Object expressions omit propertie
 | `[{"$get":"sku"}]` | `{}` | `[null]` |
 | `{"$get":"sku"}` | `{}` | No result |
 
-Missing and null are distinct.
+Missing and null are distinct. `$exists` returns true for every present value, including null.
 
 ## Paths
 
@@ -151,6 +151,8 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 |---|---|---|
 | `$get` | path | The value at the path |
 | `$literal` | any JSON | That value |
+| `$is` | `{ left, operator, right }` | Use eq, lt, lte, gt, gte, in (array membership) or like (case-sensitive whole-string matching with % and _ wildcards). Guard missing operands with `$exists` when needed. |
+| `$exists` | expr | Whether the expression produces a value, including null or empty values |
 
 ## Authoring and validation
 
@@ -163,6 +165,30 @@ explicitly when they want to record a query revision. The emitted
 `commonQueryVersion` independently identifies the grammar the runtime should use.
 
 ## Open design work
+
+### Value interpretation and conversion
+
+An experimental optional `as` argument on `$is` specifies how
+both operands are interpreted. The first supported interpretation is `decimal`,
+which requires the `typed-comparisons` capability. The TypeSpec emitter adds
+this requirement automatically. Explore the same argument on each `$sort`
+criterion. Preserve type-sensitive equality and membership by default, so
+numeric-looking identifiers retain their meaning.
+
+```json
+{ "$is": { "left": { "$get": "amount" }, "operator": "gt", "right": 0, "as": "decimal" } }
+```
+
+Decimal interpretation compares exact numeric values using the existing
+decimal parsing rules. Date and datetime interpretation are anticipated, with
+calendar dates and instants treated separately. The first implementation
+supports equality, array membership and ordering.
+Date interpretations and typed sorting remain open.
+
+A future `$cast` expression could explicitly convert an output value using
+`{ value, type }`. Standard transforms are another option for conversions that
+change the serialized output. Defer choosing a conversion interface until there
+are concrete use cases beyond comparison and ordering.
 
 ### Feature maturity
 
@@ -183,6 +209,15 @@ extensions to existing expressions, such as `as`, as well as whole expressions.
 The website should display their status and offer playground examples only where
 the selected runtime supports the feature. Required feature declarations remain
 the mechanism for checking runtime compatibility.
+
+### Invalid typed comparisons
+
+For the experimental `as` argument, TypeSpec diagnoses operands known to be
+incompatible with the selected interpretation at compile time. The runtime
+reports an error for a present non-null operand that cannot be interpreted as
+a decimal. Revisit this behavior before stabilization if practical usage
+suggests a better way to prevent silent incorrect comparisons. Missing operands
+continue to make comparisons false, independently of the selected type.
 
 ### Other proposals
 

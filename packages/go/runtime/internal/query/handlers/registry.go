@@ -13,7 +13,9 @@ type Handler func(argument any, context Context) (any, error)
 
 var keywordHandlers = map[string]Handler{
 	"$literal": evaluateLiteral,
+	"$exists":  evaluateExists,
 	"$get":     evaluateGet,
+	"$is":      evaluateIs,
 }
 
 // Lookup finds the handler registered for a query keyword.
