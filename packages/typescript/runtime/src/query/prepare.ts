@@ -1,6 +1,9 @@
 import { isDataObject } from "./value.js";
 
-const supportedFeatures = new Set(["typed-comparisons"]);
+const supportedFeatures = new Set([
+  "computed-boolean-lists",
+  "typed-comparisons",
+]);
 
 /** Check the document and return its expression. */
 export function prepareQuery(query: unknown): unknown {

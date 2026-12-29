@@ -2,7 +2,10 @@
 
 These expressions cover the serialized vocabulary. The TypeSpec suite also nests each keyword sample in expression argument slots.
 
+- [`and`](and.json) — Conjunction takes a list of expressions. This fixture includes a singleton and a multi-operand list.
 - [`exists`](exists.json) — Presence checks accept any expression, including blank literals and nested expressions.
 - [`get`](get.json) — A direct reference, a nested path, list selectors, an output-root path, and a quoted field name.
-- [`is`](is.json) — Each supported comparison operator, including both directions of membership.
+- [`is`](is.json) — Each supported comparison operator, including both directions of membership. Expected results are covered by the evaluation cases for [equality](../../evaluation/valid/object/object/compare-equality/README.md), [numeric ordering](../../evaluation/valid/object/object/compare-order/README.md), and [membership](../../evaluation/valid/object/object/compare-membership/README.md).
 - [`literal`](literal.json) — A literal preserves literals, lists, and objects with operator-looking keys.
+- [`not`](not.json) — Negation takes one expression, including the result of another boolean operator.
+- [`or`](or.json) — Disjunction takes a list of expressions. Its operands can include conjunction.

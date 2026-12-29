@@ -31,7 +31,9 @@ func prepareQuery(document any) (any, error) {
 			return nil, errors.New("required features must be an array")
 		}
 		for _, feature := range features {
-			if feature != "typed-comparisons" {
+			switch feature {
+			case "computed-boolean-lists", "typed-comparisons":
+			default:
 				return nil, fmt.Errorf("unsupported required feature: %v", feature)
 			}
 		}

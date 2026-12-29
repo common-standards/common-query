@@ -91,7 +91,7 @@ For Go, the general entry point is `EvaluateQuery(document, input any) (result a
 
 ## Expressions
 
-- **One argument:** the word takes it directly.
+- **One argument:** the word takes it directly. `{ "$not": <expr> }`
 - **Several arguments:** the word takes an object of named arguments.
 - **A list of arguments:** the word takes a list expression.
 - **A plain string, number, boolean, or null** is a literal wherever an expression goes. `$literal` is only needed for a literal list or object.
@@ -151,8 +151,12 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 |---|---|---|
 | `$get` | path | The value at the path |
 | `$literal` | any JSON | That value |
-| `$is` | `{ left, operator, right }` | Use eq, lt, lte, gt, gte, in (array membership) or like (case-sensitive whole-string matching with % and _ wildcards). Guard missing operands with `$exists` when needed. |
+| `$is` | `{ left, operator, right }` | Use eq, lt, lte, gt, gte, in (array membership) or like (case-sensitive whole-string matching with % and _ wildcards). Use `$not` to negate a comparison. Guard missing operands with `$exists` when needed. |
 | `$exists` | expr | Whether the expression produces a value, including null or empty values |
+| `$and`, `$or` | An expression that evaluates to a list of booleans | Whether every or any entry is true, respectively |
+| `$not` | expr | Whether the entry doesn't hold |
+
+`$and` of an empty array is true, and `$or` of an empty array is false.
 
 ## Authoring and validation
 
@@ -209,6 +213,17 @@ extensions to existing expressions, such as `as`, as well as whole expressions.
 The website should display their status and offer playground examples only where
 the selected runtime supports the feature. Required feature declarations remain
 the mechanism for checking runtime compatibility.
+
+### Missing boolean operands
+
+Agreed behavior for the next runtime revision: a missing value in a boolean
+context is false. This applies to individual operands of `$and` and `$or`, the
+operand of `$not`, the condition of `$if`, and the predicate of `$filter`.
+Consequently, `$not` of missing is true, a missing condition selects `else`
+(or produces no value when there is no `else`), and a missing predicate excludes
+the item. Explicit null and other present non-boolean values remain errors.
+Empty arrays retain their identities: `$and: []` is true and `$or: []` is false.
+A missing list as a whole produces no value.
 
 ### Invalid typed comparisons
 

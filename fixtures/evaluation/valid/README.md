@@ -14,6 +14,8 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Check whether the label is present. Remove the key to return false.
 - [Check which fields exist](object/object/inventory-presence/README.md) (object → object)
   Distinguish missing inventory fields from explicit nulls and empty values.
+- [Compare equality and inequality](object/object/compare-equality/README.md) (object → object)
+  Check whether an order status matches or differs from a known status.
 - [Compare numeric order and thresholds](object/object/compare-order/README.md) (object → object)
   Check a stock count against lower, equal, and higher thresholds. The equal cases distinguish strict and inclusive comparisons.
 - [Check membership in either direction](object/object/compare-membership/README.md) (object → object)
@@ -28,10 +30,16 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Return the on-hand quantity to an inventory dashboard.
 - [Compare a value with a threshold](object/boolean/check-reorder-threshold/README.md) (object → boolean)
   Flag stock levels below the reorder point.
+- [Check whether every flag is set](object/boolean/check-all-flags/README.md) (object → boolean)
+  Ship an order only when it is both paid and packed.
+- [Check whether any flag is set](object/boolean/check-any-flag/README.md) (object → boolean)
+  Offer fulfillment when an order can be picked up or delivered.
 - [Read a present null field](object/null/read-explicit-null/README.md) (object → null)
   Preserve a product’s unset discontinuation date.
 - [Read a field from an indexed item](array/string/read-first-sku/README.md) (array → string)
   Use the first line’s SKU in an order preview.
+- [Negate a Boolean](boolean/boolean/invert-flag/README.md) (boolean → boolean)
+  Turn an enabled flag into a disabled flag.
 - [Pass through a null value](null/null/preserve-null-root/README.md) (null → null)
   Carry a null API payload through a pipeline unchanged.
 

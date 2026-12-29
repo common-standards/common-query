@@ -1,0 +1,16 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Check whether any flag is set"
+  },
+  "query": {
+    "$or": [
+      {
+        "$get": "pickup"
+      },
+      {
+        "$get": "delivery"
+      }
+    ]
+  }
+}

@@ -15,4 +15,7 @@ union Expression {
   Literal,
   Is,
   Exists,
+  And,
+  Or,
+  Not,
 }

@@ -42,6 +42,9 @@ for (const [pattern, valid] of [
 const expressionSlots = {
   is: [["left"], ["right"]],
   exists: [[]],
+  and: [[], [0]],
+  or: [[], [0]],
+  not: [[]],
 };
 
 const wordFixtures = new URL(
@@ -91,7 +94,18 @@ const expressions = {
   structure: { label: "inventory" },
 };
 
-const allowed: Record<string, string[]> = {};
+// Independent expectations for each sample above. Dynamic references can fit
+// any slot until the input is known.
+const dynamic = ["get"];
+const boolean = [...dynamic, "boolean", "is", "exists", "not", "and", "or"];
+const computedList = [...dynamic];
+const allowed: Record<string, string[]> = {
+  $and: computedList,
+  $or: computedList,
+  $not: boolean,
+  "$and.0": boolean,
+  "$or.0": boolean,
+};
 
 for (const [outer, paths] of Object.entries(expressionSlots)) {
   for (const path of paths) {

@@ -11,6 +11,9 @@ alias LiteralOf<Value> = { $literal: Value };
 union BooleanExpression {
   boolean,
   LiteralOf<boolean>,
+  And,
+  Or,
+  Not,
   Is,
   Exists,
   DynamicExpression,
@@ -51,6 +54,12 @@ union ComputedList {
 union ListExpression {
   Expression[],
   LiteralOf<unknown[]>,
+  ComputedList,
+}
+
+union BooleanListExpression {
+  BooleanExpression[],
+  LiteralOf<boolean[]>,
   ComputedList,
 }
 

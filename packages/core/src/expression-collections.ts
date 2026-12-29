@@ -29,3 +29,16 @@ export function listItems(
     throw new Error(`${operator} needs a list expression.`);
   return [];
 }
+
+export function requireBoolean(
+  program: Program,
+  type: Type | undefined,
+  message: string,
+) {
+  if (
+    type &&
+    !(type.kind === "Intrinsic" && type.name === "unknown") &&
+    !$(program).type.isAssignableTo(type, program.checker.getStdType("boolean"))
+  )
+    throw new Error(message);
+}
