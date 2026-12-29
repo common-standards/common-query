@@ -1,3 +1,6 @@
+kind: project
+features:
+  - auto-decorators
 emit:
   - "@typespec/json-schema"
 options:

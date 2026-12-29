@@ -14,5 +14,3 @@ from ._document import (
 )
 from ._query import EvaluationResult as EvaluationResult
 from ._query import evaluate_query as evaluate_query
-from ._query.transform import Transform as Transform
-from ._query.transform import Transforms as Transforms

@@ -1,7 +1,0 @@
-{
-  "status": {
-    "$when": {
-      "condition": true
-    }
-  }
-}

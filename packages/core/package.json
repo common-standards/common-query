@@ -17,9 +17,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./reference.json": "./dist/reference.json",
     "./query.schema.json": "./dist/schema/Query.json"
   },
   "files": [
+    "tspconfig.yaml",
     "dist",
     "lib",
     "schema",
@@ -30,8 +32,9 @@
   },
   "scripts": {
     "build": "pnpm run build:emitter && pnpm run build:schema",
+    "build:reference": "node reference/build.mjs",
     "build:emitter": "tsc -p tsconfig.json",
-    "build:schema": "tsp compile schema",
+    "build:schema": "tsp compile schema && pnpm run build:reference",
     "test": "pnpm run build && tsc -p test/tsconfig.json && vitest run"
   },
   "peerDependencies": {
@@ -39,9 +42,9 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "ajv": "8.20.0",
     "@typespec/compiler": "1.18.0",
     "@typespec/json-schema": "1.18.0",
-    "typescript": "catalog:",
-    "ajv": "8.20.0"
+    "typescript": "catalog:"
   }
 }

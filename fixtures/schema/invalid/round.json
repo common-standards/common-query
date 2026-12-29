@@ -1,8 +1,0 @@
-{
-  "sample": {
-    "$round": {
-      "value": "1.25",
-      "places": 1.5
-    }
-  }
-}

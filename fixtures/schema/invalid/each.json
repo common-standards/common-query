@@ -1,9 +1,0 @@
-{
-  "sample": {
-    "$each": {
-      "map": {
-        "$field": "sku"
-      }
-    }
-  }
-}

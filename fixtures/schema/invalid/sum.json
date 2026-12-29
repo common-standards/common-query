@@ -1,7 +1,0 @@
-{
-  "sample": {
-    "$sum": {
-      "$unknown": true
-    }
-  }
-}

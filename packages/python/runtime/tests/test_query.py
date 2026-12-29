@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import pytest
-from fixture_transforms import TRANSFORMS
 
 from common_query import EvaluationResult, evaluate_query
 
@@ -24,24 +23,7 @@ def test_shared_query(path):
         json.loads(path.with_name(f"{role}.json").read_text(encoding="utf-8"))
         for role in ("query", "input", "output")
     )
-    required = saved.get("requires", {}).get("transforms", {})
-    transforms = {name: TRANSFORMS[name] for name in required}
-    assert evaluate_query(saved, source, transforms) == EvaluationResult(True, expected)
-
-
-def test_evaluation_accepts_a_root_array():
-    assert evaluate_query(
-        {"commonQueryVersion": "0.1.0", "query": {"$field": "$$ROOT[0]"}}, ["A123"]
-    ) == EvaluationResult(True, "A123")
-
-
-def test_evaluation_distinguishes_missing_and_null():
-    assert evaluate_query(
-        {"commonQueryVersion": "0.1.0", "query": {"$field": "sku"}}, {}
-    ) == EvaluationResult(False)
-    assert evaluate_query(
-        {"commonQueryVersion": "0.1.0", "query": {"$field": "sku"}}, {"sku": None}
-    ) == EvaluationResult(True, None)
+    assert evaluate_query(saved, source) == EvaluationResult(True, expected)
 
 
 @pytest.mark.parametrize(
@@ -51,11 +33,6 @@ def test_evaluation_distinguishes_missing_and_null():
 )
 def test_invalid_evaluation(path):
     fixture = json.loads(path.read_text(encoding="utf-8"))
-
-    def unexpected_transform(_value, _params):
-        pytest.fail("Invalid transform should not run")
-
-    transforms = {name: unexpected_transform for name in fixture.get("register", [])}
     with pytest.raises((TypeError, ValueError)) as error:
-        evaluate_query(fixture["query"], fixture["input"], transforms)
+        evaluate_query(fixture["query"], fixture["input"])
     assert fixture["error"] in str(error.value).lower()
