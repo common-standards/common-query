@@ -2,6 +2,7 @@ import {
   createTypeSpecLibrary,
   emitFile,
   getNamespaceFullName,
+  isArrayModelType,
   joinPaths,
   paramMessage,
 } from "@typespec/compiler";
@@ -15,7 +16,12 @@ import type {
   Type,
 } from "@typespec/compiler";
 
-import { compileValue, type Slot, type QueryTarget } from "./mapping.js";
+import {
+  compileValue,
+  compileObject,
+  type Slot,
+  type QueryTarget,
+} from "./mapping.js";
 import { type Expression } from "./expression.js";
 
 export const $lib = createTypeSpecLibrary({
@@ -139,14 +145,23 @@ function compileQueries(program: Program): Documents {
       if (documents.has(id))
         throw new Error(`A query named ${id} already exists.`);
       const slot = values.get(target);
-      if (!slot) throw new Error("A query requires @value.");
-      const expected =
-        target.kind === "Scalar"
-          ? (target.baseScalar ?? target)
-          : target.kind === "Model"
-            ? target
-            : target.type;
-      const query = compileValue(program, slot, expected);
+      let query: unknown;
+      if (target.kind === "Model" && !isArrayModelType(program, target)) {
+        if (slot) throw new Error("Put @value on each object query property.");
+        query = compileObject(program, target, values);
+      } else {
+        if (!slot)
+          throw new Error(
+            "A scalar, array, or property query requires @value.",
+          );
+        const expected =
+          target.kind === "Scalar"
+            ? (target.baseScalar ?? target)
+            : target.kind === "Model"
+              ? target
+              : target.type;
+        query = compileValue(program, slot, expected);
+      }
       documents.set(id, {
         commonQueryVersion: entry.commonQueryVersion,
         query,

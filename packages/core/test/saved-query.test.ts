@@ -31,7 +31,7 @@ for (const path of paths) {
 }
 
 test("the public schema accepts general root expressions and optional declarations", () => {
-  for (const query of [null, false, 0, ""]) {
+  for (const query of [null, false, 0, "", [], {}]) {
     assert.ok(
       validateQuery({
         query,

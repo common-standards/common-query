@@ -92,7 +92,17 @@ For Go, the general entry point is `EvaluateQuery(document, input any) (result a
 - **One argument:** the word takes it directly.
 - **Several arguments:** the word takes an object of named arguments.
 - **A list of arguments:** the word takes a list expression.
-- **A plain string, number, boolean, or null** is a literal wherever an expression goes.
+- **A plain string, number, boolean, or null** is a literal wherever an expression goes. `$literal` is only needed for a literal list or object.
+- **An array** is a list. In a mapping, it's also how repeated elements are written.
+- **An object without a `$` key** constructs an object. Each key names a property in the result.
+
+## Vocabulary
+
+The TypeScript, Python, and Go runtimes implement the expressions below.
+
+| Word | Argument | Result |
+|---|---|---|
+| `$literal` | any JSON | That value |
 
 ## Authoring and validation
 

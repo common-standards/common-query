@@ -28,9 +28,9 @@ namespace CommonQuery {
   extern dec input(target: Model | ModelProperty | Scalar, source: unknown);
 
   /**
-   * Say how to produce the query result.
+   * Say how to fill this field or produce the whole query result.
    *
-   * @param expression A literal string, number, boolean, or null.
+   * @param expression A literal, tuple, or template from `CommonQuery.Expr`.
    */
   extern dec value(target: Model | ModelProperty | Scalar, expression: unknown | valueof unknown);
 }
