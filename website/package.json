@@ -14,7 +14,7 @@
     "@astrojs/starlight": "0.43.2",
     "@common-query/core": "workspace:*",
     "@common-query/runtime": "workspace:*",
-    "@typespec/compiler": "1.18.0",
+    "@typespec/compiler": "1.19.0",
     "astro": "7.4.14",
     "nanostores": "^1.5.5",
     "preact": "^10.29.8",
