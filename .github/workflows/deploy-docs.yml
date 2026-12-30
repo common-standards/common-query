@@ -3,16 +3,6 @@ name: Deploy docs
 on:
   push:
     branches: [main]
-    paths:
-      - website/**
-      - 'packages/core/**'
-      - 'packages/typescript/runtime/**'
-      - 'fixtures/evaluation/**'
-      - package.json
-      - pnpm-workspace.yaml
-      - pnpm-lock.yaml
-      - .github/actions/setup-js/**
-      - .github/workflows/deploy-docs.yml
   workflow_dispatch:
 
 permissions:
@@ -25,7 +15,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && vars.DOCS_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
-    environment: cloudflare-production
+    environment: cloudflare-prod
     steps:
       - uses: actions/checkout@v7.0.1
         with:
