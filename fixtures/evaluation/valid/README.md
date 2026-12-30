@@ -10,10 +10,24 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
 
 ## Select and inspect values
 
+- [Check for a label](object/boolean/has-label/README.md) (object → boolean)
+  Check whether the label is present. Remove the key to return false.
+- [Check which fields exist](object/object/inventory-presence/README.md) (object → object)
+  Distinguish missing inventory fields from explicit nulls and empty values.
+- [Compare numeric order and thresholds](object/object/compare-order/README.md) (object → object)
+  Check a stock count against lower, equal, and higher thresholds. The equal cases distinguish strict and inclusive comparisons.
+- [Check membership in either direction](object/object/compare-membership/README.md) (object → object)
+  Check whether a shipping region is in a list and whether the list contains a given region.
+- [Check whether a key is present](object/object/check-key-presence/README.md) (object → object)
+  Distinguish a customer who explicitly cleared an email address from one whose record has no email field.
+- [Compare JSON types and structures](object/object/compare-json-types-and-structure/README.md) (object → object)
+  Check whether a numeric supplier ID differs from its text spelling and whether two records match after their keys are reordered.
 - [Read a nested field](object/string/read-display-name/README.md) (object → string)
   Use the item’s display name as its listing title.
 - [Read a numeric field](object/number/read-count/README.md) (object → number)
   Return the on-hand quantity to an inventory dashboard.
+- [Compare a value with a threshold](object/boolean/check-reorder-threshold/README.md) (object → boolean)
+  Flag stock levels below the reorder point.
 - [Read a present null field](object/null/read-explicit-null/README.md) (object → null)
   Preserve a product’s unset discontinuation date.
 - [Read a field from an indexed item](array/string/read-first-sku/README.md) (array → string)

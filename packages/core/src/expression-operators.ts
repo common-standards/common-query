@@ -1,0 +1,96 @@
+import type { Program, Type } from "@typespec/compiler";
+import { $ } from "@typespec/compiler/typekit";
+import type { Expression, CompiledExpression } from "./expression.js";
+import { knownType, listItems } from "./expression-collections.js";
+
+type ScalarResult = "numeric" | "boolean";
+
+export const unary = new Map<string, [string, ScalarResult]>([
+  ["Exists", ["$exists", "boolean"]],
+]);
+
+export const named = new Map<string, [string, ScalarResult, string[]]>([
+  ["Is", ["$is", "boolean", ["left", "operator", "right", "as"]]],
+]);
+
+export function isNever(arg: Expression) {
+  return (
+    arg.entityKind === "Type" &&
+    arg.kind === "Intrinsic" &&
+    arg.name === "never"
+  );
+}
+
+export function compileOperator(
+  program: Program,
+  name: string,
+  args: readonly Expression[],
+  scope: Type | undefined,
+  visit: (value: Expression, scope?: Type) => CompiledExpression,
+): CompiledExpression {
+  const single = unary.get(name);
+  if (single) {
+    const [word, result] = single;
+    const operand = visit(args[0], scope);
+    return {
+      json: { [word]: operand.json },
+      type: program.checker.getStdType(result),
+    };
+  }
+
+  const definition = named.get(name);
+  if (!definition) throw new Error(`Unsupported expression template ${name}.`);
+  const [word, result, keys] = definition;
+  const operands = args.map((arg) =>
+    isNever(arg) ? undefined : visit(arg, scope),
+  );
+  const parts = Object.fromEntries(
+    keys.flatMap((key, index) =>
+      operands[index] ? [[key, operands[index].json]] : [],
+    ),
+  );
+  if (name === "Is" && parts.as === "decimal") {
+    if (parts.operator === "like")
+      throw new Error("Decimal interpretation does not support like.");
+    const check = (type: Type | undefined): void => {
+      if (!type || (type.kind === "Intrinsic" && type.name === "unknown"))
+        return;
+      if (type.kind === "Union") {
+        for (const variant of type.variants.values()) check(variant.type);
+        return;
+      }
+      if (type.kind === "Intrinsic" && type.name === "null") return;
+      if (
+        !$(program).type.isAssignableTo(
+          type,
+          program.checker.getStdType("numeric"),
+        ) &&
+        !$(program).type.isAssignableTo(
+          type,
+          program.checker.getStdType("string"),
+        )
+      )
+        throw new Error("Decimal comparisons need numeric or string operands.");
+    };
+    check(operands[0] && knownType(program, operands[0]));
+    if (parts.operator === "in") {
+      for (const item of listItems(program, operands[2]!, "Is")) check(item);
+    } else {
+      check(operands[2] && knownType(program, operands[2]));
+    }
+    const checkLiteral = (value: unknown) => {
+      if (
+        typeof value === "string" &&
+        !/^[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/.test(value)
+      )
+        throw new Error("Decimal comparison requires a valid decimal string.");
+    };
+    checkLiteral(parts.left);
+    if (Array.isArray(parts.right)) parts.right.forEach(checkLiteral);
+    else checkLiteral(parts.right);
+  }
+  return {
+    json: { [word]: parts },
+    type: program.checker.getStdType(result),
+  };
+}

@@ -1,0 +1,30 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Compare JSON types and structures"
+  },
+  "query": {
+    "sameId": {
+      "$is": {
+        "left": {
+          "$get": "numericId"
+        },
+        "operator": "eq",
+        "right": {
+          "$get": "textId"
+        }
+      }
+    },
+    "sameRecord": {
+      "$is": {
+        "left": {
+          "$get": "before"
+        },
+        "operator": "eq",
+        "right": {
+          "$get": "after"
+        }
+      }
+    }
+  }
+}

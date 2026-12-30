@@ -1,0 +1,10 @@
+{
+  "sample": {
+    "$exists": {
+      "$get": "bin"
+    }
+  },
+  "blank": {
+    "$exists": null
+  }
+}

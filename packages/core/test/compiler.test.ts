@@ -167,3 +167,29 @@ test("rejects recursive output models without an explicit value", async (t) => {
     ["Recursive output model 'Node' needs an explicit @value."],
   );
 });
+
+test("decimal comparisons diagnose known incompatible operands", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Input { flag: boolean; }
+    @query(Versions.v0_1_0)
+    @input(Input)
+    @value(Is<Input.flag, Op.gt, 0, As.decimal>)
+    scalar InvalidType extends boolean;
+
+    @query(Versions.v0_1_0)
+    @input(Input)
+    @value(Is<"invalid", Op.eq, 0, As.decimal>)
+    scalar InvalidLiteral extends boolean;
+    `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map((d) => d.message),
+    [
+      "Decimal comparisons need numeric or string operands.",
+      "Decimal comparison requires a valid decimal string.",
+    ],
+  );
+});

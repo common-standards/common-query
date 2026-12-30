@@ -1,0 +1,80 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Compare numeric order and thresholds"
+  },
+  "query": {
+    "lessThanHigherThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "lt",
+        "right": 11
+      }
+    },
+    "lessThanEqualThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "lt",
+        "right": 10
+      }
+    },
+    "atMostEqualThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "lte",
+        "right": 10
+      }
+    },
+    "atMostLowerThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "lte",
+        "right": 9
+      }
+    },
+    "greaterThanLowerThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "gt",
+        "right": 9
+      }
+    },
+    "greaterThanEqualThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "gt",
+        "right": 10
+      }
+    },
+    "atLeastEqualThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "gte",
+        "right": 10
+      }
+    },
+    "atLeastHigherThreshold": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "gte",
+        "right": 11
+      }
+    }
+  }
+}

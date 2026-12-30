@@ -1,0 +1,61 @@
+namespace CommonQuery.Vocabulary;
+
+/** The input determines the result. */
+union DynamicExpression {
+  Get,
+}
+
+/** The payload is opaque data. Nested keywords are never evaluated. */
+alias LiteralOf<Value> = { $literal: Value };
+
+union BooleanExpression {
+  boolean,
+  LiteralOf<boolean>,
+  Is,
+  Exists,
+  DynamicExpression,
+}
+
+/** Comparisons distinguish JSON numbers from numeric strings by default. */
+union ComputedNumber {
+  DynamicExpression,
+}
+
+union NumberExpression {
+  numeric,
+  LiteralOf<numeric>,
+  ComputedNumber,
+}
+
+union StringExpression {
+  string,
+  LiteralOf<string>,
+  DynamicExpression,
+}
+
+@pattern("^[+-]?[0-9]+(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?$")
+scalar DecimalString extends string;
+
+/** Arithmetic also accepts decimal strings and propagates null. */
+union NumericExpression {
+  NumberExpression,
+  DecimalString,
+  null,
+  LiteralOf<DecimalString | null>,
+}
+
+union ComputedList {
+  DynamicExpression,
+}
+
+union ListExpression {
+  Expression[],
+  LiteralOf<unknown[]>,
+  ComputedList,
+}
+
+union NumericListExpression {
+  NumericExpression[],
+  LiteralOf<(numeric | DecimalString | null)[]>,
+  ComputedList,
+}

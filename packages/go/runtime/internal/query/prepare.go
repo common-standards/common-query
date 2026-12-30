@@ -31,7 +31,9 @@ func prepareQuery(document any) (any, error) {
 			return nil, errors.New("required features must be an array")
 		}
 		for _, feature := range features {
-			return nil, fmt.Errorf("unsupported required feature: %v", feature)
+			if feature != "typed-comparisons" {
+				return nil, fmt.Errorf("unsupported required feature: %v", feature)
+			}
 		}
 	}
 	if _, exists := requirements["transforms"]; exists {

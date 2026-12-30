@@ -23,6 +23,7 @@ import {
   type QueryTarget,
 } from "./mapping.js";
 import { type Expression } from "./expression.js";
+import { expressionFeatures } from "./features.js";
 
 export const $lib = createTypeSpecLibrary({
   name: "@common-query/core",
@@ -163,11 +164,20 @@ function compileQueries(program: Program): Documents {
               : target.type;
         query = compileValue(program, slot, expected, input, values);
       }
+      let requires = entry.requires;
+      const features = expressionFeatures(query);
+      if (features.length) {
+        const declared = (requires?.features ?? []) as string[];
+        requires = {
+          ...requires,
+          features: [...new Set([...declared, ...features])],
+        };
+      }
       documents.set(id, {
         commonQueryVersion: entry.commonQueryVersion,
         query,
         metadata: entry.metadata,
-        requires: entry.requires,
+        requires,
       });
     } catch (error) {
       if (!(error instanceof Error)) throw error;
