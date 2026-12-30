@@ -1,0 +1,30 @@
+{
+  "name": "$coalesce",
+  "category": "logic",
+  "summary": "Choose the first available value from several sources, such as a preferred name that falls back to a legal name. Today this needs nested `$if` and `$exists` expressions.",
+  "behavior": "Evaluate each expression in order and return the first value that is neither missing nor null. Later expressions are not evaluated. Empty strings, zero, false, and empty collections count as values. If nothing is available, the result is missing.",
+  "arguments": "`$coalesce` takes a list of expressions written directly in the query. Use `$if` with `$exists` when null should be kept. End the list with a plain value to supply a default.",
+  "issue": 54,
+  "targetVersion": "0.2.0",
+  "input": {
+    "preferredName": null,
+    "legalName": "Ada Lovelace"
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$coalesce": [
+        {
+          "$get": "preferredName"
+        },
+        {
+          "$get": "legalName"
+        },
+        "Unknown"
+      ]
+    }
+  },
+  "output": "Ada Lovelace",
+  "draftTypeSpec": "@value(Coalesce<[Input.preferredName, Input.legalName, \"Unknown\"]>)\nscalar Result extends string;",
+  "openQuestions": []
+}

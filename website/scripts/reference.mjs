@@ -8,6 +8,8 @@ import {
 } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { renderExpression } from "./render-expression.mjs";
+import { renderProposed } from "./render-proposed.mjs";
+import { proposedKeywords } from "../src/lib/catalog/proposed.ts";
 
 const manifest = import.meta.resolve("@common-query/core/reference.json");
 const { schema, expressions } = JSON.parse(
@@ -33,6 +35,13 @@ for (const expression of expressions) {
   const fixture = "../fixtures/" + expression.example;
   const source = readFileSync(fixture + "/query.tsp", "utf8");
   pages.set(slug, renderExpression(expression, source, $defs));
+}
+
+for (const keyword of proposedKeywords) {
+  const slug = keyword.name.slice(1);
+  if (!/^[a-z][a-z0-9-]*$/.test(slug) || pages.has(slug))
+    throw new Error(`Remove duplicate proposed keyword: ${keyword.name}`);
+  pages.set(slug, renderProposed(keyword));
 }
 
 for (const [slug, page] of pages)

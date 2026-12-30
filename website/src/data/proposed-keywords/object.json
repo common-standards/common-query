@@ -1,0 +1,41 @@
+{
+  "name": "$object",
+  "category": "objects",
+  "summary": "Build an object whose property names come from data, such as custom fields stored as names and values. Ordinary object expressions need every property name written in the query.",
+  "behavior": "Evaluate `key` and `value` for each item and add the property to the result. A missing value omits that property. A duplicate, missing, null, or non-text key is an error. Use [`$group`](https://github.com/common-standards/common-query/issues/118) first when duplicates need to be combined.\n\nTypeSpec cannot know the resulting property names, so the result is a record. Use an ordinary object expression when the names are known.",
+  "arguments": "`$object` takes `items`, `key`, and `value`. Set `value` to `$$CURRENT` to index whole records by a field. Combine it with [`$entries`](https://github.com/common-standards/common-query/issues/114) to rename unknown keys.\n\n**Scopes**\n\n| Argument | `$$CURRENT` | `$$INDEX` |\n| --- | --- | --- |\n| `items` | Unchanged | Unchanged |\n| `key`, `value` | The item being added | The item's position in the list |",
+  "issue": 119,
+  "targetVersion": "0.2.0",
+  "input": [
+    {
+      "name": "Priority",
+      "value": "High"
+    },
+    {
+      "name": "Team",
+      "value": "Grants"
+    }
+  ],
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$object": {
+        "items": {
+          "$get": "$$INPUT"
+        },
+        "key": {
+          "$get": "name"
+        },
+        "value": {
+          "$get": "value"
+        }
+      }
+    }
+  },
+  "output": {
+    "Priority": "High",
+    "Team": "Grants"
+  },
+  "draftTypeSpec": "@value(Object<$$INPUT<Field[]>, Field.name, Field.value>)\nmodel Result is Record<string>;",
+  "openQuestions": []
+}

@@ -1,0 +1,58 @@
+{
+  "name": "$flatten",
+  "category": "collections",
+  "summary": "Join a list of lists into one list. Nested `$each` expressions produce lists of lists, and nothing else in the language can remove that nesting.",
+  "behavior": "Remove one level of nesting and keep the items in order. The items themselves, including object keys, are unchanged. Skip missing entries. Any other entry that is not a list is an error, including null.\n\nThis does not flatten nested objects. Name those fields in the query, or use the `nested` setting of the [CSV format](https://github.com/common-standards/common-query/issues/77).",
+  "arguments": "`$flatten` takes one expression that returns a list of lists. A missing list produces a missing result. Apply it twice to remove two levels. It also joins separate lists: `{ \"$flatten\": [{ \"$get\": \"staff\" }, { \"$get\": \"volunteers\" }] }`.",
+  "issue": 117,
+  "targetVersion": "0.2.0",
+  "input": {
+    "orders": [
+      {
+        "lines": [
+          {
+            "sku": "A123"
+          },
+          {
+            "sku": "B456"
+          }
+        ]
+      },
+      {
+        "lines": [
+          {
+            "sku": "C789"
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$flatten": {
+        "$each": {
+          "items": {
+            "$get": "orders"
+          },
+          "return": {
+            "$get": "lines"
+          }
+        }
+      }
+    }
+  },
+  "output": [
+    {
+      "sku": "A123"
+    },
+    {
+      "sku": "B456"
+    },
+    {
+      "sku": "C789"
+    }
+  ],
+  "draftTypeSpec": "@value(Flatten<Each<Input.orders, Order.lines>>)\nmodel Result is Line[];",
+  "openQuestions": []
+}

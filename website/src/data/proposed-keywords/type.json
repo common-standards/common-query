@@ -1,0 +1,55 @@
+{
+  "name": "$type",
+  "category": "values",
+  "summary": "Return the JSON type of a value, so a query can handle a field that has more than one shape. For example, a public dataset may give an author as text in one record and as an object in another.",
+  "behavior": "Evaluate the operand and return `string`, `number`, `boolean`, `null`, `array`, or `object`. A missing operand produces a missing result. Every JSON number is `number`, with or without a decimal part. Text that holds a number, [decimal](https://github.com/common-standards/common-query/issues/185), or date is `string`.",
+  "arguments": "`$type` takes one expression. Compare the result with [`$is`](https://github.com/common-standards/common-query/issues/120), or choose a result for each type with [`$lookup`](https://github.com/common-standards/common-query/issues/52) or [`$switch`](https://github.com/common-standards/common-query/issues/122). Use [`$exists`](https://github.com/common-standards/common-query/issues/46) to test only for presence.",
+  "issue": 186,
+  "targetVersion": "0.2.0",
+  "input": [
+    {
+      "author": "Ada Lovelace"
+    },
+    {
+      "author": {
+        "name": "Grace Hopper"
+      }
+    }
+  ],
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$each": {
+        "items": {
+          "$get": "$$INPUT"
+        },
+        "return": {
+          "$if": {
+            "condition": {
+              "$is": {
+                "left": {
+                  "$type": {
+                    "$get": "author"
+                  }
+                },
+                "operator": "eq",
+                "right": "string"
+              }
+            },
+            "then": {
+              "$get": "author"
+            },
+            "else": {
+              "$get": "author.name"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": ["Ada Lovelace", "Grace Hopper"],
+  "draftTypeSpec": "// Whether TypeSpec can narrow a union inside each branch needs design.\n@value(Each<$$INPUT<Work[]>, If<\n  Is<Type<Work.author>, \"eq\", \"string\">,\n  Work.author,\n  Person.name\n>>)\nmodel Result is string[];",
+  "openQuestions": [
+    "Can TypeSpec narrow a union inside each branch based on a type check?"
+  ]
+}

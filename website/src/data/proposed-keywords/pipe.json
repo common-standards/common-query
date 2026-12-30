@@ -1,0 +1,76 @@
+{
+  "name": "$pipe",
+  "category": "composition",
+  "summary": "Run several steps in reading order. Without it, a query that filters, sorts, and totals a list is nested and has to be read from the inside out.",
+  "behavior": "- Evaluate each step in order. The result of one step becomes `$$CURRENT` for the next, so plain paths read from it too.\n- The first step starts from the current value around the pipe. The result is the value of the last step.\n- `$$INPUT`, `$$INDEX`, `$$VARS`, and `$$PARAMS` keep their meaning in every step.\n- A step with a missing result does not stop the pipe. The next step runs with a missing current value and follows its own rules.\n\nUse [`$let`](https://github.com/common-standards/common-query/issues/190) to name a value needed more than once, or to keep an outer item available inside a pipe.",
+  "arguments": "`$pipe` takes a nonempty list of expressions written directly in the query.\n\n**Scopes**\n\n| Step | `$$CURRENT` |\n| --- | --- |\n| First | Unchanged |\n| Later steps | The previous step's result |",
+  "issue": 183,
+  "targetVersion": "0.2.0",
+  "input": {
+    "lines": [
+      {
+        "amount": 10,
+        "open": true
+      },
+      {
+        "amount": 40,
+        "open": true
+      },
+      {
+        "amount": 90,
+        "open": false
+      },
+      {
+        "amount": 25,
+        "open": true
+      }
+    ]
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$pipe": [
+        {
+          "$filter": {
+            "items": {
+              "$get": "lines"
+            },
+            "where": {
+              "$get": "open"
+            }
+          }
+        },
+        {
+          "$sort": {
+            "items": {
+              "$get": "$$CURRENT"
+            },
+            "by": [
+              {
+                "value": {
+                  "$get": "amount"
+                },
+                "order": "desc"
+              }
+            ]
+          }
+        },
+        {
+          "$sum": [
+            {
+              "$get": "[0].amount"
+            },
+            {
+              "$get": "[1].amount"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": 65,
+  "draftTypeSpec": "// How a step refers to the type of the previous step needs design.\n@value(Pipe<[\n  Filter<Input.lines, Line.open>,\n  Sort<$$CURRENT<Line[]>, Line.amount, \"desc\">,\n  Sum<[Get<\"[0].amount\", numeric>, Get<\"[1].amount\", numeric>]>\n]>)\nscalar Result extends numeric;",
+  "openQuestions": [
+    "How should a TypeSpec step refer to the type of the previous step?"
+  ]
+}

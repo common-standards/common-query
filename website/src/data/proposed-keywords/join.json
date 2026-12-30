@@ -1,0 +1,36 @@
+{
+  "name": "$join",
+  "category": "values",
+  "summary": "Combine several text values into one, such as a full name, an address line, or a key built from two fields.",
+  "behavior": "Join the entries in order with `separator` between them. Skip missing and null entries, as `$sum` does, so a missing middle name leaves no extra separator. Keep empty strings.\n\nAny other entry that is not text is an error, including a number, because number formatting can differ between languages. An empty list, or one with only missing and null entries, returns an empty string. A missing list produces a missing result.",
+  "arguments": "`$join` takes `items`, an expression that returns a list, and an optional `separator` that returns text. Without `separator`, the entries are joined directly. It is a keyword rather than a transform because it is needed in many mappings and uses no native library.",
+  "issue": 123,
+  "targetVersion": "0.2.0",
+  "input": {
+    "given": "Ada",
+    "middle": null,
+    "family": "Lovelace"
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$join": {
+        "items": [
+          {
+            "$get": "given"
+          },
+          {
+            "$get": "middle"
+          },
+          {
+            "$get": "family"
+          }
+        ],
+        "separator": " "
+      }
+    }
+  },
+  "output": "Ada Lovelace",
+  "draftTypeSpec": "@value(Join<[Input.given, Input.middle, Input.family], \" \">)\nscalar Result extends string;",
+  "openQuestions": []
+}

@@ -1,0 +1,62 @@
+{
+  "name": "$group",
+  "category": "collections",
+  "summary": "Group records by a calculated key for aggregation and structured output.",
+  "behavior": "Return a list with one object for each distinct key, containing `key` and `items`. Groups appear in the order their key first occurs, and items keep their original order. Keys use the same type-sensitive equality as `$is`, so number `1` and text `\"1\"` form separate groups. Agree on the treatment of missing and null keys.\n\nA list can go directly into `$each`, `$filter`, or `$sort`. Use [`$object`](https://github.com/common-standards/common-query/issues/119) to turn it into an object keyed by group.",
+  "arguments": "The `$group` keyword and argument shape are candidate syntax; grouping is documented as planned.\n\n**Scopes**\n\n| Argument | `$$CURRENT` | `$$INDEX` |\n| --- | --- | --- |\n| `items` | Unchanged | Unchanged |\n| `by` | The item being grouped | The item's position in the list |",
+  "issue": 118,
+  "targetVersion": "0.2.0",
+  "input": [
+    {
+      "warehouse": "A",
+      "sku": "X"
+    },
+    {
+      "warehouse": "A",
+      "sku": "Y"
+    },
+    {
+      "warehouse": "B",
+      "sku": "Z"
+    }
+  ],
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$group": {
+        "items": {
+          "$get": "$$INPUT"
+        },
+        "by": {
+          "$get": "warehouse"
+        }
+      }
+    }
+  },
+  "output": [
+    {
+      "key": "A",
+      "items": [
+        {
+          "warehouse": "A",
+          "sku": "X"
+        },
+        {
+          "warehouse": "A",
+          "sku": "Y"
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "items": [
+        {
+          "warehouse": "B",
+          "sku": "Z"
+        }
+      ]
+    }
+  ],
+  "draftTypeSpec": "@value(Group<$$INPUT<Row[]>, Row.warehouse>)\nmodel Result is RowGroup[];",
+  "openQuestions": []
+}

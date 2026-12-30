@@ -1,0 +1,42 @@
+---
+import CatalogPage from "../../layouts/CatalogPage.astro";
+import CatalogCard from "../../components/catalog/CatalogCard.astro";
+import { groups } from "../../lib/catalog/expressions";
+import type { CatalogFilter } from "../../lib/catalog/types";
+
+const filters: CatalogFilter[] = [
+  {
+    id: "category",
+    label: "Category",
+    options: groups.map(({ id, title }) => ({ value: id, label: title })),
+  },
+  {
+    id: "status",
+    label: "Keyword status",
+    options: [
+      { value: "available", label: "Available" },
+      { value: "proposed", label: "Proposed" },
+    ],
+  },
+];
+---
+
+<CatalogPage
+  title="Expressions"
+  description="Browse CommonQuery keywords by name, category, argument, or status."
+  searchLabel="Search expressions"
+  {filters}
+>
+  <p slot="intro">
+    Available keywords have runtime support and live examples. Proposed keywords describe drafts for feedback.
+    See <a href="/paths/">paths and scopes</a> for supported and proposed scopes.
+  </p>
+  {groups.flatMap(({ id, title, entries }) => entries.map((entry) => (
+    <CatalogCard
+      entry={{ ...entry, status: entry.status === "proposed" ? "proposed" : undefined }}
+      href={entry.href}
+      keywords={[title, entry.keywords]}
+      filters={{ category: [id], status: [entry.status] }}
+    />
+  )))}
+</CatalogPage>
