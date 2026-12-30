@@ -21,7 +21,7 @@ export function row(l: Line) {
                 tabindex: "-1",
                 onClick: l.add,
                 style:
-                  "min-height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#0f5a6c;font:600 14px 'Hanken Grotesk',Arial,sans-serif;cursor:pointer",
+                  "min-height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--sl-color-text-accent);font:600 14px var(--sl-font, var(--sl-font-system));cursor:pointer",
               },
               "Add field",
             ),
@@ -57,7 +57,7 @@ export function row(l: Line) {
                           "aria-expanded": l.oIsOpen,
                           "aria-label": l.oFoldLabel,
                           style:
-                            "position:absolute;left:-24px;top:0;width:24px;height:24px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#0f5a6c;cursor:pointer",
+                            "position:absolute;left:-24px;top:0;width:24px;height:24px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--sl-color-text-accent);cursor:pointer",
                         },
                         el(
                           "svg",
@@ -99,9 +99,9 @@ export function row(l: Line) {
                   spellcheck: "false",
                   autocapitalize: "off",
                   style:
-                    "margin:0;border:0;padding:0 2px;border-radius:4px;background:transparent;resize:none;overflow:hidden;white-space:pre;letter-spacing:0;font:14.5px/24px 'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none;box-sizing:border-box;flex:none;width:" +
+                    "margin:0;border:0;padding:0 2px;border-radius:4px;background:transparent;resize:none;overflow:hidden;white-space:pre;letter-spacing:0;font:14.5px/24px var(--sl-font-mono, var(--sl-font-system-mono));font-variant-ligatures:none;box-sizing:border-box;flex:none;width:" +
                     l.kw +
-                    "ch;height:24px;padding:0;color:#17262b;font-weight:700",
+                    "ch;height:24px;padding:0;color:var(--sl-color-white);font-weight:700",
                 }),
                 el(
                   "span",
@@ -117,7 +117,7 @@ export function row(l: Line) {
                       "p",
                       {
                         style:
-                          "margin:2px 0 0;font:14px/20px 'Hanken Grotesk',Arial,sans-serif;color:#a3261a",
+                          "margin:2px 0 0;font:14px/20px var(--sl-font, var(--sl-font-system));color:var(--sl-color-red-high)",
                       },
                       l.err,
                     ),
@@ -128,7 +128,7 @@ export function row(l: Line) {
               "output",
               {
                 style:
-                  "flex:none;align-self:flex-end;max-width:140px;font:600 15px/24px 'Hanken Grotesk',Arial,sans-serif;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:" +
+                  "flex:none;align-self:flex-end;max-width:140px;font:600 15px/24px var(--sl-font, var(--sl-font-system));text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:" +
                   l.valueColor,
               },
               l.value,

@@ -27,7 +27,7 @@ export function traceView(view: View) {
               onClick: s.pick,
               "aria-pressed": s.on,
               style:
-                "flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:38px;padding:7px 12px;border:0;background:transparent;color:#17262b;text-align:left;cursor:pointer",
+                "flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:38px;padding:7px 12px;border:0;background:transparent;color:var(--sl-color-white);text-align:left;cursor:pointer",
             },
             s.hasName
               ? [
@@ -35,7 +35,7 @@ export function traceView(view: View) {
                     "strong",
                     {
                       style:
-                        "color:#0f5a6c;font:700 14px/22px 'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none",
+                        "color:var(--sl-color-text-accent);font:700 14px/22px var(--sl-font-mono, var(--sl-font-system-mono));font-variant-ligatures:none",
                     },
                     s.name,
                   ),
@@ -45,7 +45,7 @@ export function traceView(view: View) {
               "span",
               {
                 style:
-                  "flex:1 1 180px;min-width:0;overflow-wrap:anywhere;font:13.5px/22px 'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none",
+                  "flex:1 1 180px;min-width:0;overflow-wrap:anywhere;font:13.5px/22px var(--sl-font-mono, var(--sl-font-system-mono));font-variant-ligatures:none",
               },
               s.spans.map((p) => [
                 el(
@@ -62,7 +62,11 @@ export function traceView(view: View) {
                 ),
               ]),
             ),
-            el("span", { style: "font-size:14px;color:#34474e" }, s.more),
+            el(
+              "span",
+              { style: "font-size:14px;color:var(--sl-color-gray-2)" },
+              s.more,
+            ),
             el("strong", { style: "font-weight:650;color:" + s.fg }, s.out),
           ),
           s.canRemove
@@ -74,7 +78,7 @@ export function traceView(view: View) {
                     onClick: s.remove,
                     "aria-label": "Remove this step",
                     style:
-                      "flex:none;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:#34474e;cursor:pointer",
+                      "flex:none;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:var(--sl-color-gray-2);cursor:pointer",
                   },
                   el(
                     "svg",
@@ -100,7 +104,7 @@ export function traceView(view: View) {
             "div",
             {
               style:
-                "overflow-x:auto;border:1px solid #cbd6da;border-radius:8px;background:#fff",
+                "overflow-x:auto;border:1px solid var(--sl-color-hairline);border-radius:8px;background:var(--sl-color-bg)",
             },
             el(
               "table",
@@ -175,7 +179,13 @@ export function traceView(view: View) {
         ]
       : null,
     view.hasNote
-      ? [el("p", { style: "margin:0;color:#34474e;font-size:14px" }, view.note)]
+      ? [
+          el(
+            "p",
+            { style: "margin:0;color:var(--sl-color-gray-2);font-size:14px" },
+            view.note,
+          ),
+        ]
       : null,
   ];
 }

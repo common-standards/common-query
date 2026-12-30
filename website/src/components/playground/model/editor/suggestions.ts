@@ -89,7 +89,7 @@ export function suggest(
         hint: l,
         put: '"' + k + '"',
         cut: from.arg.trimStart().length,
-        paint: ["#fff", "#17262b"],
+        paint: ["var(--sl-color-bg)", "var(--sl-color-white)"],
       }));
     return items.length ? { items, sure: !!q } : null;
   }
@@ -105,7 +105,7 @@ export function suggest(
         hint,
         put: '"' + k + '"',
         cut: from.arg.trimStart().length,
-        paint: ["#fff", "#17262b"],
+        paint: ["var(--sl-color-bg)", "var(--sl-color-white)"],
       })),
     };
   }
@@ -179,7 +179,7 @@ export function suggest(
           put: "",
           make: MAKE[k][0],
           cut: q.length,
-          paint: ["#fff", "#0f5a6c"],
+          paint: ["var(--sl-color-bg)", "var(--sl-color-text-accent)"],
         }))
     : [];
   forms.forEach((f) => {
@@ -201,7 +201,7 @@ export function suggest(
             hint: "group nested fields here",
             put: "",
             cut: 0,
-            paint: ["#fff", "#0f5a6c"],
+            paint: ["var(--sl-color-bg)", "var(--sl-color-text-accent)"],
             act: () => this.nest(row, ""),
           },
         ]

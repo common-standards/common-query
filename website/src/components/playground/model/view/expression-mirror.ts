@@ -84,7 +84,7 @@ export function expressionMirror(field: Field) {
         overflow: "hidden",
         whiteSpace: "pre",
         userSelect: "none",
-        font: "14.5px/24px 'JetBrains Mono',ui-monospace,monospace",
+        font: "14.5px/24px var(--sl-font-mono, var(--sl-font-system-mono))",
         fontVariantLigatures: "none",
         minWidth: field.vw + "ch",
         minHeight: "24px",

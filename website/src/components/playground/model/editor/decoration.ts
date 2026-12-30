@@ -20,10 +20,10 @@ export function paint(this: ModelEditor, text: string) {
         : [
             "transparent",
             /^[A-Za-z]/.test(t)
-              ? "#0f5a6c"
+              ? "var(--sl-color-text-accent)"
               : t[0] === '"'
-                ? "#17262b"
-                : "#4a5c63",
+                ? "var(--sl-color-white)"
+                : "var(--sl-color-gray-2)",
           ];
     out.push({
       t,
@@ -59,8 +59,12 @@ export const table = (
     body: list.slice(0, 50).map((r, i) => {
       const off = keep && !keep[i];
       return {
-        bg: off ? "#f1f4f5" : i === chosen ? "#e6f3f6" : "#fff",
-        fg: off ? "#5a6a70" : "#17262b",
+        bg: off
+          ? "var(--sl-color-bg-nav)"
+          : i === chosen
+            ? "var(--sl-color-accent-low)"
+            : "var(--sl-color-bg)",
+        fg: off ? "var(--sl-color-gray-2)" : "var(--sl-color-white)",
         line: off ? "line-through" : "none",
         cells: names.map((k) => ({
           al: al[k],

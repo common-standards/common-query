@@ -84,7 +84,7 @@ export function fieldView(
     kid,
     vid,
     indent: pad,
-    bg: on ? "#eef6f8" : "transparent",
+    bg: on ? "var(--sl-color-accent-low)" : "transparent",
     keyText,
     kw: Math.max(keyText.length, keyText ? 1 : 9) + 0.6,
     lead: root
@@ -153,7 +153,7 @@ export function fieldView(
           : isObj(v.value)
             ? ""
             : short(v, 20),
-    valueColor: v.ok ? "#17262b" : "#a3261a",
+    valueColor: v.ok ? "var(--sl-color-white)" : "var(--sl-color-red-high)",
     err,
     hasErr: !!err,
     onKey: (ev: TextEvent) => {
@@ -239,7 +239,8 @@ export function fieldView(
           hint: m.hint,
           id: "opt" + i,
           on: i === menu.hi,
-          bg: i === menu.hi ? "#d9e4e7" : "#fff",
+          bg:
+            i === menu.hi ? "var(--sl-color-accent-low)" : "var(--sl-color-bg)",
           chip: m.paint[0],
           fg: m.paint[1],
           disabled: m.disabled,

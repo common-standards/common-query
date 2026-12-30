@@ -21,7 +21,7 @@ export function expressionCell(l: Field) {
                       "aria-expanded": l.vIsOpen,
                       "aria-label": l.vFoldLabel,
                       style:
-                        "position:absolute;left:-24px;top:0;width:24px;height:24px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#0f5a6c;cursor:pointer",
+                        "position:absolute;left:-24px;top:0;width:24px;height:24px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--sl-color-text-accent);cursor:pointer",
                     },
                     el(
                       "svg",
@@ -66,7 +66,7 @@ export function expressionCell(l: Field) {
                 spellcheck: "false",
                 autocapitalize: "off",
                 style:
-                  "margin:0;border:0;padding:0 2px;border-radius:4px;background:transparent;resize:none;overflow:hidden;white-space:pre;letter-spacing:0;font:14.5px/24px 'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none;position:absolute;top:0;left:0;box-sizing:border-box;width:calc(100% + 3ch);height:100%;color:transparent;caret-color:#17262b",
+                  "margin:0;border:0;padding:0 2px;border-radius:4px;background:transparent;resize:none;overflow:hidden;white-space:pre;letter-spacing:0;font:14.5px/24px var(--sl-font-mono, var(--sl-font-system-mono));font-variant-ligatures:none;position:absolute;top:0;left:0;box-sizing:border-box;width:calc(100% + 3ch);height:100%;color:transparent;caret-color:var(--sl-color-white)",
               }),
               l.hasMenu
                 ? [
@@ -76,7 +76,7 @@ export function expressionCell(l: Field) {
                         role: "listbox",
                         "aria-label": "Suggestions",
                         style:
-                          "position:absolute;z-index:5;left:0;width:min(440px,calc(100vw - 80px));max-height:330px;overflow-y:auto;top:calc(100% + 3px);padding:4px;border:1px solid #126579;border-radius:8px;background:#fff;box-shadow:0 8px 22px rgba(13,57,70,.16)",
+                          "position:absolute;z-index:5;left:0;width:min(440px,calc(100vw - 80px));max-height:330px;overflow-y:auto;top:calc(100% + 3px);padding:4px;border:1px solid var(--sl-color-text-accent);border-radius:8px;background:var(--sl-color-bg);box-shadow:var(--sl-shadow-md)",
                       },
                       l.menu.map((m) => [
                         el(
@@ -91,20 +91,22 @@ export function expressionCell(l: Field) {
                             disabled: !!m.disabled,
                             onMouseDown: m.disabled ? undefined : m.take,
                             style: m.disabled
-                              ? "display:flex;align-items:flex-start;gap:10px;width:100%;min-height:42px;padding:6px 8px;border:0;border-radius:5px;background:#f1f3f4;color:#667078;text-align:left;cursor:not-allowed;opacity:.72"
+                              ? "display:flex;align-items:flex-start;gap:10px;width:100%;min-height:42px;padding:6px 8px;border:0;border-radius:5px;background:var(--sl-color-bg-nav);color:var(--sl-color-gray-2);text-align:left;cursor:not-allowed;opacity:.72"
                               : "display:flex;align-items:center;gap:12px;width:100%;min-height:34px;padding:0 8px;border:0;border-radius:5px;background:" +
                                 m.bg +
-                                ";color:#17262b;text-align:left;cursor:pointer",
+                                ";color:var(--sl-color-white);text-align:left;cursor:pointer",
                           },
                           el(
                             "span",
                             {
                               style:
                                 "padding:1px 5px;border-radius:4px;background:" +
-                                (m.disabled ? "#e2e5e7" : m.chip) +
+                                (m.disabled
+                                  ? "var(--sl-color-gray-5)"
+                                  : m.chip) +
                                 ";color:" +
-                                (m.disabled ? "#667078" : m.fg) +
-                                ";font:14px/20px 'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none",
+                                (m.disabled ? "var(--sl-color-gray-2)" : m.fg) +
+                                ";font:14px/20px var(--sl-font-mono, var(--sl-font-system-mono));font-variant-ligatures:none",
                             },
                             m.text,
                           ),
@@ -112,8 +114,8 @@ export function expressionCell(l: Field) {
                             "span",
                             {
                               style: m.disabled
-                                ? "margin-left:auto;max-width:250px;font-size:12px;line-height:1.35;color:#58636b;white-space:normal"
-                                : "margin-left:auto;font-size:14px;color:#34474e",
+                                ? "margin-left:auto;max-width:250px;font-size:12px;line-height:1.35;color:var(--sl-color-gray-2);white-space:normal"
+                                : "margin-left:auto;font-size:14px;color:var(--sl-color-gray-2)",
                             },
                             m.disabled || m.hint,
                           ),
@@ -133,7 +135,7 @@ export function expressionCell(l: Field) {
                       tabindex: "-1",
                       onMouseDown: l.choose,
                       style:
-                        "align-self:flex-end;min-height:26px;margin-left:3.5ch;padding:0 9px;border:1px solid #9fb0b6;border-radius:6px;background:#fff;color:#0f5a6c;font:600 13.5px 'Hanken Grotesk',Arial,sans-serif;cursor:pointer",
+                        "align-self:flex-end;min-height:26px;margin-left:3.5ch;padding:0 9px;border:1px solid var(--sl-color-gray-4);border-radius:6px;background:var(--sl-color-bg);color:var(--sl-color-text-accent);font:600 13.5px var(--sl-font, var(--sl-font-system));cursor:pointer",
                     },
                     "Add expression",
                   ),

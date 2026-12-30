@@ -30,7 +30,7 @@ export function transforms(
       .filter((n) => n.s < end && n.e > end)
       .sort((a, b) => a.e - a.s - (b.e - b.s))[0],
     node = ending || around;
-  const paint = ["#fff", "#0f5a6c"],
+  const paint = ["var(--sl-color-bg)", "var(--sl-color-text-accent)"],
     out: Suggestion[] = [];
   if (node) {
     span = [node.s, node === ending ? end : node.e];
@@ -119,7 +119,7 @@ export function transforms(
       out.push({
         text: "Remove " + node.name,
         hint: "keep what’s inside it",
-        paint: ["#fff", "#a3261a"],
+        paint: ["var(--sl-color-bg)", "var(--sl-color-red-high)"],
         cut: 0,
         act: () => {
           const s = whole.slice(0, node.s) + whole.slice(m.s, m.e),
@@ -191,7 +191,7 @@ export function transforms(
         row.into.length > row.path.length
           ? "keep the list as it is"
           : "use a single value",
-      paint: ["#fff", "#a3261a"],
+      paint: ["var(--sl-color-bg)", "var(--sl-color-red-high)"],
       cut: 0,
       act: () => {
         this.commit(put(this.state.query, row.path, row.src));

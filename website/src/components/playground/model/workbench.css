@@ -1,17 +1,14 @@
 :host {
   display: block;
   min-width: 0;
-  font:
-    15px/1.45 var(--sl-font, system-ui),
-    sans-serif;
-  color: #17262b;
-  color-scheme: light;
+  font: 15px/1.45 var(--sl-font, var(--sl-font-system));
+  color: var(--sl-color-white);
 }
 :host([hidden]) {
   display: none;
 }
 :host([data-outline]) {
-  background: #fff;
+  background: var(--sl-color-bg);
   overflow: auto;
 }
 :host([data-outline]) > div {
@@ -48,15 +45,15 @@ header > div {
   gap: 12px;
 }
 textarea.cell::placeholder {
-  color: #5a6a70;
+  color: var(--sl-color-gray-2);
   opacity: 1;
   font-weight: 400;
 }
 a {
-  color: #126579;
+  color: var(--sl-color-text-accent);
 }
 a:hover {
-  color: #0d3946;
+  color: var(--sl-color-accent-high);
 }
 button,
 input,
@@ -72,16 +69,16 @@ select:hover {
   filter: brightness(0.96);
 }
 :is(button, input, select, textarea):focus-visible {
-  outline: 3px solid #126579;
+  outline: 3px solid var(--sl-color-text-accent);
   outline-offset: 2px;
 }
 textarea.cell:focus-visible {
-  outline: 2px solid #126579;
+  outline: 2px solid var(--sl-color-text-accent);
   outline-offset: -1px;
 }
 .rows th,
 .rows td {
-  border-bottom: 1px solid #dbe3e6;
+  border-bottom: 1px solid var(--sl-color-hairline);
 }
 .rows tbody tr:last-child td {
   border-bottom: 0;
@@ -100,7 +97,7 @@ textarea.cell:focus-visible {
   cursor: text;
 }
 .argument-hint {
-  color: #69767e;
+  color: var(--sl-color-gray-2);
 }
 .expression:focus-within .argument-hint {
   display: none;

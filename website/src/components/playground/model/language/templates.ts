@@ -1,8 +1,20 @@
 export const PAINT = {
-  item: ["#d3ecf1", "#0d3946", "#a9d5de"],
-  input: ["#f8e0a8", "#4f3500", "#e2bf6c"],
-  value: ["#ffffff", "#17262b", "#9fb0b6"],
-  op: ["transparent", "#34474e", "transparent"],
+  item: [
+    "var(--sl-color-accent-low)",
+    "var(--sl-color-accent-high)",
+    "var(--sl-color-accent-high)",
+  ],
+  input: [
+    "var(--sl-color-orange-low)",
+    "var(--sl-color-orange-high)",
+    "var(--sl-color-orange)",
+  ],
+  value: [
+    "var(--sl-color-bg)",
+    "var(--sl-color-white)",
+    "var(--sl-color-gray-4)",
+  ],
+  op: ["transparent", "var(--sl-color-gray-2)", "transparent"],
 };
 export const OPS: Record<string, [string, string]> = {
   eq: ["=", "is"],
