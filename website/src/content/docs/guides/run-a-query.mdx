@@ -1,0 +1,137 @@
+---
+title: Run a query
+description: Run the same emitted CommonQuery query with the TypeScript, Python, or Go SDK.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Use the [TypeSpec guide](/typespec/#compile-a-query) to generate `Inventory.query.json` and put it beside your script. Use an SDK built from a checkout. The [SDK catalog](/catalog/runtimes/) lists the setup commands for each language.
+
+## Run an emitted query
+
+Each example loads the query, runs it against `{"sku":"A123"}`, and prints `{"code":"A123"}`.
+
+<Tabs syncKey="sdk-language">
+<TabItem label="TypeScript">
+
+```typescript
+import { readFileSync } from "node:fs";
+import { evaluateQuery, parseData, serializeData } from "@common-query/runtime";
+
+const query = parseData(readFileSync("Inventory.query.json", "utf8"));
+const input = parseData('{"sku":"A123"}');
+const result = evaluateQuery(query, input);
+
+if (result.present) {
+  console.log(serializeData(result.value));
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python
+from pathlib import Path
+
+from common_query import evaluate_query, parse_data, serialize_data
+
+query = parse_data(Path("Inventory.query.json").read_text(encoding="utf-8"))
+input_data = parse_data('{"sku":"A123"}')
+result = evaluate_query(query, input_data)
+
+if result.present:
+    print(serialize_data(result.value))
+```
+
+</TabItem>
+<TabItem label="Go">
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	commonquery "github.com/common-standards/common-query/packages/go/runtime"
+)
+
+func main() {
+	data, err := os.ReadFile("Inventory.query.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+	query, err := commonquery.ParseData(data)
+	if err != nil {
+		log.Fatal(err)
+	}
+	input, err := commonquery.ParseData([]byte(`{"sku":"A123"}`))
+	if err != nil {
+		log.Fatal(err)
+	}
+	result, present, err := commonquery.EvaluateQuery(query, input)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if present {
+		output, err := commonquery.SerializeData(result)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(string(output))
+	}
+}
+```
+
+</TabItem>
+</Tabs>
+
+Pass the full query document, including `commonQueryVersion`. The SDK checks the version and any required features and transforms. The input can be any decoded JSON value, including an array or a scalar.
+
+Check presence before using a result. An absent result produces no output in these examples. An explicit JSON null is present and prints `null`. In an object mapping, missing fields are left out. The [`$exists`](/expressions/exists/) keyword checks for presence, so `0`, `false`, `""`, and `[]` count as present.
+
+See the [SDK reference](/reference/sdks/) for signatures and transform registration, and the [format catalog](/catalog/formats/) for parsing and serialization.
+
+## Numeric precision
+
+Arithmetic accepts numbers and decimal strings such as `"19.95"`. Each operation returns a finite JSON number. Chained calculations can lose precision when an intermediate result is converted to binary64. Use `$round` to choose decimal places. Ties round away from zero. Division by zero and empty numeric strings are errors.
+
+### Missing values
+
+Missing values remain distinct from JSON null while a query is evaluated.
+A missing boolean operand counts as false. Sum and subtraction skip missing
+contributions, while a missing multiplication factor produces no value.
+A missing precision argument to `$round` defaults to zero. Missing array
+entries retain their positions and become null in returned JSON and in
+arguments passed to external transforms.
+
+### Typed comparisons
+
+Use `as` to compare text by its meaning. It works in `$is` and in each `$sort`
+criterion. Comparisons without it remain type-sensitive.
+
+| `as` | Accepts | Compares |
+| --- | --- | --- |
+| `decimal` | Numbers, and decimal strings such as `"19.95"` without an exponent or plus sign | Exact numeric value |
+| `date` | Calendar dates such as `"2026-12-18"` | Calendar date, without a time zone |
+| `datetime` | Timestamps with an offset or `Z`, such as `"2026-12-18T23:30:00-05:00"` | Instant, across time zone offsets |
+
+```json
+{ "$is": { "left": { "$get": "due" }, "operator": "lt", "right": "2026-12-19", "as": "date" } }
+```
+
+```json
+{
+  "$sort": {
+    "items": { "$get": "payments" },
+    "by": [{ "value": { "$get": "amount" }, "as": "decimal" }]
+  }
+}
+```
+
+This experimental argument requires the `typed-comparisons` feature. TypeSpec
+adds this requirement to emitted queries. A present value that doesn't match the
+type is an error. In TypeSpec, fields of type `DecimalString` use `decimal` by
+default. In `$is`, a missing or null operand returns false. In `$sort`,
+a missing or null key is last.

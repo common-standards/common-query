@@ -1,0 +1,22 @@
+---
+import DefaultPageTitle from "@astrojs/starlight/components/PageTitle.astro";
+
+const { title } = Astro.locals.starlightRoute.entry.data;
+const keyword = /^\$[a-z][a-z\d-]*$/.test(title);
+---
+
+{keyword ? <h1 id="_top"><code>{title}</code></h1> : <DefaultPageTitle />}
+
+<style>
+  @layer starlight.core {
+    h1 {
+      margin-top: 1rem;
+      font-size: var(--sl-text-h1);
+      line-height: var(--sl-line-height-headings);
+      font-weight: 600;
+      color: var(--sl-color-white);
+    }
+
+    code { font-family: var(--sl-font-mono); }
+  }
+</style>

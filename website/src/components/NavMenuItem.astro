@@ -5,36 +5,24 @@ import { isCurrentPage, sectionForPath, type NavLink } from "../config/navigatio
 interface Props {
   label: string;
   items: NavLink[];
-  compact?: boolean;
 }
 
-const { label, items, compact } = Astro.props;
+const { label, items } = Astro.props;
 const pathname = Astro.url.pathname;
 const active = sectionForPath(pathname)?.label === label;
 const menuId = `site-menu-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 ---
 
-{compact ? (
-  <div class="compact">
-    <p class:list={{ active }}>{label}</p>
-    <ul>
-      {items.map(({ label, href }) => (
-        <li><a href={href} aria-current={isCurrentPage(href, pathname) ? "page" : undefined}>{label}</a></li>
-      ))}
-    </ul>
-  </div>
-) : (
-  <cq-nav-menu>
-    <button type="button" aria-expanded="false" aria-controls={menuId} class:list={{ active }}>
-      {label} <Icon name="down-caret" size="0.8rem" />
-    </button>
-    <ul id={menuId} hidden>
-      {items.map(({ label, href }) => (
-        <li><a href={href} aria-current={isCurrentPage(href, pathname) ? "page" : undefined}>{label}</a></li>
-      ))}
-    </ul>
-  </cq-nav-menu>
-)}
+<cq-nav-menu>
+  <button type="button" aria-expanded="false" aria-controls={menuId} class:list={{ active }}>
+    {label} <Icon name="down-caret" size="0.8rem" class="caret" />
+  </button>
+  <ul id={menuId} hidden>
+    {items.map(({ label, href }) => (
+      <li><a href={href} aria-current={isCurrentPage(href, pathname) ? "page" : undefined}>{label}</a></li>
+    ))}
+  </ul>
+</cq-nav-menu>
 
 <script>
   class NavMenu extends HTMLElement {
@@ -44,6 +32,8 @@ const menuId = `site-menu-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
       this.listeners = new AbortController();
       const button = this.querySelector("button")!;
       const list = this.querySelector("ul")!;
+      const links = Array.from(list.querySelectorAll("a"));
+      const { signal } = this.listeners;
       const setOpen = (open: boolean) => {
         button.setAttribute("aria-expanded", String(open));
         list.hidden = !open;
@@ -52,14 +42,29 @@ const menuId = `site-menu-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
       button.onclick = () => setOpen(list.hasAttribute("hidden"));
       this.onkeydown = (event) => {
         if (event.key === "Escape" && !list.hidden) {
+          event.preventDefault();
           event.stopPropagation();
           setOpen(false);
           button.focus();
         }
+
+        const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        setOpen(true);
+        const current = links.findIndex((link) => link === document.activeElement);
+        const edge = step === 1 ? links[0] : links.at(-1);
+        const next = current === -1
+          ? edge
+          : links[(current + step + links.length) % links.length];
+        next?.focus();
       };
       this.addEventListener("focusout", (event) => {
         if (!this.contains(event.relatedTarget as Node | null)) setOpen(false);
-      }, { signal: this.listeners.signal });
+      }, { signal });
+      document.addEventListener("click", (event) => {
+        if (!event.composedPath().includes(this)) setOpen(false);
+      }, { signal });
     }
 
     disconnectedCallback() {
@@ -72,36 +77,60 @@ const menuId = `site-menu-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 <style>
   cq-nav-menu { display: block; position: relative; }
+
   button {
     display: flex;
     align-items: center;
-    gap: .3rem;
+    gap: .375rem;
+    padding: .5rem clamp(.375rem, 1vw, .75rem);
     background: transparent;
-    border: none;
-    color: var(--cq-ink);
+    border: 0;
+    border-radius: .375rem;
+    color: var(--sl-color-white);
     font: inherit;
+    font-weight: 500;
     cursor: pointer;
-    padding: .4rem;
-    border-radius: .35rem;
+    white-space: nowrap;
   }
 
-  button:hover, button[aria-expanded="true"], a:hover { background: var(--cq-selected); color: var(--cq-on-selected); }
-  .active, a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  cq-nav-menu ul {
+  button:hover, button[aria-expanded="true"], a:hover, a:focus-visible {
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-accent-high);
+  }
+
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: -2px;
+  }
+
+  .active, a[aria-current="page"] {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+
+  .caret { flex-shrink: 0; }
+  button[aria-expanded="true"] .caret { transform: rotate(180deg); }
+
+  ul {
     position: absolute;
     z-index: 1;
-    inset-block-start: 100%;
+    inset-block-start: calc(100% + .25rem);
     inset-inline-start: 0;
-    min-inline-size: max-content;
-    padding: .35rem;
-    border: 1px solid var(--cq-line);
-    border-radius: var(--cq-radius);
-    background: var(--cq-surface);
+    min-inline-size: max(100%, 12rem);
+    width: max-content;
+    margin: 0;
+    padding: .5rem 0;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: .5rem;
+    background: var(--sl-color-bg);
     box-shadow: var(--sl-shadow-md);
+    list-style: none;
   }
 
-  a { display: block; padding: .3rem .5rem; border-radius: .35rem; color: var(--cq-ink); text-decoration: none; }
-  .compact p { color: var(--cq-ink); font-weight: 600; }
-  .compact ul { margin-inline-start: .5rem; }
+  a {
+    display: block;
+    padding: .625rem 1rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
 </style>

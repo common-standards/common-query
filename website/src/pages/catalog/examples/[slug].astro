@@ -1,6 +1,7 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import { Code } from "@astrojs/starlight/components";
+import Playground from "../../../components/playground/Playground.astro";
+import { Code, Tabs, TabItem } from "@astrojs/starlight/components";
 import { fixtureExamples } from "../../../lib/catalog/examples";
 import { canRunInPlayground } from "../../../lib/playground/examples";
 import { sourceUrl } from "../../../lib/catalog/types";
@@ -27,15 +28,19 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
       <><dt>Required transforms</dt><dd>{example.transforms.join(", ")}</dd></>
     )}
   </dl>
-  {canRunInPlayground(example.transforms) && (
-    <p><a href={`/playground/?example=${example.id}`}>Open in playground</a></p>
+  <h2>Try the example</h2>
+  {canRunInPlayground(example.transforms) ? (
+    <Playground embedded fixtureId={example.id} />
+  ) : (
+    <>
+      <p>This fixture needs transforms that the browser playground doesn’t provide.</p>
+      <Tabs>
+        <TabItem label="Query"><Code code={json(example.document)} lang="json" /></TabItem>
+        <TabItem label="Input"><Code code={json(example.input)} lang="json" /></TabItem>
+        <TabItem label="Expected output"><Code code={json(example.output)} lang="json" /></TabItem>
+      </Tabs>
+    </>
   )}
-  <h2>Input</h2>
-  <Code code={json(example.input)} lang="json" />
-  <h2>Query</h2>
-  <Code code={json(example.document)} lang="json" />
-  <h2>Expected output</h2>
-  <Code code={json(example.output)} lang="json" />
   <p><a href={sourceUrl(example.directory)}>View fixture source</a></p>
   <p><a href="/catalog/examples/">Browse all examples</a></p>
 </StarlightPage>

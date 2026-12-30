@@ -63,7 +63,7 @@ jobs:
               ['Expressions', 'expressions'],
               ['Paths and scopes', 'paths'],
               ['TypeSpec', 'typespec'],
-              ['Runtimes', 'runtimes'],
+              ['Run a query', 'guides/run-a-query'],
               ['Catalog', 'catalog'],
             ]
               .filter(([, path]) => existsSync(`website/dist/${path}/index.html`))

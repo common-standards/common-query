@@ -1,35 +1,99 @@
 ---
+import { LinkButton } from "@astrojs/starlight/components";
 import LanguageSelect from "@astrojs/starlight/components/LanguageSelect.astro";
 import Search from "@astrojs/starlight/components/Search.astro";
 import SiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
 import SocialIcons from "@astrojs/starlight/components/SocialIcons.astro";
 import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import { isCurrentPage, navigation } from "../../config/navigation";
 import SiteNavigation from "../SiteNavigation.astro";
+
+const { cta } = navigation;
+const mobileOnlyMenu = Astro.locals.starlightRoute.entry.data.template === "splash";
 ---
 
-<div class="site-header sl-flex">
+<div class="site-header" data-mobile-only-menu={mobileOnlyMenu ? "" : undefined}>
   <div class="title-wrapper sl-flex"><SiteTitle /></div>
-  <div class="sl-hidden md:sl-flex print:hidden"><SiteNavigation /></div>
   <div class="search sl-flex print:hidden"><Search /></div>
   <div class="right-group sl-hidden md:sl-flex print:hidden">
+    <SiteNavigation />
     <div class="social-icons sl-flex"><SocialIcons /></div>
     <ThemeSelect />
     <LanguageSelect />
+    {cta && (
+      <LinkButton
+        href={cta.href}
+        variant="primary"
+        class="header-cta"
+        aria-current={isCurrentPage(cta.href, Astro.url.pathname) ? "page" : undefined}
+      >
+        {cta.label}
+      </LinkButton>
+    )}
   </div>
 </div>
 
 <style>
+  .header-cta {
+    font-size: .9rem;
+    padding: .3em .9em;
+    height: 2.5rem;
+  }
+
   @layer starlight.core {
     .site-header, .right-group, .social-icons { align-items: center; }
-    .site-header { height: 100%; gap: var(--sl-nav-gap); }
+    .site-header {
+      display: flex;
+      height: 100%;
+      gap: var(--sl-nav-gap);
+      justify-content: space-between;
+    }
     .title-wrapper { overflow: clip; min-width: 0; padding: .25rem; margin: -.25rem; }
-    .search { margin-inline-start: auto; min-width: 0; max-width: 10rem; }
-    .right-group { gap: .65rem; }
+    .search { max-width: 10rem; }
+    .right-group { gap: clamp(.375rem, 1vw, .75rem); white-space: nowrap; }
     .social-icons::after {
       content: "";
       height: 2rem;
       margin-inline-start: .65rem;
       border-inline-end: 1px solid var(--sl-color-gray-5);
+    }
+
+    @media (min-width: 50rem) {
+      .site-header {
+        display: grid;
+        grid-template-columns: max-content minmax(2.5rem, 1fr) max-content;
+        gap: clamp(.5rem, 1.5vw, var(--sl-nav-gap));
+      }
+
+      .search { width: 100%; justify-self: start; container-type: inline-size; }
+    }
+
+    @media (min-width: 64rem) {
+      .site-header { gap: var(--sl-nav-gap); }
+    }
+  }
+
+  @media (50rem <= width < 56rem) {
+    .site-header { gap: .5rem; }
+    .right-group { gap: .375rem; }
+    .title-wrapper :global(.site-title) { font-size: 1.125rem; }
+    .right-group :global(cq-nav-menu button) { padding-inline: .25rem; }
+    .social-icons::after { margin-inline-start: .375rem; }
+  }
+
+  @container (width < 8.5rem) {
+    .search :global(button[data-open-modal]) {
+      justify-content: center;
+      width: 2.5rem;
+      padding-inline: 0;
+    }
+
+    .search :global(button[data-open-modal] > :is(span, kbd)) {
+      display: none;
+    }
+
+    .search :global(button[data-open-modal] > svg) {
+      margin-inline-start: 0;
     }
   }
 </style>
