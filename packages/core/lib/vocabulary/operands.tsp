@@ -1,8 +1,10 @@
 namespace CommonQuery.Vocabulary;
 
-/** The input determines the result. */
+/** The input or selected branch determines the result. */
 union DynamicExpression {
   Get,
+  If,
+  Lookup,
 }
 
 /** The payload is opaque data. Nested keywords are never evaluated. */
@@ -48,6 +50,13 @@ union NumericExpression {
 }
 
 union ComputedList {
+  DynamicExpression,
+}
+
+/** An expression that produces a JSON object. */
+union ObjectExpression {
+  Structure,
+  LiteralOf<Record<unknown>>,
   DynamicExpression,
 }
 

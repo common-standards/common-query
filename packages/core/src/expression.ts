@@ -9,10 +9,15 @@ import type {
   Value,
 } from "@typespec/compiler";
 
-import { knownType } from "./expression-collections.js";
+import { knownType, requireBoolean } from "./expression-collections.js";
 
 import { compilePath, pathStep, hasProperty } from "./expression-path.js";
-import { compileOperator, unary, named } from "./expression-operators.js";
+import {
+  compileOperator,
+  isNever,
+  unary,
+  named,
+} from "./expression-operators.js";
 
 export type Expression = Type | Value | IndeterminateEntity;
 
@@ -136,6 +141,7 @@ export function compileExpression(
               named.has(arg.name) ||
               [
                 "Item",
+                "If",
                 "$$INPUT",
                 "$$CURRENT",
                 "Path",
@@ -164,6 +170,31 @@ export function compileExpression(
       return { ...value, json: { $literal: value.json } };
     }
 
+    if (name === "If") {
+      const condition = visit(args[0], scope);
+      requireBoolean(
+        program,
+        knownType(program, condition),
+        "If needs a boolean condition.",
+      );
+      const then = visit(args[1], scope);
+      const otherwise = isNever(args[2]) ? undefined : visit(args[2], scope);
+      const parts: Record<string, unknown> = {
+        condition: condition.json,
+        then: then.json,
+      };
+      if (otherwise) parts.else = otherwise.json;
+      if (!otherwise) return { ...then, json: { $if: parts } };
+      const thenType = knownType(program, then);
+      const elseType = knownType(program, otherwise);
+      return {
+        json: { $if: parts },
+        type:
+          thenType && elseType
+            ? $(program).union.create([thenType, elseType])
+            : undefined,
+      };
+    }
     return compileOperator(program, name, args, scope, visit);
   }
 

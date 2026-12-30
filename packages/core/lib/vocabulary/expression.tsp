@@ -18,4 +18,6 @@ union Expression {
   And,
   Or,
   Not,
+  If,
+  Lookup,
 }

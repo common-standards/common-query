@@ -11,7 +11,7 @@ import {
 import { $ } from "@typespec/compiler/typekit";
 import { knownType } from "./expression-collections.js";
 import { compileExpression, type Expression } from "./expression.js";
-import { presentType } from "./presence.js";
+import { presentType, preservePresence } from "./presence.js";
 
 export interface Slot {
   expression: Expression;
@@ -28,6 +28,7 @@ export function compileValue(
   isTarget: (field: ModelProperty) => boolean = () => false,
   ancestors: ReadonlySet<Model> = new Set(),
   prefix = "",
+  optionalTarget = false,
   rootInput: Type = source,
 ) {
   const result = compileExpression(
@@ -51,11 +52,16 @@ export function compileValue(
     slot.expression.kind === "ModelProperty" &&
     slot.expression.optional;
   function mapped(mapping: unknown) {
-    if (optional || original !== selected)
-      throw new Error(
-        "Mapping an optional or nullable object is not supported yet.",
-      );
-    return mapping;
+    if (optional && !optionalTarget)
+      throw new Error("An optional mapping requires an optional destination.");
+    if (original !== selected && expected === destination)
+      throw new Error("A nullable mapping requires a nullable destination.");
+    return preservePresence(
+      result.json,
+      mapping,
+      optional,
+      original !== selected,
+    );
   }
   const json = result.json;
   if (
@@ -203,6 +209,7 @@ export function compileObject(
       },
       nestedAncestors,
       prefix,
+      property.optional,
       rootInput,
     );
     active.delete(property);

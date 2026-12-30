@@ -1,0 +1,10 @@
+{
+  "sample": {
+    "$lookup": {
+      "value": "active",
+      "in": [
+        "A"
+      ]
+    }
+  }
+}

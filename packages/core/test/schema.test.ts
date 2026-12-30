@@ -45,6 +45,8 @@ const expressionSlots = {
   and: [[], [0]],
   or: [[], [0]],
   not: [[]],
+  if: [["condition"], ["then"], ["else"]],
+  lookup: [["value"], ["in"], ["else"]],
 };
 
 const wordFixtures = new URL(
@@ -94,9 +96,9 @@ const expressions = {
   structure: { label: "inventory" },
 };
 
-// Independent expectations for each sample above. Dynamic references can fit
-// any slot until the input is known.
-const dynamic = ["get"];
+// Independent expectations for each sample above. Dynamic references and
+// conditional results can fit any slot until the input is known.
+const dynamic = ["get", "if", "lookup"];
 const boolean = [...dynamic, "boolean", "is", "exists", "not", "and", "or"];
 const computedList = [...dynamic];
 const allowed: Record<string, string[]> = {
@@ -105,6 +107,9 @@ const allowed: Record<string, string[]> = {
   $not: boolean,
   "$and.0": boolean,
   "$or.0": boolean,
+  "$if.condition": boolean,
+  "$lookup.in": [...dynamic, "structure", "literal"],
+  "$lookup.value": [...dynamic, "string"],
 };
 
 for (const [outer, paths] of Object.entries(expressionSlots)) {

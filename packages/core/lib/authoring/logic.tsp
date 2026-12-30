@@ -98,6 +98,43 @@ model Or<Values> {}
  */
 model Not<Value> {}
 
+/**
+ * Choose Then when Condition is true and Else otherwise. Without Else, a
+ * false condition produces an absent result.
+ *
+ * @example Use this expression in `@value`
+ * ```typespec
+ * alias Label = If<$$INPUT<boolean>, "ready", "waiting">;
+ * ```
+ *
+ * Emitted expression
+ * ```json
+ * {"$if":{"condition":{"$get":"$$INPUT"},"then":"ready","else":"waiting"}}
+ * ```
+ *
+ * Input `true` gives you `"ready"`.
+ */
+model If<Condition, Then, Else = never> {}
+
+/**
+ * Look up Value in In, an expression that produces a dictionary.
+ * Use Else when no entry is found, or omit it for a missing result.
+ *
+ * @example Use this expression in `@value`
+ * ```typespec
+ * model Input { status: string; labels: Record<string>; }
+ * alias Label = Lookup<Input.status, Input.labels, "Unknown">;
+ * ```
+ *
+ * Emitted expression
+ * ```json
+ * {"$lookup":{"value":{"$get":"status"},"in":{"$get":"labels"},"else":"Unknown"}}
+ * ```
+ *
+ * Input `{"status":"A","labels":{"A":"Approved"}}` gives you `"Approved"`.
+ */
+model Lookup<Value, In, Else = never> {}
+
 enum Op { eq, lt, lte, gt, gte, in, like }
 
 /** Explicit interpretation of comparison operands. */
