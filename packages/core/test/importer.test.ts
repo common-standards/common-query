@@ -7,7 +7,7 @@ import { compileDocument } from "./compile.js";
 
 const cwd = new URL("../../../fixtures/evaluation/", import.meta.url);
 for (const path of globSync(
-  ["valid/*/*/*/query.json", "proposed/*/query.json"],
+  ["valid/*/query.json", "proposed/*/query.json"],
   { cwd },
 )) {
   test("round trips " + path, async (t) => {

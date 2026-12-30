@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.arithmetic,
   result: ResultShape.number,
-  example: "evaluation/valid/number/number/convert-kilograms-to-grams",
+  example: "evaluation/valid/convert-kilograms-to-grams",
 })
 model Multiply {
   /** Supply a list of factors directly or use an expression that returns a list of numbers. Decimal strings are accepted. */

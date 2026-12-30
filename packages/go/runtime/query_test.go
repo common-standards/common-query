@@ -14,7 +14,7 @@ import (
 
 func TestRunSharedQueries(t *testing.T) {
 	root := "../../../fixtures/evaluation/valid"
-	queries, err := filepath.Glob(filepath.Join(root, "*", "*", "*", "query.json"))
+	queries, err := filepath.Glob(filepath.Join(root, "*", "query.json"))
 	if err != nil || len(queries) == 0 {
 		t.Fatalf("expected shared query fixtures: %v", err)
 	}

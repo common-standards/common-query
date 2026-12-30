@@ -2,6 +2,7 @@
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { Code } from "@astrojs/starlight/components";
 import { fixtureExamples } from "../../../lib/catalog/examples";
+import { canRunInPlayground } from "../../../lib/playground/examples";
 import { sourceUrl } from "../../../lib/catalog/types";
 
 export function getStaticPaths() {
@@ -26,6 +27,9 @@ const json = (value: unknown) => JSON.stringify(value, null, 2);
       <><dt>Required transforms</dt><dd>{example.transforms.join(", ")}</dd></>
     )}
   </dl>
+  {canRunInPlayground(example.transforms) && (
+    <p><a href={`/playground/?example=${example.id}`}>Open in playground</a></p>
+  )}
   <h2>Input</h2>
   <Code code={json(example.input)} lang="json" />
   <h2>Query</h2>

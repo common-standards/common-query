@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.logic,
   result: ResultShape.boolean,
-  example: "evaluation/valid/object/boolean/has-label",
+  example: "evaluation/valid/has-label",
 })
 model Exists {
   /** The expression to check for a missing result. */

@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.arithmetic,
   result: ResultShape.number,
-  example: "evaluation/valid/array/number/sum-numbers",
+  example: "evaluation/valid/sum-numbers",
 })
 model Sum {
   /** An expression producing an array of numbers. */

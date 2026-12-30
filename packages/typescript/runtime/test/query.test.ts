@@ -9,7 +9,7 @@ const fixtures = new URL(
   "../../../../fixtures/evaluation/valid/",
   import.meta.url,
 );
-const cases = globSync("*/*/*/query.json", { cwd: fixtures }).sort();
+const cases = globSync("*/query.json", { cwd: fixtures }).sort();
 assert.ok(cases.length, "Expected shared query fixtures");
 for (const path of cases) {
   const name = path.slice(0, -"/query.json".length);

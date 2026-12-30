@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.logic,
   result: ResultShape.value,
-  example: "evaluation/valid/boolean/string/select-status-label",
+  example: "evaluation/valid/select-status-label",
 })
 model If {
   $if: IfArguments;

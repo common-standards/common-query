@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.arithmetic,
   result: ResultShape.number,
-  example: "evaluation/valid/object/number/remaining-balance",
+  example: "evaluation/valid/remaining-balance",
 })
 model Subtract {
   $subtract: SubtractArguments;

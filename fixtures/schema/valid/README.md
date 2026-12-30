@@ -10,7 +10,7 @@ These expressions cover the serialized vocabulary. The TypeSpec suite also nests
 - [`filter`](filter.json) — Filter requires both items and a predicate expression.
 - [`get`](get.json) — A direct reference, a nested path, list selectors, an output-root path, and a quoted field name.
 - [`if`](if.json) — A conditional can include an alternative. Either branch can be an expression.
-- [`is`](is.json) — Each supported comparison operator, including both directions of membership. Expected results are covered by the evaluation cases for [equality](../../evaluation/valid/object/object/compare-equality/README.md), [numeric ordering](../../evaluation/valid/object/object/compare-order/README.md), and [membership](../../evaluation/valid/object/object/compare-membership/README.md).
+- [`is`](is.json) — Each supported comparison operator, including both directions of membership. Expected results are covered by the evaluation cases for [equality](../../evaluation/valid/compare-equality/README.md), [numeric ordering](../../evaluation/valid/compare-order/README.md), and [membership](../../evaluation/valid/compare-membership/README.md).
 - [`literal`](literal.json) — A literal preserves literals, lists, and objects with operator-looking keys.
 - [`lookup`](lookup.json) — The table can be a dynamic reference, literal dictionary or constructed object. Use an optional else expression for missing keys.
 - [`multiply`](multiply.json) — Multiplication takes a list of factors, including decimal strings.

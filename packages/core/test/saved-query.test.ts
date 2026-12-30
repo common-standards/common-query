@@ -23,7 +23,7 @@ const fixtures = new URL(
   "../../../fixtures/evaluation/valid/",
   import.meta.url,
 );
-const paths = globSync("*/*/*/query.json", { cwd: fixtures }).sort();
+const paths = globSync("*/query.json", { cwd: fixtures }).sort();
 assert.ok(paths.length, "Expected at least one saved query fixture");
 
 for (const path of paths) {

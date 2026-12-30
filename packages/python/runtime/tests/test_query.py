@@ -7,7 +7,7 @@ from fixture_transforms import TRANSFORMS
 from common_query import EvaluationResult, evaluate_query
 
 QUERY_ROOT = Path(__file__).resolve().parents[4] / "fixtures" / "evaluation" / "valid"
-QUERY_CASES = sorted(QUERY_ROOT.glob("*/*/*/query.json"))
+QUERY_CASES = sorted(QUERY_ROOT.glob("*/query.json"))
 
 
 def test_has_shared_query_fixtures():

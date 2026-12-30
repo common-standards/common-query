@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.values,
   result: ResultShape.value,
-  example: "evaluation/valid/string/string/fixed-label",
+  example: "evaluation/valid/fixed-label",
 })
 model Literal {
   /** Any JSON value, including objects with dollar-prefixed keys. */

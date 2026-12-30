@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.collections,
   result: ResultShape.array,
-  example: "evaluation/valid/array/array/sort-rows",
+  example: "evaluation/valid/sort-rows",
 })
 model Sort {
   $sort: SortArguments;
