@@ -25,3 +25,18 @@
   --cq-gap: 1rem;
   --cq-code: 0.875rem/1.55 var(--sl-font-mono, var(--sl-font-system-mono));
 }
+
+/* Splash pages use Starlight's mobile menu and retain their full-width layout. */
+:root[data-has-sidebar]:has([data-mobile-only-menu]) {
+  --sl-content-width: 67.5rem;
+}
+
+@media (min-width: 50rem) {
+  :root[data-has-sidebar]:has([data-mobile-only-menu]) {
+    --sl-content-inline-start: 0rem;
+  }
+
+  .sidebar:has([data-mobile-only-menu]) {
+    display: none;
+  }
+}

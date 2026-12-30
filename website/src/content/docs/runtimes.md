@@ -1,9 +1,9 @@
 ---
-title: Runtimes
-description: Load and run CommonQuery queries.
+title: SDKs
+description: Load and run CommonQuery queries with the TypeScript, Python, and Go SDKs.
 ---
 
-The playground runs TypeScript. The Python, Go, and TypeScript runtimes all run the same shared query examples in their test suites.
+The playground runs TypeScript. The Python, Go, and TypeScript SDKs all run the same shared query examples in their test suites.
 
 | Language | Package or module | Evaluation |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ set to `null`, the output keeps the null. `$exists` checks for presence, so
 ## Run an emitted query
 
 Put `Inventory.query.json` in your working directory and run the example
-with the preview runtime. It reads the file, runs it against
+with the preview SDK. It reads the file, runs it against
 `{"sku":"A123"}`, and prints `{"code":"A123"}`. The presence check lets
 an absent result produce no output while an explicit null prints `null`.
 [Generate the inventory query](/typespec/#compile-a-query)
@@ -45,7 +45,7 @@ if (result.present) {
 ## Versions and transforms
 
 Pass the whole parsed query file, including `commonQueryVersion`.
-The runtimes support `0.1.0` and check that they have the features and
+The SDKs support `0.1.0` and check that they have the features and
 transforms your query asks for before they run it. When a transform
 runs, the runtime checks the input and parameters against its declared
 contract before calling your function.
