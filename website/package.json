@@ -3,14 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "pnpm run prepare:docs && astro dev",
+    "build": "pnpm run prepare:docs && astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "pnpm run prepare:docs && astro check",
+    "test": "pnpm run prepare:docs && node --test test/*.test.ts",
+    "prepare:docs": "pnpm --filter @common-query/core build && pnpm --filter @common-query/runtime build && node scripts/reference.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",
-    "astro": "7.4.14"
+    "@common-query/core": "workspace:*",
+    "@common-query/runtime": "workspace:*",
+    "@typespec/compiler": "1.18.0",
+    "astro": "7.4.14",
+    "nanostores": "^1.5.5",
+    "preact": "^10.29.8",
+    "shiki": "4.6.0",
+    "vscode-languageserver-textdocument": "1.0.16"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

@@ -11,3 +11,5 @@ __pycache__/
 .env
 .env.*
 .dev.vars*
+/website/public/reference/
+/website/src/lib/playground/typespec-files.json

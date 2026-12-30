@@ -1,0 +1,38 @@
+---
+interface Props { name: "input" | "query" | "output"; workspace?: boolean }
+const { name, workspace = false } = Astro.props;
+const title = name[0].toUpperCase() + name.slice(1);
+const views = name === "query"
+  ? [["source","JSON"],["visual","Visual editor"],["typespec","TypeSpec"]]
+  : name === "output" ? [["output","Output"],["trace","Trace"]] : [];
+---
+<section data-panel={name} data-active={name === "query"} aria-label={title}>
+  <header>
+    {(!workspace || name !== "output") && <strong>{title}</strong>}
+    {workspace && views.length > 0 && (
+      <div class="query-views" role="group" aria-label={title+" view"}>
+        {views.map(([id,label]) =>
+          <button type="button" data-query-view={id} aria-pressed={id==="visual" || id==="output"}>{label}</button>)}
+      </div>
+    )}
+    {workspace && name !== "output" && <button type="button" data-format={name} hidden={name === "query"} aria-label={`Format ${name}`}>Format</button>}
+    <button data-copy={name} aria-label={`Copy ${name}`}>Copy</button>
+  </header>
+  {workspace && name === "output" && <div data-trace hidden></div>}
+  {workspace && name === "query" && <div data-outline></div>}
+  {workspace && name === "query" && <div data-typespec hidden>
+    <div class="editor">
+      <pre aria-hidden="true"></pre>
+      <textarea name="typespec" aria-autocomplete="list" aria-controls="cq-completions" aria-label="TypeSpec query" spellcheck="false" autocapitalize="off" wrap="off"></textarea>
+    </div>
+    <div data-completions hidden>
+      <div id="cq-completions" role="listbox" aria-label="TypeSpec completions"></div>
+      <pre></pre>
+    </div>
+    <div role="status"></div>
+  </div>}
+  <div class="editor" hidden={workspace && name === "query"}>
+    <pre aria-hidden="true"></pre>
+    <textarea name={name} aria-label={title} readonly={name === "output"} spellcheck="false" autocapitalize="off" wrap="off"></textarea>
+  </div>
+</section>
