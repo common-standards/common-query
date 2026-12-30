@@ -6,7 +6,7 @@ Thanks for taking the time to contribute to CommonQuery. Please read our [Code o
 
 ### Report a bug
 
-Search [existing issues](https://github.com/widal001/common-query/issues) before filing a new report. If you find a related issue, add any reproduction steps or context there. Otherwise, use the bug report template and include a minimal example, the package version, and what you expected to happen.
+Search [existing issues](https://github.com/common-standards/common-query/issues) before filing a new report. If you find a related issue, add any reproduction steps or context there. Otherwise, use the bug report template and include a minimal example, the package version, and what you expected to happen.
 
 ### Request new functionality
 

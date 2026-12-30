@@ -194,9 +194,9 @@ importers:
 
   .:
     devDependencies:
-      '@common-query/typespec':
+      '@common-query/core':
         specifier: workspace:*
-        version: link:packages/typespec
+        version: link:packages/core
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(supports-color@10.2.2))
@@ -219,23 +219,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
 
-  packages/runtime-ts:
-    dependencies:
-      ajv:
-        specifier: 8.20.0
-        version: 8.20.0
-    devDependencies:
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
-
-  packages/typespec:
+  packages/core:
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -252,6 +236,22 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+
+  packages/typescript/runtime:
+    dependencies:
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
   website:
     dependencies:

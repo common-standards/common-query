@@ -7,7 +7,7 @@ description: Load and run CommonQuery queries.
 | --- | --- | --- |
 | TypeScript | `@common-query/runtime` | `evaluateQuery(query, input, transforms?)` |
 | Python | `common-query` | `common_query.evaluate_query(query, input, transforms=None)` |
-| Go | `github.com/widal001/common-query/packages/runtime-go` | `commonquery.EvaluateQuery(query, input, options...)` |
+| Go | `github.com/common-standards/common-query/packages/go/runtime` | `commonquery.EvaluateQuery(query, input, options...)` |
 
 Give the runtime a parsed query and one input. The input can be any JSON
 value, including an array or a scalar.
@@ -65,7 +65,7 @@ import (
     "log"
     "os"
 
-    "github.com/widal001/common-query/packages/runtime-go"
+    "github.com/common-standards/common-query/packages/go/runtime"
 )
 
 func main() {
