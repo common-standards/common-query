@@ -1,0 +1,49 @@
+---
+title: Write a query once. Run it across languages.
+description: CommonQuery is an open language for portable queries, mappings, and rules over structured data.
+template: splash
+editUrl: false
+hero:
+  tagline: Describe how to reshape, filter, or summarize data. Save the query as JSON and run the same document in TypeScript, Python, or Go.
+  actions:
+    - text: Get started
+      link: /getting-started/
+      icon: right-arrow
+    - text: Try the playground
+      link: /playground/
+      variant: secondary
+---
+
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+## Why CommonQuery?
+
+An import job, a web app, and an API often need to apply the same mapping. When each application writes its own version, a small change to the source schema can become three fixes. CommonQuery lets you keep the transformation in a versioned document that those applications can share and test against the same examples.
+
+<LinkCard title="About CommonQuery" href="/about/" description="See why the language exists, how it fits into an application, and what’s on the roadmap." />
+
+## What can you build?
+
+<CardGrid>
+  <Card title="Map between schemas">
+    Rename fields, reshape nested records, or adapt data from a partner API to your own model.
+  </Card>
+  <Card title="Filter and summarize records">
+    Select rows that meet a condition, sort them, or turn a list of items into counts and totals.
+  </Card>
+  <Card title="Share application rules">
+    Store the logic that checks form answers or assigns a status alongside the inputs and expected outcomes.
+  </Card>
+  <Card title="Check mappings as you write">
+    Describe input and output types in TypeSpec, then compile the mapping to the same JSON document that the SDKs run.
+  </Card>
+</CardGrid>
+
+## Explore the docs
+
+<CardGrid>
+  <LinkCard title="Run a query" href="/guides/run-a-query/" description="Load and evaluate the same query in TypeScript, Python, and Go." />
+  <LinkCard title="Browse the examples" href="/catalog/examples/" description="Find working queries by input type, output type, keyword, or grammar feature." />
+  <LinkCard title="Understand the language" href="/concepts/" description="Learn how query documents, scopes, and expression results fit together." />
+  <LinkCard title="Look up an expression" href="/expressions/" description="See which keywords are available and try their live examples." />
+</CardGrid>

@@ -1,0 +1,35 @@
+---
+title: About CommonQuery
+description: Why CommonQuery exists, where it fits in an application, and how it compares with related tools.
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+CommonQuery is an open language for describing a data transformation as a versioned JSON document. You can store that document alongside a schema, reuse it across applications, and check it against sample inputs and expected results.
+
+## Why a shared query language?
+
+Consider a browser preview and a backend import job that both need to rename fields in the same partner feed. A shared query gives both hosts the same mapping and test cases. Each host handles its own file loading and decides what to do with the result.
+
+- **Portable documents.** Write or generate JSON and pass the same document to a compatible SDK.
+- **Typed authoring.** Use TypeSpec when you want the compiler to check field names and output shapes before you emit JSON.
+- **Explicit extensions.** Declare the inputs and parameters a query expects from a custom transform. The host supplies its implementation.
+- **Shared examples.** The TypeScript, Python, and Go SDKs run the same fixtures, including inputs with missing fields and explicit nulls.
+
+## How it compares
+
+| Tool | Where it fits |
+| --- | --- |
+| [jq](https://jqlang.org/tutorial/) | Write a filter to inspect or transform JSON at the command line. CommonQuery emphasizes a JSON document you can save and pass between application SDKs. |
+| [JsonLogic](https://jsonlogic.com/) | Store and share rules as JSON. CommonQuery uses the same idea of logic as data for tasks such as shaping objects, mapping arrays, and computing summaries. |
+| [MongoDB aggregation](https://www.mongodb.com/docs/manual/core/aggregation-pipeline/) | Filter, reshape, and summarize documents in a MongoDB pipeline. A CommonQuery SDK evaluates a query over data your application has already loaded. |
+| [Rego](https://www.openpolicyagent.org/docs/policy-language) | Express policies over structured data in Open Policy Agent. CommonQuery focuses on portable mappings and expressions embedded in the application that consumes the result. |
+
+## Roadmap
+
+The preview includes the expression grammar, browser Playground, TypeSpec authoring, and SDKs built from a checkout. The [public milestones](https://github.com/common-standards/common-query/milestones) track launch work and proposals for future language versions.
+
+<CardGrid>
+  <LinkCard title="Getting started" href="/getting-started/" description="Change your first query in the browser." />
+  <LinkCard title="Read the specification" href="https://github.com/common-standards/common-query/blob/main/SPEC.md" description="Explore the query document, grammar, and evaluation rules." />
+</CardGrid>

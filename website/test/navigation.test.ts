@@ -37,7 +37,7 @@ test("section lookup highlights the navbar only for section pages", () => {
   assert.equal(sectionForPath("/reference/sdks/go/")?.label, "Reference");
   assert.equal(sectionForPath("/getting-started/")?.label, "Learn more");
   assert.equal(sectionForPath("/")?.label, "Learn more");
-  assert.equal(sectionForPath("/playground/"), undefined);
+  assert.equal(sectionForPath("/playground/")?.label, "Learn more");
 });
 
 test("the native sidebar includes links from each navbar section", () => {
@@ -58,6 +58,6 @@ test("Welcome opens the sidebar with direct links to the introductory pages", ()
   assert.ok("items" in welcome);
   assert.deepEqual(
     welcome.items.map((item) => "link" in item && item.link),
-    ["/", "/getting-started/", "/typespec-examples/", "/guides/run-a-query/"],
+    ["/", "/getting-started/", "/about/", "/playground/"],
   );
 });

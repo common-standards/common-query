@@ -44,3 +44,15 @@
 .sidebar-code > span:first-child {
   font-family: var(--sl-font-mono);
 }
+
+/* Text-only splash heroes use the full content column. */
+@media (min-width: 50rem) {
+  .hero:not(:has(> :is(img, .hero-html))) {
+    grid-template-columns: 1fr;
+
+    .stack { text-align: center; }
+    .copy { align-items: center; }
+    .actions { justify-content: center; }
+    h1 { max-width: 24ch; text-wrap: balance; }
+  }
+}
