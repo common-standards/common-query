@@ -64,6 +64,7 @@ jobs:
               ['Paths and scopes', 'paths'],
               ['TypeSpec', 'typespec'],
               ['Runtimes', 'runtimes'],
+              ['Catalog', 'catalog'],
             ]
               .filter(([, path]) => existsSync(`website/dist/${path}/index.html`))
               .map(([title, path]) => `[${title}](${url}/${path}/)`);

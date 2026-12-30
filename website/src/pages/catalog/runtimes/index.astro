@@ -1,0 +1,52 @@
+---
+import CatalogCard from "../../../components/catalog/CatalogCard.astro";
+import CatalogPage from "../../../layouts/CatalogPage.astro";
+import { sdks } from "../../../lib/catalog/sdks";
+import { statusLabels, type CatalogFilter } from "../../../lib/catalog/types";
+
+const versions = [...new Set(sdks.flatMap((sdk) => "version" in sdk ? [sdk.version] : []))];
+const filters: CatalogFilter[] = [
+  { id: "language", label: "Language", options: sdks.map(({ id, name }) => ({ value: id, label: name })) },
+  {
+    id: "status",
+    label: "Status",
+    options: [...new Set(sdks.map(({ status }) => status))].map((value) => ({
+      value,
+      label: statusLabels[value],
+    })),
+  },
+  {
+    id: "version",
+    label: "CommonQuery version",
+    options: [
+      ...versions.map((value) => ({ value, label: value })),
+      { value: "unavailable", label: "Not available yet" },
+    ],
+  },
+];
+---
+
+<CatalogPage
+  title="SDKs"
+  description="Find an SDK for your language and check which CommonQuery version it supports."
+  searchLabel="Search SDKs"
+  {filters}
+>
+  {sdks.map((sdk) => (
+    <CatalogCard
+      entry={sdk}
+      href={`/catalog/runtimes/${sdk.id}/`}
+      filters={{
+        language: [sdk.id],
+        status: [sdk.status],
+        version: ["version" in sdk ? sdk.version : "unavailable"],
+      }}
+    >
+      {"version" in sdk ? (
+        <small>CommonQuery {sdk.version}</small>
+      ) : (
+        <small>Not available yet</small>
+      )}
+    </CatalogCard>
+  ))}
+</CatalogPage>

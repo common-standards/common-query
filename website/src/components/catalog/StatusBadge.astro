@@ -1,0 +1,18 @@
+---
+import { Badge } from "@astrojs/starlight/components";
+import { statusLabels, type Status } from "../../lib/catalog/types";
+
+interface Props {
+  status: Status;
+}
+
+const { status } = Astro.props;
+const variants = {
+  released: "success",
+  preview: "default",
+  planned: "caution",
+  proposed: "note",
+} as const;
+---
+
+<Badge text={statusLabels[status]} variant={variants[status]} />

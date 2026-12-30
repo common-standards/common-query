@@ -1,0 +1,86 @@
+---
+import CatalogGrid from "../components/catalog/CatalogGrid.astro";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import type { CatalogFilter } from "../lib/catalog/types";
+
+interface Props {
+  title: string;
+  description: string;
+  searchLabel: string;
+  filters: CatalogFilter[];
+}
+
+const { title, description, searchLabel, filters } = Astro.props;
+---
+
+<StarlightPage frontmatter={{ title, description, tableOfContents: false }}>
+  <p>{description}</p>
+  <slot name="intro" />
+  <cq-card-catalog class="not-content">
+    <div class="controls" hidden>
+      <label>
+        {searchLabel}
+        <input type="search" aria-label={searchLabel} />
+      </label>
+      {filters.length > 0 && (
+        <div class="filter-row">
+          {filters.map(({ id, label, options }) => (
+            <label>
+              {label}
+              <select name={id} aria-label={label}>
+                <option value="">All</option>
+                {options.map(({ value, label }) => <option value={value}>{label}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+    <p role="status"></p>
+    <CatalogGrid><slot /></CatalogGrid>
+  </cq-card-catalog>
+</StarlightPage>
+
+<script>
+  import "../scripts/card-catalog";
+</script>
+
+<style>
+  cq-card-catalog { display: grid; gap: 1rem; margin-block: 1rem; }
+  .controls {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--sl-color-gray-6);
+    border-radius: .5rem;
+  }
+
+  .controls[hidden] { display: none; }
+  .filter-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 1rem;
+    align-items: end;
+  }
+
+  label { display: grid; gap: .375rem; font-size: var(--sl-text-sm); font-weight: 600; }
+  input, select {
+    width: 100%;
+    min-width: 0;
+    padding: .5rem .75rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: .375rem;
+    font: inherit;
+    font-weight: 400;
+  }
+
+  :is(input, select):focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+
+  [role="status"] { color: var(--sl-color-gray-2); }
+  [role="status"]:empty { display: none; }
+</style>

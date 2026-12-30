@@ -1,0 +1,46 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Code } from "@astrojs/starlight/components";
+import StatusBadge from "../../../components/catalog/StatusBadge.astro";
+import { sdks } from "../../../lib/catalog/sdks";
+import { issueUrl, sourceFileUrl, sourceUrl } from "../../../lib/catalog/types";
+
+export function getStaticPaths() {
+  return sdks.map((sdk) => ({
+    params: { slug: sdk.id },
+    props: { sdk },
+  }));
+}
+
+const { sdk } = Astro.props;
+---
+
+<StarlightPage frontmatter={{ title: `${sdk.name} SDK`, description: sdk.description }}>
+  <StatusBadge status={sdk.status} />
+  <p>{sdk.description}</p>
+  {sdk.status === "planned" ? (
+    <>
+      <p>Supported CommonQuery version: Not available yet.</p>
+      {sdk.milestone && <p>Target milestone: v{sdk.milestone}.</p>}
+      <p><a href={issueUrl(sdk.issue)}>Follow issue #{sdk.issue}</a> for progress.</p>
+    </>
+  ) : (
+    <>
+      <dl>
+        <dt>Package or module</dt>
+        <dd><code>{sdk.source.packageName}</code></dd>
+        <dt>Supported CommonQuery version</dt>
+        <dd>{sdk.version}</dd>
+      </dl>
+      <h2>Build from a checkout</h2>
+      <p>Run these commands from the repository root.</p>
+      <Code code={sdk.source.setup} lang="bash" />
+      <ul>
+        <li><a href={sourceUrl(sdk.source.directory)}>Source code</a></li>
+        <li><a href={sourceFileUrl(`${sdk.source.directory}/${sdk.source.test}`)}>Query tests</a></li>
+        <li><a href="/runtimes/">Run an emitted query</a></li>
+      </ul>
+    </>
+  )}
+  <p><a href="/catalog/runtimes/">Browse all SDKs</a></p>
+</StarlightPage>
