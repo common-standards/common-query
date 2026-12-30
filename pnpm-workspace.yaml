@@ -7,6 +7,12 @@ catalog:
   "@types/node": 26.6.11
   typescript: 7.0.2
 
+# svgo 4.1.0 still depends on versions with known vulnerabilities. Remove these
+# overrides when svgo updates css-select and css-what.
+overrides:
+  svgo>css-select: 7.0.0
+  svgo>css-what: 8.1.0
+
 allowBuilds:
   esbuild: true
   sharp: true
