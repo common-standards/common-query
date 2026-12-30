@@ -22,9 +22,12 @@ interface Section {
   prefix?: string;
 }
 
-const quickstart = { label: "Quickstart", href: "/getting-started/" };
-const examples = { label: "TypeSpec examples", href: "/typespec-examples/" };
-const runQuery = { label: "Run a query", href: "/guides/run-a-query/" };
+const welcomeItems = [
+  { label: "Overview", href: "/" },
+  { label: "Getting started", href: "/getting-started/" },
+  { label: "TypeSpec examples", href: "/typespec-examples/" },
+  { label: "Run a query", href: "/guides/run-a-query/" },
+];
 const expressions = { label: "Expressions", href: "/expressions/" };
 const paths = { label: "Paths and scopes", href: "/paths/" };
 const typeSpec = { label: "TypeSpec", href: "/typespec/" };
@@ -65,13 +68,9 @@ export const catalogs = [
 export const navigation: { sections: Section[]; cta?: NavLink } = {
   sections: [
     {
-      label: "Getting started",
-      items: [quickstart, examples, runQuery],
-      sidebar: [
-        { ...quickstart, label: "Getting started" },
-        examples,
-        runQuery,
-      ],
+      label: "Learn more",
+      items: welcomeItems,
+      sidebar: [{ label: "Welcome", items: welcomeItems }],
     },
     {
       label: "Reference",
