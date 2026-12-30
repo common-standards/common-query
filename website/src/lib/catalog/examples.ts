@@ -44,7 +44,7 @@ function collectKeywords(value: unknown, keywords: Set<string>) {
   for (const [, child] of entries) collectKeywords(child, keywords);
 }
 
-export const fixtureExamples = globSync("**/query.json", { cwd: fixturesRoot })
+export const fixtureExamples = globSync("*/query.json", { cwd: fixturesRoot })
   .map((file) => {
     const directory = dirname(file);
     const read = (name: string) =>

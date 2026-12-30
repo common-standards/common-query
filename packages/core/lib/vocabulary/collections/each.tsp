@@ -8,7 +8,7 @@ namespace CommonQuery.Vocabulary;
   result: ResultShape.array,
   missingInput: MissingBehavior.propagate,
   preservesOrder: true,
-  example: "evaluation/valid/array/array/pluck-field-values",
+  example: "evaluation/valid/pluck-field-values",
 })
 model Each {
   $each: EachArguments;

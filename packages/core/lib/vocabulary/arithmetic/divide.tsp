@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.arithmetic,
   result: ResultShape.number,
-  example: "evaluation/valid/object/number/unit-price",
+  example: "evaluation/valid/unit-price",
 })
 model Divide {
   $divide: DivideArguments;

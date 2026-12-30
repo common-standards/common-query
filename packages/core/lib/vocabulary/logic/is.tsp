@@ -10,7 +10,7 @@ alias Comparison = "eq" | Ordering | "in" | "like";
 @expression(#{
   category: Category.logic,
   result: ResultShape.boolean,
-  example: "evaluation/valid/object/boolean/check-reorder-threshold",
+  example: "evaluation/valid/check-reorder-threshold",
 })
 model Is {
   $is: IsArguments;

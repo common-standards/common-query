@@ -109,12 +109,12 @@ model Inventory {
 ```
 
 Run `pnpm exec tsp compile main.tsp --emit @common-query/core` to write
-`Inventory.query.json`. [Inventory input, serialized query, and output](../../fixtures/evaluation/valid/object/object/inventory/README.md)
+`Inventory.query.json`. [Inventory input, serialized query, and output](../../fixtures/evaluation/valid/inventory/README.md)
 
 For a nested object like `shipping`, define the fields inline or give
 the child model a name if you plan to reuse it. Put `@value` on the
 child fields. They use the same input as the parent model.
-[Build a shipping object from flat fields](../../fixtures/evaluation/valid/object/object/nest-flat-fields/README.md)
+[Build a shipping object from flat fields](../../fixtures/evaluation/valid/nest-flat-fields/README.md)
 
 ## Return a scalar or a collection
 
@@ -138,7 +138,7 @@ model Invoice { lines: Line[]; }
 scalar InvoiceTotal extends numeric;
 ```
 
-[Invoice input, serialized query, and output](../../fixtures/evaluation/valid/object/number/sum-nested-row-field/README.md)
+[Invoice input, serialized query, and output](../../fixtures/evaluation/valid/sum-nested-row-field/README.md)
 
 You can also put the decorators on a model property if you want the
 property's value directly. Here, that gives you an array of ready rows.
@@ -184,7 +184,7 @@ Every positive evaluation fixture has a `query.tsp` next to its input,
 serialized query, and expected output. The programs use `Input` and `Output`
 namespaces so references show which side of the mapping they belong to.
 
-The [array row projection](../../fixtures/evaluation/valid/array/array/rename-fields-per-object/query.tsp)
+The [array row projection](../../fixtures/evaluation/valid/rename-fields-per-object/query.tsp)
 uses a named array model as the query result. `Each` establishes the row scope,
 and the inline output item declares its field mappings with `@value`.
 

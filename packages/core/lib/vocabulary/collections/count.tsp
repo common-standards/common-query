@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.collections,
   result: ResultShape.number,
-  example: "evaluation/valid/object/number/count-nested-items",
+  example: "evaluation/valid/count-nested-items",
 })
 model Count {
   /** An expression producing an array. */

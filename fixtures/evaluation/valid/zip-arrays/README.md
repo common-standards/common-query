@@ -59,4 +59,4 @@ Pair each SKU with the quantity at the same position. Zipping changes two column
 
 The named transforms are supplied by the calling application. Their expected input and parameters are declared in the saved query.
 
-The [header fixture](../../../object/object/zip-headers-with-values/README.md) shows how to turn pairs into object properties. The [short-row fixture](../../../object/object/zip-headers-with-short-row/README.md) shows how null padding can handle unequal lengths. [jq transpose documentation](https://jqlang.org/manual/#transpose)
+The [header fixture](../zip-headers-with-values/README.md) shows how to turn pairs into object properties. The [short-row fixture](../zip-headers-with-short-row/README.md) shows how null padding can handle unequal lengths. [jq transpose documentation](https://jqlang.org/manual/#transpose)

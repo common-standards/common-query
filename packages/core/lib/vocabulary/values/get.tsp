@@ -7,7 +7,7 @@ namespace CommonQuery.Vocabulary;
   category: Category.values,
   result: ResultShape.value,
   missingInput: MissingBehavior.propagate,
-  example: "evaluation/valid/object/number/read-count",
+  example: "evaluation/valid/read-count",
 })
 model Get {
   /** A nonempty path such as quantity or items[0].sku. */

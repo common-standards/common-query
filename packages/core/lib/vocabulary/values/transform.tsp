@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.values,
   result: ResultShape.value,
-  example: "evaluation/valid/string/string/trim-whitespace",
+  example: "evaluation/valid/trim-whitespace",
 })
 model Transform {
   $transform: TransformArguments;

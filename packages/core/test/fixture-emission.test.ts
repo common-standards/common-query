@@ -9,13 +9,13 @@ import { test } from "vitest";
 import { validateQuery, validator } from "./schema.js";
 
 const fixtures = new URL("../../../fixtures/evaluation/", import.meta.url);
-const paths = globSync(["valid/*/*/*/query.json", "proposed/*/query.json"], {
+const paths = globSync(["valid/*/query.json", "proposed/*/query.json"], {
   cwd: fixtures,
 }).sort();
 
 assert.ok(paths.length, "Expected evaluation fixtures");
 const authoredPaths = globSync(
-  ["valid/*/*/*/query.tsp", "proposed/*/query.tsp"],
+  ["valid/*/query.tsp", "proposed/*/query.tsp"],
   {
     cwd: fixtures,
   },

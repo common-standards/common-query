@@ -10,7 +10,7 @@ import {
 import { transforms } from "../src/lib/playground/transforms.ts";
 
 const cwd = new URL("../../fixtures/evaluation/", import.meta.url);
-const paths = globSync(["valid/*/*/*/query.json", "proposed/*/query.json"], {
+const paths = globSync(["valid/*/query.json", "proposed/*/query.json"], {
   cwd,
 });
 assert.ok(paths.length);

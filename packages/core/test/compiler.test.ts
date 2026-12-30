@@ -36,7 +36,7 @@ test("compiles the shared inventory query", async (t) => {
   const fixture = JSON.parse(
     await readFile(
       new URL(
-        "../../../fixtures/evaluation/valid/object/object/inventory/query.json",
+        "../../../fixtures/evaluation/valid/inventory/query.json",
         import.meta.url,
       ),
       "utf8",

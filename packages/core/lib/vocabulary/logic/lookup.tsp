@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.values,
   result: ResultShape.value,
-  example: "evaluation/valid/object/string/lookup-label",
+  example: "evaluation/valid/lookup-label",
 })
 model Lookup {
   $lookup: LookupArguments;

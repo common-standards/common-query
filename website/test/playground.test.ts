@@ -172,3 +172,10 @@ test("the first published URL preserves the entire incoming draft", async () => 
   assert.equal(restored.draft.get().input, source.draft.get().input);
   assert.equal(restored.draft.get().query, source.draft.get().query);
 });
+
+test("catalog examples remain addressable outside the featured playground examples", () => {
+  const sample = "preserve-null-root";
+  const state = createPlayground(examples, new URL(`?example=${sample}`, base));
+  assert.equal(state.draft.get().example.id, sample);
+  assert.deepEqual(state.result.get(), { status: "Ready", text: "null" });
+});

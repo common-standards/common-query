@@ -45,6 +45,18 @@ class Playground extends HTMLElement {
     this.cleanup = [
       state.draft.subscribe(({ example, input, query }, previous) => {
         if (menu) {
+          const catalogOption = menu.querySelector<HTMLOptionElement>(
+            "option[data-catalog-example]",
+          );
+          if (catalogOption && catalogOption.value !== example.id)
+            catalogOption.remove();
+          if (
+            !Array.from(menu.options).some(({ value }) => value === example.id)
+          ) {
+            const option = new Option(example.title, example.id);
+            option.dataset.catalogExample = "";
+            menu.add(option);
+          }
           menu.value = example.id;
           find("[data-hint]").textContent = example.hint;
         }

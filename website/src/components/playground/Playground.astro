@@ -1,5 +1,5 @@
 ---
-import { examples, examplesFor } from "../../lib/playground/examples";
+import { examples, examplesFor, featuredExamples } from "../../lib/playground/examples";
 import {reorderExample} from "./model/example.ts";
 import Toolbar from "./Toolbar.astro";
 import Panels from "./Panels.astro";
@@ -9,10 +9,13 @@ interface Props { embedded?: boolean; operator?: string; fixtureId?: string }
 const { embedded = false, operator, fixtureId } = Astro.props;
 const choices = operator && fixtureId
   ? examplesFor(operator, fixtureId)
-  : embedded ? examples.slice(0, 1) : [reorderExample,...examples];
+  : embedded ? examples.slice(0, 1) : [reorderExample, ...featuredExamples];
+const available = embedded
+  ? choices
+  : [...choices, ...examples.filter(({ id }) => !choices.some((example) => example.id === id))];
 ---
 
-<cq-playground class:list={["not-content", { embedded }]} data-examples={JSON.stringify(choices)}>
+<cq-playground class:list={["not-content", { embedded }]} data-examples={JSON.stringify(available)}>
   <Toolbar examples={choices} embedded={embedded} />
   <Panels embedded={embedded} />
   <footer>

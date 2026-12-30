@@ -33,7 +33,7 @@ pnpm install --frozen-lockfile
 pnpm docs:dev
 ```
 
-Open [the local playground](http://localhost:4321/playground/) and select **Pluck field values**. The same [example files](fixtures/evaluation/valid/array/array/pluck-field-values) include the TypeSpec source and expected output.
+Open [the local playground](http://localhost:4321/playground/) and select **Pluck field values**. The same [example files](fixtures/evaluation/valid/pluck-field-values) include the TypeSpec source and expected output.
 
 Browse the [searchable expression reference](https://commonquery.dev/expressions/) to explore the runtime handlers by category. Each page includes runnable examples, TypeSpec usage and the corresponding fragment of the [full query schema](https://commonquery.dev/reference/schema/Query.json).
 

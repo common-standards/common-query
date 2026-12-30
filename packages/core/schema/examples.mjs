@@ -14,7 +14,7 @@ function documentFor(fixture) {
 export function $onValidate(program) {
   const [root] = program.resolveTypeReference("CommonQuery.Vocabulary.Query");
   setExtension(program, root, "examples", [
-    documentFor("evaluation/valid/object/object/inventory"),
+    documentFor("evaluation/valid/inventory"),
   ]);
 
   // Each example must match the schema at its own level in the document.

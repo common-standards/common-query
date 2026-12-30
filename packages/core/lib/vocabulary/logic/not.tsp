@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.logic,
   result: ResultShape.boolean,
-  example: "evaluation/valid/boolean/boolean/invert-flag",
+  example: "evaluation/valid/invert-flag",
 })
 model Not {
   /** An expression that returns true or false. */

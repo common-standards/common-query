@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.collections,
   result: ResultShape.array,
-  example: "evaluation/valid/array/array/filter-rows",
+  example: "evaluation/valid/filter-rows",
 })
 model Filter {
   $filter: FilterArguments;

@@ -22,7 +22,7 @@ function outline(input: unknown, document: unknown) {
 
 test("every shared fixture can be opened and its outline cells round-trip", () => {
   const cwd = new URL("../../fixtures/evaluation/", import.meta.url);
-  const paths = globSync(["valid/*/*/*/query.json", "proposed/*/query.json"], {
+  const paths = globSync(["valid/*/query.json", "proposed/*/query.json"], {
     cwd,
   });
   assert.ok(paths.length);

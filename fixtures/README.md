@@ -11,12 +11,12 @@
 
 ## Add an evaluation example
 
-Use `evaluation/valid/<input shape>/<output shape>/<action>/`. The [query index](evaluation/valid/README.md)
+Use `evaluation/valid/<example-id>/`. The [query index](evaluation/valid/README.md)
 groups examples by action. Each case has a README with the input, query, and
 expected output, plus a JSON triplet.
 
 ```text
-evaluation/valid/object/object/inventory/
+evaluation/valid/inventory/
   README.md
   input.json
   query.json
