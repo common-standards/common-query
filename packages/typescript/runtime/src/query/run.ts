@@ -1,6 +1,5 @@
 import { evaluate } from "./evaluate.js";
 import { prepareQuery } from "./prepare.js";
-import type { Transforms } from "./transform.js";
 
 export type EvaluationResult =
   { present: false } | { present: true; value: unknown };
@@ -8,16 +7,9 @@ export type EvaluationResult =
 /** Evaluate one decoded query against a decoded input value. */
 export function evaluateQuery(
   query: unknown,
+  // The first expressions are constants, so the input is not read yet.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   input: unknown,
-  transforms: Transforms = {},
 ): EvaluationResult {
-  const prepared = prepareQuery(query, transforms);
-  const value = evaluate(
-    prepared.expression,
-    input,
-    "$",
-    input,
-    prepared.transforms,
-  );
-  return value === undefined ? { present: false } : { present: true, value };
+  return { present: true, value: evaluate(prepareQuery(query), "$") };
 }

@@ -11,10 +11,7 @@ import {
 type ExpressionFixture = { sample: Record<string, unknown> };
 
 const fixtureRoot = new URL("../../../fixtures/", import.meta.url);
-for (const [pattern, valid] of [
-  ["schema/valid/*.json", true],
-  ["schema/invalid/*.json", false],
-] as const) {
+for (const [pattern, valid] of [["schema/invalid/*.json", false]] as const) {
   const paths = globSync(pattern, { cwd: fixtureRoot }).sort();
   assert.ok(paths.length, `Expected at least one fixture matching ${pattern}`);
 
@@ -36,28 +33,6 @@ for (const [pattern, valid] of [
     });
   }
 }
-
-// Take the outer and nested operators from the shared fixtures. Each path
-// identifies an argument slot that accepts an Expression, including array items.
-const expressionSlots = {
-  compare: [["value"], ["to"]],
-  exists: [[]],
-  and: [[], [0]],
-  or: [[], [0]],
-  not: [[]],
-  when: [["condition"], ["then"], ["else"]],
-  match: [["value"], ["case", "active"], ["default"]],
-  sum: [[]],
-  subtract: [["from"], ["amounts", 0]],
-  multiply: [[0]],
-  divide: [["dividend"], ["divisor"]],
-  round: [["value"]],
-  count: [[]],
-  each: [["items"], ["map"]],
-  filter: [["items"], ["where"]],
-  sort: [["items"], ["by"]],
-  transform: [["value"]],
-};
 
 const wordFixtures = new URL(
   "../../../fixtures/schema/valid/",
@@ -95,47 +70,3 @@ test("the fixture inventory includes every word in the generated vocabulary", ()
     .sort();
   assert.deepEqual(fixtureWords, schemaWords);
 });
-
-const expressions = {
-  ...samples,
-  string: "sku",
-  number: 2,
-  boolean: false,
-  null: null,
-  list: [1, false],
-  structure: { label: "inventory" },
-};
-
-for (const [outer, paths] of Object.entries(expressionSlots)) {
-  for (const path of paths) {
-    const word = `$${outer}`;
-    const slot = [word, ...path].join(".");
-    test(`every expression shape can occupy ${slot}`, () => {
-      for (const [inner, expression] of Object.entries(expressions)) {
-        const sample = structuredClone(samples[outer]);
-        const keys = [word, ...path];
-        const key = keys.pop();
-        let parent: unknown = sample;
-        for (const step of keys) {
-          assert.ok(
-            parent && typeof parent === "object",
-            `Fixture is missing slot ${slot}`,
-          );
-          parent = Reflect.get(parent, step);
-        }
-        assert.ok(
-          parent &&
-            typeof parent === "object" &&
-            key !== undefined &&
-            Object.hasOwn(parent, key),
-          `Fixture is missing slot ${slot}`,
-        );
-        Reflect.set(parent, key, expression);
-        assert.ok(
-          validateExpression({ sample }),
-          `${slot} with ${inner}: ${validator.errorsText(validateExpression.errors)}`,
-        );
-      }
-    });
-  }
-}

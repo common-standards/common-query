@@ -1,5 +1,0 @@
-{
-  "topLevelCsv": "inbound/order.csv",
-  "nestedCsv": "inbound/archive/order.csv",
-  "topLevelJson": "inbound/order.json"
-}

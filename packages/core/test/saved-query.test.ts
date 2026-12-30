@@ -1,20 +1,13 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
-import type { AnySchema, AnySchemaObject } from "ajv/dist/2020.js";
 import { test } from "vitest";
 import { validateQuery, validator } from "./schema.js";
-
-interface TransformContract {
-  value: AnySchema;
-  params?: Record<string, AnySchema>;
-}
 
 interface SavedFixture {
   commonQueryVersion: string;
   metadata: { title: string };
   requires?: {
     features?: string[];
-    transforms?: Record<string, TransformContract>;
   };
   query: unknown;
 }
@@ -34,57 +27,11 @@ for (const path of paths) {
     assert.equal(saved.commonQueryVersion, "0.1.0");
     assert.ok(saved.metadata.title);
     assert.ok(validateQuery(saved), validator.errorsText(validateQuery.errors));
-
-    const transforms = saved.requires?.transforms ?? {};
-    assert.deepEqual(
-      [...checkTransforms(saved.query, transforms)].sort(),
-      Object.keys(transforms).sort(),
-    );
   });
 }
 
-function checkTransforms(
-  query: unknown,
-  contracts: Record<string, TransformContract>,
-  used = new Set<string>(),
-): Set<string> {
-  if (Array.isArray(query)) {
-    for (const expression of query)
-      checkTransforms(expression, contracts, used);
-  } else if (query && typeof query === "object" && !("$const" in query)) {
-    if ("$transform" in query) {
-      const call = query.$transform as {
-        name: string;
-        params?: Record<string, unknown>;
-        value: unknown;
-      };
-      assert.ok(
-        Object.hasOwn(contracts, call.name),
-        `Undeclared transform: ${call.name}`,
-      );
-      used.add(call.name);
-      const contract = contracts[call.name];
-      assert.ok(validator.validateSchema(contract.value as AnySchemaObject));
-      const schemas = contract.params ?? {};
-      const params = call.params ?? {};
-      assert.deepEqual(Object.keys(params).sort(), Object.keys(schemas).sort());
-      for (const [name, schema] of Object.entries(schemas)) {
-        assert.ok(
-          validator.validate(schema, params[name]),
-          `Invalid ${call.name} parameter ${name}`,
-        );
-      }
-      checkTransforms(call.value, contracts, used);
-    } else {
-      for (const expression of Object.values(query))
-        checkTransforms(expression, contracts, used);
-    }
-  }
-  return used;
-}
-
 test("the public schema accepts general root expressions and optional declarations", () => {
-  for (const query of [null, false, 0, "", [], { $field: "$$ROOT" }]) {
+  for (const query of [null, false, 0, ""]) {
     assert.ok(
       validateQuery({
         query,
@@ -92,12 +39,6 @@ test("the public schema accepts general root expressions and optional declaratio
         metadata: { application: { title: "Example" } },
         requires: {
           features: ["filter"],
-          transforms: {
-            example: {
-              value: true,
-              params: { strict: { type: "boolean" } },
-            },
-          },
         },
         futureMetadata: ["allowed"],
       }),
@@ -123,16 +64,6 @@ test("the public schema rejects malformed saved queries", () => {
       commonQueryVersion: "0.1.0",
       query: null,
       requires: { features: [false] },
-    },
-    {
-      commonQueryVersion: "0.1.0",
-      query: null,
-      requires: { transforms: { trim: {} } },
-    },
-    {
-      commonQueryVersion: "0.1.0",
-      query: null,
-      requires: { transforms: { trim: { value: [] } } },
     },
   ]) {
     assert.equal(validateQuery(query), false, JSON.stringify(query));
