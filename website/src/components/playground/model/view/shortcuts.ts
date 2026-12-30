@@ -5,7 +5,7 @@ export function shortcuts() {
     {
       "aria-label": "Keyboard shortcuts",
       style:
-        "display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px 18px;padding-top:8px;font-size:14px;color:#34474e",
+        "display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px 18px;padding-top:8px;font-size:14px;color:var(--sl-color-gray-2)",
     },
     el(
       "span",
@@ -14,7 +14,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "/",
       ),
@@ -27,7 +27,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Enter",
       ),
@@ -40,7 +40,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Enter",
       ),
@@ -53,7 +53,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Tab",
       ),
@@ -66,7 +66,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "↑ ↓",
       ),
@@ -79,7 +79,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Option (Alt) ↑ ↓",
       ),
@@ -92,7 +92,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Backspace",
       ),
@@ -105,7 +105,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Ctrl Space",
       ),
@@ -118,7 +118,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Option [",
       ),
@@ -131,7 +131,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Option ]",
       ),
@@ -144,7 +144,7 @@ export function shortcuts() {
         "kbd",
         {
           style:
-            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid #9fb0b6;border-radius:4px;background:#fff;font:600 12.5px/18px 'Hanken Grotesk',Arial,sans-serif;color:#17262b",
+            "display:inline-block;min-width:64px;text-align:center;padding:1px 6px;border:1px solid var(--sl-color-gray-4);border-radius:4px;background:var(--sl-color-bg);font:600 12.5px/18px var(--sl-font, var(--sl-font-system));color:var(--sl-color-white)",
         },
         "Option 1 to 4",
       ),

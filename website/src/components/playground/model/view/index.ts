@@ -10,7 +10,7 @@ export function modelView(view: View) {
       "header",
       {
         style:
-          "display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid #cbd6da",
+          "display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--sl-color-hairline)",
       },
       el(
         "h1",
@@ -24,13 +24,13 @@ export function modelView(view: View) {
         "div",
         {
           style:
-            "display:flex;align-items:center;gap:8px;margin-right:12px;font-size:13px;color:#34474e",
+            "display:flex;align-items:center;gap:8px;margin-right:12px;font-size:13px;color:var(--sl-color-gray-2)",
         },
         el(
           "span",
           {
             style:
-              "padding:3px 8px;border-radius:6px;background:#d3ecf1;border:1px solid #a9d5de;color:#0d3946",
+              "padding:3px 8px;border-radius:6px;background:var(--sl-color-accent-low);border:1px solid var(--sl-color-accent-high);color:var(--sl-color-accent-high)",
           },
           "from this item",
         ),
@@ -38,7 +38,7 @@ export function modelView(view: View) {
           "span",
           {
             style:
-              "padding:3px 8px;border-radius:6px;background:#f8e0a8;border:1px solid #e2bf6c;color:#4f3500",
+              "padding:3px 8px;border-radius:6px;background:var(--sl-color-orange-low);border:1px solid var(--sl-color-orange);color:var(--sl-color-orange-high)",
           },
           "from the whole input",
         ),
@@ -46,7 +46,7 @@ export function modelView(view: View) {
           "span",
           {
             style:
-              "padding:3px 8px;border-radius:6px;background:#fff;border:1px solid #9fb0b6",
+              "padding:3px 8px;border-radius:6px;background:var(--sl-color-bg);border:1px solid var(--sl-color-gray-4)",
           },
           "fixed value",
         ),
@@ -56,7 +56,7 @@ export function modelView(view: View) {
         {
           type: "button",
           style:
-            "min-height:34px;padding:0 12px;border:1px solid #9fb0b6;border-radius:7px;background:#fff;color:#17262b;cursor:pointer",
+            "min-height:34px;padding:0 12px;border:1px solid var(--sl-color-gray-4);border-radius:7px;background:var(--sl-color-bg);color:var(--sl-color-white);cursor:pointer",
           onClick: view.undo,
           disabled: view.cantUndo,
         },
@@ -67,7 +67,7 @@ export function modelView(view: View) {
         {
           type: "button",
           style:
-            "min-height:34px;padding:0 12px;border:1px solid #9fb0b6;border-radius:7px;background:#fff;color:#17262b;cursor:pointer",
+            "min-height:34px;padding:0 12px;border:1px solid var(--sl-color-gray-4);border-radius:7px;background:var(--sl-color-bg);color:var(--sl-color-white);cursor:pointer",
           onClick: view.blank,
         },
         "New query",
@@ -88,7 +88,7 @@ export function modelView(view: View) {
         {
           class: "outline-rows",
           style:
-            "margin:0 -12px;overflow:visible;font:14.5px/24px 'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none;color:#4a5c63",
+            "margin:0 -12px;overflow:visible;font:14.5px/24px var(--sl-font-mono, var(--sl-font-system-mono));font-variant-ligatures:none;color:var(--sl-color-gray-2)",
         },
         el(
           "div",

@@ -90,9 +90,9 @@ export function trace(this: ModelEditor, row: Row) {
         was !== null && now !== null && was > now
           ? was - now + " left out"
           : "",
-      bg: i === cur ? "#fff" : "transparent",
-      bd: i === cur ? "#126579" : "transparent",
-      fg: s.r.ok ? "#17262b" : "#a3261a",
+      bg: i === cur ? "var(--sl-color-bg)" : "transparent",
+      bd: i === cur ? "var(--sl-color-text-accent)" : "transparent",
+      fg: s.r.ok ? "var(--sl-color-white)" : "var(--sl-color-red-high)",
       on: i === cur,
       pick: () => this.go(row.path, "v", s.n.e),
       canRemove: !note && !!s.name,
@@ -117,7 +117,7 @@ export function trace(this: ModelEditor, row: Row) {
         {
           t: "one record for each item",
           bg: "transparent",
-          fg: "#34474e",
+          fg: "var(--sl-color-gray-2)",
           w: 400,
         },
       ],
@@ -125,7 +125,7 @@ export function trace(this: ModelEditor, row: Row) {
       more: "",
       bg: "transparent",
       bd: "transparent",
-      fg: "#17262b",
+      fg: "var(--sl-color-white)",
       on: false,
       pick: () => this.insert(row.into!, null),
       canRemove: false,
