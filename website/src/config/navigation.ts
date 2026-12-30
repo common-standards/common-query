@@ -28,6 +28,16 @@ const paths = { label: "Paths and scopes", href: "/paths/" };
 const typeSpec = { label: "TypeSpec", href: "/typespec/" };
 const sdkReference = { label: "SDKs", href: "/runtimes/" };
 
+const catalogHome = { label: "Catalog overview", href: "/catalog/" };
+export const catalogs = [
+  {
+    label: "SDKs",
+    href: "/catalog/runtimes/",
+    description:
+      "Find an SDK and check which CommonQuery versions it supports.",
+  },
+];
+
 export const navigation: { sections: Section[]; cta?: NavLink } = {
   sections: [
     {
@@ -54,6 +64,12 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
         typeSpec,
         sdkReference,
       ],
+    },
+    {
+      label: "Catalog",
+      items: [catalogHome, ...catalogs],
+      sidebar: [catalogHome, ...catalogs],
+      prefix: catalogHome.href,
     },
   ],
   cta: { label: "Open playground", href: "/playground/" },

@@ -1,0 +1,19 @@
+---
+import { CardGrid } from "@astrojs/starlight/components";
+---
+
+<CardGrid>
+  <ul class="catalog-list not-content" role="list"><slot /></ul>
+</CardGrid>
+
+<style>
+  .catalog-list {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    list-style: none;
+    padding: 0;
+  }
+
+  .catalog-list > :global(li:not([hidden])) { display: grid; }
+</style>

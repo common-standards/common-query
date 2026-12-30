@@ -1,0 +1,64 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+import type { CatalogEntry, Status } from "../../lib/catalog/types";
+import StatusBadge from "./StatusBadge.astro";
+
+interface Props {
+  entry: Pick<CatalogEntry, "name" | "description" | "milestone"> & { status?: Status };
+  href: string;
+  filters?: Record<string, string[]>;
+  keywords?: string[];
+}
+
+const { entry, href, filters, keywords = [] } = Astro.props;
+---
+
+<li
+  data-catalog-entry
+  data-search={[entry.name, entry.description, ...keywords].join(" ")}
+  data-filters={JSON.stringify(filters ?? {})}
+>
+  <a {href}>
+    <div class="body sl-flex">
+      <h2 class="title">{entry.name}</h2>
+      {entry.description && <p>{entry.description}</p>}
+      {(entry.status || entry.milestone) && (
+        <div class="metadata sl-flex">
+          {entry.status && <StatusBadge status={entry.status} />}
+          {entry.milestone && <span>Target v{entry.milestone}</span>}
+        </div>
+      )}
+      <slot />
+    </div>
+    <Icon name="right-arrow" size="1.333em" class="icon rtl:flip" />
+  </a>
+</li>
+
+<style>
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .5rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: .5rem;
+    box-shadow: var(--sl-shadow-sm);
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+
+  a:hover, a:focus-visible {
+    background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+    border-color: var(--sl-color-gray-2);
+  }
+
+  .body { flex-direction: column; gap: .5rem; }
+  .title {
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    line-height: var(--sl-line-height-headings);
+  }
+  .metadata { flex-wrap: wrap; align-items: center; gap: .5rem; }
+  a:hover .icon, a:focus-visible .icon { color: var(--sl-color-white); }
+</style>

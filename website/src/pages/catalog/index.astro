@@ -1,0 +1,12 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { LinkCard } from "@astrojs/starlight/components";
+import CatalogGrid from "../../components/catalog/CatalogGrid.astro";
+import { catalogs } from "../../config/navigation";
+---
+
+<StarlightPage frontmatter={{ title: "Catalog", description: "Browse CommonQuery catalogs.", tableOfContents: false }}>
+  <CatalogGrid>
+    {catalogs.map(({ label, href, description }) => <li><LinkCard title={label} {href} {description} /></li>)}
+  </CatalogGrid>
+</StarlightPage>
