@@ -11,7 +11,7 @@ import SiteNavigation from "../SiteNavigation.astro";
 const { cta } = navigation;
 ---
 
-<div class="site-header sl-flex">
+<div class="site-header">
   <div class="title-wrapper sl-flex"><SiteTitle /></div>
   <div class="search sl-flex print:hidden"><Search /></div>
   <div class="right-group sl-hidden md:sl-flex print:hidden">
@@ -42,6 +42,7 @@ const { cta } = navigation;
   @layer starlight.core {
     .site-header, .right-group, .social-icons { align-items: center; }
     .site-header {
+      display: flex;
       height: 100%;
       gap: var(--sl-nav-gap);
       justify-content: space-between;
@@ -57,16 +58,29 @@ const { cta } = navigation;
     }
 
     @media (min-width: 50rem) {
-      /* CommonGrants puts search in the flexible column between the title and controls. */
       .site-header {
         display: grid;
         grid-template-columns: max-content minmax(2.5rem, 1fr) max-content;
-        gap: clamp(.5rem, 1.25vw, var(--sl-nav-gap));
+        gap: clamp(.5rem, 1.5vw, var(--sl-nav-gap));
       }
+
+      .search { width: 100%; justify-self: start; container-type: inline-size; }
+    }
+
+    @media (min-width: 64rem) {
+      .site-header { gap: var(--sl-nav-gap); }
     }
   }
 
-  @media (50rem <= width < 57rem) {
+  @media (50rem <= width < 56rem) {
+    .site-header { gap: .5rem; }
+    .right-group { gap: .375rem; }
+    .title-wrapper :global(.site-title) { font-size: 1.125rem; }
+    .right-group :global(cq-nav-menu button) { padding-inline: .25rem; }
+    .social-icons::after { margin-inline-start: .375rem; }
+  }
+
+  @container (width < 8.5rem) {
     .search :global(button[data-open-modal]) {
       justify-content: center;
       width: 2.5rem;
