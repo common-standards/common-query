@@ -40,6 +40,8 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Offer fulfillment when an order can be picked up or delivered.
 - [Read a present null field](object/null/read-explicit-null/README.md) (object → null)
   Preserve a product’s unset discontinuation date.
+- [Select a whole record by its maximum field](array/object/select-latest-record/README.md) (array → object)
+  Return the latest shipment record by its UTC timestamp, including its ID.
 - [Read a field from an indexed item](array/string/read-first-sku/README.md) (array → string)
   Use the first line’s SKU in an order preview.
 - [Check whether any item matches](array/boolean/check-any-row/README.md) (array → boolean)
@@ -108,14 +110,26 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Add a product name to each line using its SKU. The unknown SKU stays in the array and gains no productName field.
 - [Read the current row and the root](object/array/map-with-root-rate/README.md) (object → array)
   Apply a root-level rate to each line amount.
+- [Keep an empty array when no items match](object/array/filter-no-matches/README.md) (object → array)
+  Export an empty result when no rows qualify.
 - [Pluck values from a root array](array/array/pluck-field-values/README.md) (array → array)
   Extract a list of SKUs from decoded supplier rows.
 - [Project a field in each row](array/array/project-single-field-objects/README.md) (array → array)
   Export a one-column SKU list while keeping each row an object.
 - [Rename fields in each row](array/array/rename-fields-per-object/README.md) (array → array)
   Convert supplier CSV rows to a catalog API’s field names.
+- [Filter rows by a condition](array/array/filter-rows/README.md) (array → array)
+  Keep items that need replenishment.
 - [Flatten nested arrays](array/array/flatten-order-lines/README.md) (array → array)
   Combine lines from several orders into one shipment list.
+- [Slice a range of items](array/array/slice-items/README.md) (array → array)
+  Preview a short window of rows from an export.
+- [Sort by priority, then name](array/array/sort-priority/README.md) (array → array)
+  Sort higher priorities first. When priorities tie, sort by name in ascending order.
+- [Sort rows by a field](array/array/sort-rows/README.md) (array → array)
+  Show the lowest-stock items first.
+- [Sort rows descending and preserve ties](array/array/sort-rows-descending/README.md) (array → array)
+  Show higher-stock items first while keeping tied rows in input order.
 - [Keep unique values in input order](array/array/deduplicate-values/README.md) (array → array)
   List each shipping region once.
 - [Map a predicate over mixed values](array/array/classify-mixed-values/README.md) (array → array)
@@ -151,6 +165,8 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Total inventory adjustments, including deductions.
 - [Sum a field across rows](array/number/sum-rows/README.md) (array → number)
   Total the units across inventory rows.
+- [Count items in a mixed array](array/number/count-nonblank-mixed-values/README.md) (array → number)
+  Count populated answers in a decoded list, including zero and false.
 - [Convert units on a scalar input](number/number/convert-kilograms-to-grams/README.md) (number → number)
   Convert a standalone package weight to grams.
 - [Round a number](number/number/round-decimal/README.md) (number → number)

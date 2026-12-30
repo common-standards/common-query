@@ -7,6 +7,7 @@ These expressions cover the serialized vocabulary. The TypeSpec suite also nests
 - [`divide`](divide.json) — Division has a dividend and divisor. Both can be expressions.
 - [`each`](each.json) — Iteration can return its source or evaluate a scalar or structure within item scope.
 - [`exists`](exists.json) — Presence checks accept any expression, including blank literals and nested expressions.
+- [`filter`](filter.json) — Filter requires both items and a predicate expression.
 - [`get`](get.json) — A direct reference, a nested path, list selectors, an output-root path, and a quoted field name.
 - [`if`](if.json) — A conditional can include an alternative. Either branch can be an expression.
 - [`is`](is.json) — Each supported comparison operator, including both directions of membership. Expected results are covered by the evaluation cases for [equality](../../evaluation/valid/object/object/compare-equality/README.md), [numeric ordering](../../evaluation/valid/object/object/compare-order/README.md), and [membership](../../evaluation/valid/object/object/compare-membership/README.md).
@@ -16,6 +17,7 @@ These expressions cover the serialized vocabulary. The TypeSpec suite also nests
 - [`not`](not.json) — Negation takes one expression, including the result of another boolean operator.
 - [`or`](or.json) — Disjunction takes a list of expressions. Its operands can include conjunction.
 - [`round`](round.json) — Rounding can use the default precision or specify integer decimal places.
+- [`sort`](sort.json) — Sort requires items and accepts ascending or descending order.
 - [`subtract`](subtract.json) — Subtraction has a starting expression and a list of amounts to subtract.
 - [`sum`](sum.json) — A sum takes a list expression supplied as a tuple or a field reference.
 - [`transform`](transform.json) — A named extension takes an expression and can take a parameter object.

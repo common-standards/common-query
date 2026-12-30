@@ -1,0 +1,18 @@
+{
+  "sample": {
+    "$sort": {
+      "items": [
+        2,
+        1
+      ],
+      "by": [
+        {
+          "value": {
+            "$get": "$$CURRENT"
+          },
+          "order": "desc"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Keep an empty array when no items match"
+  },
+  "requires": {
+    "features": [
+      "filter"
+    ]
+  },
+  "query": {
+    "$filter": {
+      "items": {
+        "$get": "rows"
+      },
+      "where": {
+        "$is": {
+          "left": {
+            "$get": "include"
+          },
+          "operator": "eq",
+          "right": true
+        }
+      }
+    }
+  }
+}

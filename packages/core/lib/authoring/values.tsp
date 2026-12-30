@@ -21,6 +21,28 @@ namespace CommonQuery.Expr;
 model Item<Source extends ModelProperty, Index extends valueof int32> {}
 
 /**
+ * Take a range of items starting at `Start` and stopping just before
+ * `Stop`. Leave out `Stop` to take the rest of the list.
+ *
+ * @example Use this expression in `@value`
+ * ```typespec
+ * alias FirstTwo = Slice<$$INPUT<string[]>, 0, 2>;
+ * ```
+ *
+ * Emitted expression
+ * ```json
+ * {"$filter":{"items":{"$get":"$$INPUT"},"where":{"$and":[{"$is":{"left":{"$get":"$$INDEX"},"operator":"gte","right":0}},{"$is":{"left":{"$get":"$$INDEX"},"operator":"lt","right":2}}]}}}
+ * ```
+ *
+ * Input `["A","B","C"]` gives you `["A","B"]`.
+ */
+model Slice<
+  Source,
+  Start extends valueof int32,
+  Stop extends valueof int32 | null = null
+> {}
+
+/**
  * Refer to the original query input, including inside a collection
  * expression. Value is its TypeSpec type.
  *

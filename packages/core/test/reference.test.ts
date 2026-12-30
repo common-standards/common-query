@@ -70,3 +70,27 @@ test("field accepts the path directly", () => {
     }),
   );
 });
+
+test("operand shapes distinguish evaluated values from their JSON syntax", () => {
+  const { expressions } = JSON.parse(
+    readFileSync(new URL("../dist/reference.json", import.meta.url), "utf8"),
+  );
+  const args = Object.fromEntries(
+    expressions.map((entry: { name: string; arguments: unknown }) => [
+      entry.name,
+      entry.arguments,
+    ]),
+  );
+  expect(args.$multiply).toMatchObject({
+    value: { type: "NumericListExpression", expected: "numericList" },
+  });
+  expect(args.$filter).toMatchObject({
+    items: { expected: "list" },
+    where: { expected: "boolean" },
+  });
+  expect(args.$divide).toMatchObject({
+    value: { expected: "numericValue" },
+    by: { expected: "numericValue" },
+  });
+  expect(args.$and).toMatchObject({ value: { expected: "booleanList" } });
+});

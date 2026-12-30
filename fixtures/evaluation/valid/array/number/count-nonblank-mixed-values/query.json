@@ -1,0 +1,62 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Count nonblank mixed values"
+  },
+  "requires": {
+    "features": [
+      "filter"
+    ]
+  },
+  "query": {
+    "$count": {
+      "$filter": {
+        "items": {
+          "$get": "$$INPUT"
+        },
+        "where": {
+          "$and": [
+            {
+              "$exists": {
+                "$get": "$$CURRENT"
+              }
+            },
+            {
+              "$not": {
+                "$is": {
+                  "left": {
+                    "$get": "$$CURRENT"
+                  },
+                  "operator": "eq",
+                  "right": null
+                }
+              }
+            },
+            {
+              "$not": {
+                "$is": {
+                  "left": {
+                    "$get": "$$CURRENT"
+                  },
+                  "operator": "eq",
+                  "right": ""
+                }
+              }
+            },
+            {
+              "$not": {
+                "$is": {
+                  "left": {
+                    "$get": "$$CURRENT"
+                  },
+                  "operator": "eq",
+                  "right": []
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

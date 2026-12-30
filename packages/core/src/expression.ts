@@ -150,7 +150,10 @@ export function compileExpression(
               named.has(arg.name) ||
               [
                 "Item",
+                "Slice",
                 "Each",
+                "Filter",
+                "Sort",
                 "If",
                 "$$INPUT",
                 "$$CURRENT",
@@ -173,19 +176,20 @@ export function compileExpression(
     args: readonly Expression[],
     scope?: Type,
   ): CompiledExpression {
-    if (["$$INPUT", "$$CURRENT", "Path", "Get", "Item"].includes(name))
+    if (["$$INPUT", "$$CURRENT", "Path", "Get", "Item", "Slice"].includes(name))
       return compilePath(program, name, args, rootInput, scope, visit);
     if (name === "Literal") {
       const value = visit(args[0]);
       return { ...value, json: { $literal: value.json } };
     }
 
-    if (name === "Each")
+    if (name === "Each" || name === "Filter" || name === "Sort")
       return compileCollection(
         program,
         name,
         args[0],
         isNever(args[1]) ? undefined : args[1],
+        name === "Sort" && !isNever(args[2]) ? args[2] : undefined,
         scope,
         visit,
       );

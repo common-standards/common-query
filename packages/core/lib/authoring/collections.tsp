@@ -21,7 +21,49 @@ namespace CommonQuery.Expr;
 model Each<Items, Return = never> {}
 
 /**
- * Return the array length, including entries that are null or empty.
+ * Keep original items for which Where is true, in input order. The
+ * predicate is evaluated in item scope.
+ *
+ * @example Use this expression in `@value`
+ * ```typespec
+ * model Row { ready: boolean; }
+ * alias Ready = Filter<$$INPUT<Row[]>, Row.ready>;
+ * ```
+ *
+ * Emitted expression
+ * ```json
+ * {"$filter":{"items":{"$get":"$$INPUT"},"where":{"$get":"ready"}}}
+ * ```
+ *
+ * Input `[{"ready":true},{"ready":false}]` gives you `[{"ready":true}]`.
+ */
+model Filter<Items, Where> {}
+
+/**
+ * Sort a list by By, evaluated in item scope. Omit By to sort the values
+ * themselves. Order defaults to ascending, and equal keys keep their input
+ * order.
+ *
+ * @example Use this expression in `@value`
+ * ```typespec
+ * alias LargestFirst = Sort<$$INPUT<numeric[]>, $$CURRENT<numeric>, "desc">;
+ * ```
+ *
+ * Emitted expression
+ * ```json
+ * {"$sort":{"items":{"$get":"$$INPUT"},"by":[{"value":{"$get":"$$CURRENT"},"order":"desc"}]}}
+ * ```
+ *
+ * Input `[2,1,3]` gives you `[3,2,1]`.
+ */
+model Sort<Items, By = never, Order extends "asc" | "desc" = never> {}
+
+/** A sort key in a list such as Sort<Rows, [By<Row.priority, "desc">, By<Row.name>]>. */
+model By<Value, Order extends "asc" | "desc" = never> {}
+
+/**
+ * Return the array length, including entries that are null or empty. To
+ * count matching items, pass a Filter expression.
  *
  * @example Use this expression in `@value`
  * ```typespec

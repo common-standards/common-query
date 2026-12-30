@@ -170,6 +170,101 @@ test("rejects cycles between output fields", async (t) => {
   });
 });
 
+test("composes typed collection expressions", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Row { ready: boolean; score: int32; }
+    model Input { items: Row[]; flags: boolean[]; }
+    alias Ready = Filter<Input.items, Row.ready>;
+    @query(Versions.v0_1_0)
+    @input(Input)
+    model Output {
+      @value(Sort<Ready, Row.score, "desc">)
+      items: Row[];
+
+      @value(Count<Ready>)
+      count: numeric;
+
+      @value(Or<Each<Input.items, Row.ready>>)
+      anyReady: boolean;
+
+      @value(And<Input.flags>)
+      allFlags: boolean;
+
+      @value(And<[true, false]>)
+      both: boolean;
+    }
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ message }) => message),
+    [],
+  );
+  const filtered = {
+    $filter: { items: { $get: "items" }, where: { $get: "ready" } },
+  };
+  const read = async (file: string) =>
+    JSON.parse(await readFile(join(output, file), "utf8"));
+  assert.deepEqual(await read("Output.query.json"), {
+    commonQueryVersion: "0.1.0",
+    query: {
+      items: {
+        $sort: {
+          items: filtered,
+          by: [{ value: { $get: "score" }, order: "desc" }],
+        },
+      },
+      count: { $count: filtered },
+      anyReady: {
+        $or: {
+          $each: { items: { $get: "items" }, return: { $get: "ready" } },
+        },
+      },
+      allFlags: { $and: { $get: "flags" } },
+      both: { $and: [true, false] },
+    },
+  });
+});
+
+test("rejects known invalid collection operands and item references", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Row { label: string; }
+    model Input { items: Row[]; labels: string[]; }
+    model Other { outside: boolean; }
+    model Output {
+      @query(Versions.v0_1_0)
+      @input(Input) @value(Count<false>) count: numeric;
+      @query(Versions.v0_1_0)
+      @input(Input) @value(Filter<Input.items, Row.label>) filtered: Row[];
+      @query(Versions.v0_1_0)
+      @input(Input) @value(Filter<Input.items, Other.outside>) wrongScope: Row[];
+      @query(Versions.v0_1_0)
+      @input(Input) @value(Or<Each<Input.items, Row.label>>) mapped: boolean;
+      @query(Versions.v0_1_0)
+      @input(Input) @value(And<[true, "no"]>) tuple: boolean;
+      @query(Versions.v0_1_0)
+      @input(Input) @value(Or<Input.labels>) list: boolean;
+    }
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ message }) => message),
+    [
+      "Count needs a list expression.",
+      "Filter needs a boolean predicate.",
+      "Collection expression references a field outside the item model.",
+      "Or needs boolean list items.",
+      "And needs boolean list items.",
+      "Or needs boolean list items.",
+    ],
+  );
+});
+
 test("rejects a typed property path with a member from a different model", async (t) => {
   const { program } = await compileDocument(
     t,
