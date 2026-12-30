@@ -6,6 +6,7 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: process.env.DOCS_SITE_URL || undefined,
   redirects: {
+    "/typespec-examples": "/guides/typespec-examples/",
     "/proposals": "/expressions/",
     "/runtimes": "/guides/run-a-query/#run-an-emitted-query",
   },

@@ -1,0 +1,34 @@
+---
+title: TypeSpec examples
+description: Adapt TypeSpec mappings that reshape records, summarize lists, and call a registered transform.
+---
+
+import FixturePreview from "../../../components/playground/FixturePreview.astro";
+
+Pick a mapping close to what you need. Open **TypeSpec source** to see how it was authored, then switch between **Query**, **Input**, and **Output** to try the emitted JSON. To compile a program yourself, follow [Compile a query](/typespec/#compile-a-query).
+
+## Rename fields and read a nested list
+
+An inventory record contains a SKU, an optional bin, and a list of variants. The mapping uses `@value` to set each output field. [`$exists`](/expressions/exists/) treats an empty string as present, so the output includes `"location": ""`. Remove `bin` in **Input** and check that **Output** omits `location`.
+
+<FixturePreview fixtureId="inventory" showTypeSpec />
+
+## Rename fields in every row
+
+Use a named array model for the result. `$$INPUT<Input.Row[]>` selects the input list, and the compiler emits [`$each`](/expressions/each/) from the mapped item type. Inside the item model, `@value(Input.Row.item_code)` reads from the current row. Try adding a third row in **Input**.
+
+<FixturePreview fixtureId="rename-fields-per-object" showTypeSpec />
+
+## Sum a field across invoice lines
+
+Put `@value` on a scalar if you want one number back. `Each` reads the amounts and [`$sum`](/expressions/sum/) adds the ones with values. The sample skips the null amount and returns `42.25`. Change that null to `5` to see the total increase.
+
+<FixturePreview fixtureId="sum-nested-row-field" showTypeSpec />
+
+## Check text with a registered transform
+
+Use `@transform` to declare the input and parameters on an enum member, and attach that enum with `@transforms`. The emitted `requires.transforms` tells the runtime what `contains-text` expects. When the host registers a callback that checks for the supplied text, the sample input `"SKU-A123"` returns `true`.
+
+<FixturePreview fixtureId="contains-text" showTypeSpec />
+
+To run this last example, register the callback through your [SDK’s public API](/reference/sdks/).

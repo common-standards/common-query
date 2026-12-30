@@ -1,0 +1,22 @@
+---
+title: Build an inventory summary
+description: Turn a list of inventory records into a row count and a total quantity.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Playground from "../../../components/playground/Playground.astro";
+
+An inventory feed gives you a list of records, each with a product code and a quantity. Build a result with two fields, `rows` and `units`. The [quickstart](/getting-started/#quickstart) introduces the playground controls.
+
+<Steps>
+
+1. Open **Input**. There are two records with quantities of `4` and `12`. In **Output**, verify that the result is `{"rows": 2, "units": 16}`.
+2. Open **Query**. The `rows` expression passes the whole list to [`$count`](/expressions/count/). The `units` expression uses [`$each`](/expressions/each/) to read the quantity on each row and passes the resulting list to [`$sum`](/expressions/sum/).
+3. In **Input**, add a third record with an `item_code` of `"C789"` and a `quantity` of `3`. The result should become `{"rows": 3, "units": 19}`.
+4. In **Query**, rename the output field `units` to `totalUnits`. Verify the new name in **Output**. Use **Open playground** to carry the edited query into the full editor.
+
+</Steps>
+
+<Playground embedded fixtureId="summarize-inventory" />
+
+To make the same report from your application, follow [Run a query](/guides/run-a-query/) and pass in your own inventory rows.

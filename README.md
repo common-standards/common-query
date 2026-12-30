@@ -49,7 +49,7 @@ Browse the [searchable expression reference](https://commonquery.dev/expressions
 | [website](website) | Astro Starlight documentation |
 
 Use the [TypeSpec guide](website/src/content/docs/typespec.md) to author queries
-or follow the [worked examples](website/src/content/docs/typespec-examples.md)
+or follow the [worked examples](website/src/content/docs/guides/typespec-examples.mdx)
 from TypeSpec to emitted JSON and evaluated results. The [runtime guide](website/src/content/docs/guides/run-a-query.mdx)
 shows how to run a query in each language. See the [CommonQuery specification](SPEC.md)
 for the grammar and runtime interfaces.

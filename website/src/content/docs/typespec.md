@@ -108,7 +108,7 @@ model Result {
 
 You can still put `@value` on the parent property when you want to pass
 through an existing object or choose an object with an expression.
-[Explore more mappings](/typespec-examples/)
+[Explore more mappings](/guides/typespec-examples/)
 
 ## Build expressions
 
@@ -130,7 +130,7 @@ by name.
   an optional output field out.
 - **Call your own function.** Declare a transform on an enum member so the
   compiler can check the input and parameters. Register your callback in
-  the runtime with the enum member's string value. [Transform example](/typespec-examples/#check-text-with-a-registered-transform)
+  the runtime with the enum member's string value. [Transform example](/guides/typespec-examples/#check-text-with-a-registered-transform)
 
 ## Reuse a nested mapping
 

@@ -1,0 +1,43 @@
+---
+import { readFileSync } from "node:fs";
+import { Code, Tabs, TabItem } from "@astrojs/starlight/components";
+import { fixtureExamples } from "../../lib/catalog/examples";
+import { canRunInPlayground } from "../../lib/playground/examples";
+import Playground from "./Playground.astro";
+
+interface Props {
+  fixtureId: string;
+  showTypeSpec?: boolean;
+}
+
+const { fixtureId, showTypeSpec } = Astro.props;
+const example = fixtureExamples.find(({ id }) => id === fixtureId);
+if (!example) throw new Error(`Unknown fixture example: ${fixtureId}`);
+
+const typeSpec = showTypeSpec
+  ? readFileSync(`../${example.directory}/query.tsp`, "utf8").trimEnd()
+  : undefined;
+const json = (value: unknown) => JSON.stringify(value, null, 2);
+---
+
+{canRunInPlayground(example.transforms) ? (
+  <>
+    {typeSpec && (
+      <details>
+        <summary>TypeSpec source</summary>
+        <Code code={typeSpec} lang="typespec" />
+      </details>
+    )}
+    <Playground embedded {fixtureId} />
+  </>
+) : (
+  <>
+    <p>This fixture needs transforms that the browser playground doesn’t provide.</p>
+    <Tabs>
+      {typeSpec && <TabItem label="TypeSpec"><Code code={typeSpec} lang="typespec" /></TabItem>}
+      <TabItem label="Query"><Code code={json(example.document)} lang="json" /></TabItem>
+      <TabItem label="Input"><Code code={json(example.input)} lang="json" /></TabItem>
+      <TabItem label="Expected output"><Code code={json(example.output)} lang="json" /></TabItem>
+    </Tabs>
+  </>
+)}

@@ -22,12 +22,16 @@ interface Section {
   prefix?: string;
 }
 
+const playground = { label: "Playground", href: "/playground/" };
 const welcomeItems = [
   { label: "Overview", href: "/" },
   { label: "Getting started", href: "/getting-started/" },
-  { label: "TypeSpec examples", href: "/typespec-examples/" },
-  { label: "Run a query", href: "/guides/run-a-query/" },
+  { label: "About CommonQuery", href: "/about/" },
+  playground,
 ];
+const guides = { label: "Guides", href: "/guides/" };
+const tutorials = { label: "Tutorials", href: "/tutorials/" };
+const concepts = { label: "Concepts", href: "/concepts/" };
 const expressions = { label: "Expressions", href: "/expressions/" };
 const paths = { label: "Paths and scopes", href: "/paths/" };
 const typeSpec = { label: "TypeSpec", href: "/typespec/" };
@@ -69,8 +73,38 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
   sections: [
     {
       label: "Learn more",
-      items: welcomeItems,
-      sidebar: [{ label: "Welcome", items: welcomeItems }],
+      items: [...welcomeItems, guides, tutorials, concepts],
+      sidebar: [
+        { label: "Welcome", items: welcomeItems },
+        {
+          label: guides.label,
+          items: [
+            { ...guides, label: "All guides" },
+            { label: "Run a query", href: "/guides/run-a-query/" },
+            { label: "TypeSpec examples", href: "/guides/typespec-examples/" },
+          ],
+        },
+        {
+          label: tutorials.label,
+          items: [
+            { ...tutorials, label: "All tutorials" },
+            {
+              label: "Build an inventory summary",
+              href: "/tutorials/inventory-summary/",
+            },
+          ],
+        },
+        {
+          label: concepts.label,
+          items: [
+            { ...concepts, label: "All concepts" },
+            {
+              label: "Documents, queries, and expressions",
+              href: "/concepts/query-documents/",
+            },
+          ],
+        },
+      ],
     },
     {
       label: "Reference",
@@ -112,7 +146,7 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
       prefix: catalogHome.href,
     },
   ],
-  cta: { label: "Open playground", href: "/playground/" },
+  cta: { ...playground, label: "Open playground" },
 };
 
 export function sidebarLinks(items: SidebarItem[]): NavLink[] {
@@ -145,10 +179,9 @@ type StarlightSidebarItem =
     }
   | { label: string; items: StarlightSidebarItem[]; collapsed?: boolean };
 
-export const sidebar = [
-  ...navigation.sections.flatMap((section) => section.sidebar.map(sidebarItem)),
-  ...(navigation.cta ? [sidebarItem(navigation.cta)] : []),
-];
+export const sidebar = navigation.sections.flatMap((section) =>
+  section.sidebar.map(sidebarItem),
+);
 
 export function isCurrentPage(href: string, pathname: string) {
   return href.replace(/\/$/, "") === pathname.replace(/\/$/, "");

@@ -1,20 +1,23 @@
 ---
 title: Playground
+description: Write, run, and inspect CommonQuery transformations in your browser.
 template: splash
 ---
 
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 import Playground from "../../components/playground/Playground.astro";
 
 <Playground />
 
-[Browse more examples](/catalog/examples/) by input, output, keyword, or grammar feature.
+## Working in the playground
 
-Edit the sample in **Input**, build your **Query**, and see the live result in **Output**. Switch Output to **Trace** and select a field in the visual editor to inspect it. Blue references read from the current item. Gold references read from the whole input. Use **Next item** to inspect another row, or select a step in the trace to see which rows it keeps.
+- **Input** holds the JSON to evaluate. Change a value to see how the result responds.
+- **Query** lets you edit the same query in the visual editor, JSON, or TypeSpec. In the visual editor, type `/` after an expression or press **Ctrl+Space** for suggestions. In TypeSpec, type `Input.` for field suggestions. If TypeSpec fails to compile, the playground keeps the last valid query.
+- **Output** shows the result. Switch to **Trace** and select a field in the visual editor to see how it was calculated. Blue references read the current item and gold references read the original input. Use **Next item** to inspect another row.
 
-Gray labels such as `items =` and `where =` identify template arguments. They appear in the visual editor’s formatted expressions.
+Use **New query** to start from a blank model or **Start from a sample output** to match input fields by name. **Format** tidies the active text editor. **Copy share link** includes the current input and JSON query.
 
-Edit a field name or its `@value` expression directly. Type `/` after a value to add an operation, or press **Ctrl+Space** for suggestions. Choose **New query** for a blank model or **Start from a sample output** to match fields by name. **Undo** reverses edits to the outline.
-
-Use **Format** in Input, JSON, or TypeSpec to tidy the current panel. The address bar updates as you edit. Copy the URL to share the selected example, input, and query.
-
-Switch between **JSON**, **Visual editor**, and **TypeSpec** to edit the same query. In TypeSpec, type `Input.` to see fields, then press **Tab** or **Enter** to insert a suggestion. Edits compile locally. If compilation fails, Output and shared links keep the last valid query. Links store JSON, so TypeSpec comments and formatting stay local.
+<CardGrid>
+  <LinkCard title="Try the quickstart" href="/getting-started/#quickstart" description="Make one small change and see what each panel does." />
+  <LinkCard title="Find another example" href="/catalog/examples/" description="Browse and filter working queries from the shared fixtures." />
+</CardGrid>

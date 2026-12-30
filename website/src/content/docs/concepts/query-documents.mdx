@@ -1,0 +1,22 @@
+---
+title: Documents, queries, and expressions
+description: Learn what a CommonQuery document saves and how an SDK evaluates it against input.
+---
+
+import Playground from "../../../components/playground/Playground.astro";
+
+A **document** is the JSON object you save and hand to an SDK. The document declares its `commonQueryVersion`, contains a `query`, and may carry metadata and requirements.
+
+The **query** is the root expression inside that document. An **expression** describes a value. It can be a literal, a collection of expressions, or an operation such as [`$get`](/expressions/get/). An object expression describes the shape of the output and evaluates each field in it.
+
+## How the document and input fit together
+
+The application supplies the decoded input separately from the document. In this example, the query uses [`$each`](/expressions/each/) to visit the original input list and output a new object for each row. The same document works with a longer or shorter input list.
+
+<Playground embedded fixtureId="rename-fields-per-object" />
+
+## Who does what?
+
+The SDK checks the document’s version and requirements before it evaluates the query. Your application loads the input, registers any required transforms, and decides where the output goes.
+
+A returned JSON null is a value. A missing result has no value, and the SDK reports it separately. See [paths and scopes](/paths/#missing-values) for examples and [Run a query](/guides/run-a-query/) for the presence checks in each language.

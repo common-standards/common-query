@@ -1,21 +1,31 @@
 ---
 title: Getting started
-description: Write a query and try it on a sample input.
+description: Run and edit your first CommonQuery transformation in the browser.
 ---
 
-This site previews the next grammar. Try it in the playground without installing anything. The published packages and repository may still show earlier syntax.
-
-Let's start with a query that reads `sku` from an inventory row and
-returns it as `code`.
-
-1. Define what comes in and what you want back, then compile it to JSON. [Write the TypeSpec program](/typespec/#compile-a-query)
-2. Pass that JSON and a sample row to your runtime. [Run it with an SDK](/guides/run-a-query/#run-an-emitted-query)
-3. When you're ready to work with lists or write a calculation, pick an example to adapt. [Browse the TypeSpec examples](/typespec-examples/)
-
+import { CardGrid, LinkCard, Steps } from "@astrojs/starlight/components";
 import Playground from "../../components/playground/Playground.astro";
 
-## Try a list of inventory rows
+Start with two inventory rows and turn them into a list of product codes. You can do the whole [quickstart](#quickstart) in your browser.
 
-In **Query**, change `item_code` to `quantity`. Select **Output** to see the quantities from each row. Use **Input** to try different values.
+## Quickstart
 
-<Playground embedded />
+<Steps>
+
+1. Open **Input** in the example below. Each row has an `item_code` and a `quantity`.
+2. Open **Query**. The `query` field holds the expression the SDK evaluates. Inside it, [`$each`](/expressions/each/) visits every row in [`$$INPUT`](/paths/#input), and [`$get`](/expressions/get/) reads `item_code` from the current row.
+3. Open **Output** to see `["A123", "B456"]`. In **Query**, change the `item_code` inside `return` to `quantity`. **Output** now shows `[4, 12]`.
+4. Change a quantity in **Input** and watch the result update. Use **Reset** to restore the original example.
+
+</Steps>
+
+<Playground embedded fixtureId="pluck-field-values" />
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Write a query in TypeSpec" href="/typespec/#compile-a-query" description="Define the input and output types, then compile a mapping to JSON." />
+  <LinkCard title="Run a query in your application" href="/guides/run-a-query/" description="Load an emitted document and run it with the TypeScript, Python, or Go SDK." />
+  <LinkCard title="Explore the playground" href="/playground/" description="Try the visual editor, inspect a trace, or open a different example." />
+  <LinkCard title="Understand query documents" href="/concepts/query-documents/" description="See which parts of the query describe the document and which parts run." />
+</CardGrid>
