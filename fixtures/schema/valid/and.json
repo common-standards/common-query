@@ -1,0 +1,20 @@
+{
+  "sample": {
+    "$and": [
+      {
+        "$exists": {
+          "$get": "bin"
+        }
+      },
+      true
+    ]
+  },
+  "singleton": {
+    "$and": [
+      true
+    ]
+  },
+  "empty": {
+    "$and": []
+  }
+}

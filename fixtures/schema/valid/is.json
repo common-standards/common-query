@@ -8,6 +8,17 @@
       "right": true
     }
   },
+  "comparison1": {
+    "$not": {
+      "$is": {
+        "left": {
+          "$get": "quantity"
+        },
+        "operator": "eq",
+        "right": 1
+      }
+    }
+  },
   "comparison2": {
     "$is": {
       "left": {

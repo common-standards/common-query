@@ -15,7 +15,10 @@ var keywordHandlers = map[string]Handler{
 	"$literal": evaluateLiteral,
 	"$exists":  evaluateExists,
 	"$get":     evaluateGet,
+	"$and":     evaluateAnd,
 	"$is":      evaluateIs,
+	"$not":     evaluateNot,
+	"$or":      evaluateOr,
 }
 
 // Lookup finds the handler registered for a query keyword.

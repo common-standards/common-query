@@ -1,12 +1,19 @@
 import type { Program, Type } from "@typespec/compiler";
 import { $ } from "@typespec/compiler/typekit";
 import type { Expression, CompiledExpression } from "./expression.js";
-import { knownType, listItems } from "./expression-collections.js";
+import {
+  knownType,
+  listItems,
+  requireBoolean,
+} from "./expression-collections.js";
 
 type ScalarResult = "numeric" | "boolean";
 
 export const unary = new Map<string, [string, ScalarResult]>([
   ["Exists", ["$exists", "boolean"]],
+  ["Not", ["$not", "boolean"]],
+  ["And", ["$and", "boolean"]],
+  ["Or", ["$or", "boolean"]],
 ]);
 
 export const named = new Map<string, [string, ScalarResult, string[]]>([
@@ -32,6 +39,10 @@ export function compileOperator(
   if (single) {
     const [word, result] = single;
     const operand = visit(args[0], scope);
+    if (name === "And" || name === "Or") {
+      for (const item of listItems(program, operand, name))
+        requireBoolean(program, item, `${name} needs boolean list items.`);
+    }
     return {
       json: { [word]: operand.json },
       type: program.checker.getStdType(result),

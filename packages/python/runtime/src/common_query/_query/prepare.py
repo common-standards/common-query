@@ -1,6 +1,6 @@
 from typing import Any
 
-_SUPPORTED_FEATURES = {"typed-comparisons"}
+_SUPPORTED_FEATURES = {"computed-boolean-lists", "typed-comparisons"}
 
 
 def prepare_query(query: Any) -> Any:

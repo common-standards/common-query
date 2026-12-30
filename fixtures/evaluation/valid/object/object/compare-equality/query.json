@@ -1,0 +1,48 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Compare equality and inequality"
+  },
+  "query": {
+    "isShipped": {
+      "$is": {
+        "left": {
+          "$get": "status"
+        },
+        "operator": "eq",
+        "right": "shipped"
+      }
+    },
+    "isPending": {
+      "$is": {
+        "left": {
+          "$get": "status"
+        },
+        "operator": "eq",
+        "right": "pending"
+      }
+    },
+    "isNotPending": {
+      "$not": {
+        "$is": {
+          "left": {
+            "$get": "status"
+          },
+          "operator": "eq",
+          "right": "pending"
+        }
+      }
+    },
+    "isNotShipped": {
+      "$not": {
+        "$is": {
+          "left": {
+            "$get": "status"
+          },
+          "operator": "eq",
+          "right": "shipped"
+        }
+      }
+    }
+  }
+}

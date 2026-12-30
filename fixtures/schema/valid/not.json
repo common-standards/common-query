@@ -1,0 +1,12 @@
+{
+  "sample": {
+    "$not": {
+      "$exists": {
+        "$get": "bin"
+      }
+    }
+  },
+  "literal": {
+    "$not": false
+  }
+}
