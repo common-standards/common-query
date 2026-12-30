@@ -159,3 +159,6 @@ model Transform<
   Value,
   Params extends valueof Record<unknown> | null = null
 > {}
+
+/** Embed serialized expression syntax, including nested object projections. */
+model Serialized<Value extends valueof unknown> {}

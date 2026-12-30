@@ -160,6 +160,7 @@ export function compileExpression(
                 "Path",
                 "Get",
                 "Literal",
+                "Serialized",
               ].includes(arg.name))
           ) {
             return template(arg.name, arg.templateMapper.args, scope);
@@ -178,6 +179,7 @@ export function compileExpression(
   ): CompiledExpression {
     if (["$$INPUT", "$$CURRENT", "Path", "Get", "Item", "Slice"].includes(name))
       return compilePath(program, name, args, rootInput, scope, visit);
+    if (name === "Serialized") return { json: visit(args[0]).json };
     if (name === "Literal") {
       const value = visit(args[0]);
       return { ...value, json: { $literal: value.json } };

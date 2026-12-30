@@ -230,3 +230,25 @@ named parameters under `params`.
 If you're working on the package, `pnpm build` compiles the emitter and
 generates `dist/schema/Query.json` from `lib/vocabulary/index.tsp`. The fixture
 tests validate the emitted queries against that schema.
+
+## Import saved JSON
+
+```ts
+import { importQuery } from "@common-query/core/importer";
+
+const source = importQuery(
+  { commonQueryVersion: "0.1.0", query: { code: { $get: "sku" } } },
+  { input: { sku: "A123" } },
+);
+```
+
+Pass JSON text or a parsed document. Save the returned source as `main.tsp`
+and compile with the CommonQuery emitter. An optional input sample supplies
+top-level field types for direct references like `Input.sku`. Other paths
+use `Get`. Output types default to `unknown` so you can refine them while editing.
+`Serialized` embeds expression syntax such as nested projections and sort
+criteria without treating it as literal data.
+
+The importer validates against the bundled schema and throws on unsupported
+versions, extra document fields and values it cannot represent safely.
+Only version `0.1.0` is currently declared by the authoring library.
