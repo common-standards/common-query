@@ -36,6 +36,25 @@ func TestRunSharedQueries(t *testing.T) {
 	}
 }
 
+func TestEvaluateQueryAcceptsRootArray(t *testing.T) {
+	got, present, err := EvaluateQuery(map[string]any{"commonQueryVersion": "0.1.0", "query": map[string]any{"$get": "$$INPUT[0]"}}, []any{"A123"})
+	if err != nil || !present || got != "A123" {
+		t.Fatalf("EvaluateQuery() = %#v, %t, %v", got, present, err)
+	}
+}
+
+func TestEvaluateQueryDistinguishesMissingAndNull(t *testing.T) {
+	query := map[string]any{"commonQueryVersion": "0.1.0", "query": map[string]any{"$get": "sku"}}
+	got, present, err := EvaluateQuery(query, map[string]any{})
+	if got != nil || present || err != nil {
+		t.Fatalf("missing: EvaluateQuery() = %#v, %t, %v", got, present, err)
+	}
+	got, present, err = EvaluateQuery(query, map[string]any{"sku": nil})
+	if got != nil || !present || err != nil {
+		t.Fatalf("null: EvaluateQuery() = %#v, %t, %v", got, present, err)
+	}
+}
+
 func readFixture(t *testing.T, directory, role string) any {
 	t.Helper()
 	source, err := os.ReadFile(filepath.Join(directory, role+".json"))

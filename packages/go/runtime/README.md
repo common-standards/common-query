@@ -1,18 +1,17 @@
 # CommonQuery for Go
 
 Call `commonquery.EvaluateQuery` with the whole parsed query and the value
-you want to query. Here, the query is a constant, so it returns the same label
-for any input.
+you want to query. Here, the input is a slice and the query picks its first item.
 
 ```go
 import "github.com/common-standards/common-query/packages/go/runtime"
 
 query := map[string]any{
     "commonQueryVersion": "0.1.0",
-    "query": "In stock",
+    "query": map[string]any{"$get": "$$INPUT[0]"},
 }
-output, present, err := commonquery.EvaluateQuery(query, nil)
-// "In stock", true, nil
+output, present, err := commonquery.EvaluateQuery(query, []any{"A123"})
+// "A123", true, nil
 ```
 
 Handle `err`, then check `present` before using the result. If `present` is

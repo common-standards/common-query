@@ -22,6 +22,36 @@ for (const path of cases) {
   });
 }
 
+test("evaluation accepts a root array", () => {
+  assert.deepEqual(
+    evaluateQuery(
+      { commonQueryVersion: "0.1.0", query: { $get: "$$INPUT[0]" } },
+      ["A123"],
+    ),
+    {
+      present: true,
+      value: "A123",
+    },
+  );
+});
+
+test("evaluation distinguishes missing and null results", () => {
+  assert.deepEqual(
+    evaluateQuery({ commonQueryVersion: "0.1.0", query: { $get: "sku" } }, {}),
+    { present: false },
+  );
+  assert.deepEqual(
+    evaluateQuery(
+      { commonQueryVersion: "0.1.0", query: { $get: "sku" } },
+      { sku: null },
+    ),
+    {
+      present: true,
+      value: null,
+    },
+  );
+});
+
 const invalid = new URL(
   "../../../../fixtures/evaluation/invalid/",
   import.meta.url,

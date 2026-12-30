@@ -61,6 +61,37 @@ test("rejects raw strings and foreign enum members as grammar versions", async (
   );
 });
 
+test("emits calculated field dependencies from the output root", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+    model Row { sku: string; }
+    @query(Versions.v0_1_0, #{}, #{features: #["target-references"]})
+    @input(Row)
+    model Inventory {
+      @value(Row.sku) code: string;
+      @value(Inventory.code) label: string;
+    }
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ code, message }) => ({ code, message })),
+    [],
+  );
+  assert.deepEqual(
+    JSON.parse(await readFile(join(output, "Inventory.query.json"), "utf8")),
+    {
+      commonQueryVersion: "0.1.0",
+      metadata: {},
+      requires: { features: ["target-references"] },
+      query: {
+        code: { $get: "sku" },
+        label: { $get: "$$TARGET.code" },
+      },
+    },
+  );
+});
+
 test("rejects incompatible slot types", async (t) => {
   const { program } = await compileDocument(
     t,
@@ -74,6 +105,49 @@ test("rejects incompatible slot types", async (t) => {
     program.diagnostics.some(
       ({ code }) => code === "@common-query/core/invalid-slot",
     ),
+  );
+});
+
+test("rejects cycles between output fields", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+    @query(Versions.v0_1_0)
+    @input(unknown)
+    model Inventory {
+      @value(Inventory.second) first: string;
+      @value(Inventory.first) second: string;
+    }
+  `,
+  );
+  assert.ok(
+    program.diagnostics.some(({ message }) =>
+      message.includes("Query output cycle"),
+    ),
+  );
+  await assert.rejects(readFile(join(output, "Inventory.query.json")), {
+    code: "ENOENT",
+  });
+});
+
+test("rejects a typed property path with a member from a different model", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model CatalogItem { name: string; }
+    model Other { name: string; }
+    model Entry { item: CatalogItem; }
+
+    @query(Versions.v0_1_0)
+    @input(Entry)
+    @value(Path<[Entry.item, Other.name]>)
+    scalar DisplayName extends string;
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ message }) => message),
+    ["Path member must belong to the source model."],
   );
 });
 

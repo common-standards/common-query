@@ -1,0 +1,7 @@
+{
+  "query": {
+    "$get": "$$INPUT"
+  },
+  "input": null,
+  "error": "expected a query object"
+}

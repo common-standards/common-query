@@ -14,3 +14,22 @@ test("reference links resolve against the generated schema", () => {
     expect($defs[definition].properties).toHaveProperty(name);
   }
 });
+
+test("field accepts the path directly", () => {
+  const { expressions } = JSON.parse(
+    readFileSync(new URL("../dist/reference.json", import.meta.url), "utf8"),
+  );
+  expect(expressions).toContainEqual(
+    expect.objectContaining({
+      name: "$get",
+      argumentStyle: "direct",
+      arguments: {
+        value: expect.objectContaining({
+          type: "string",
+          required: true,
+          strategy: "literal",
+        }),
+      },
+    }),
+  );
+});

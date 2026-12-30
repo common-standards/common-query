@@ -26,6 +26,21 @@ def test_shared_query(path):
     assert evaluate_query(saved, source) == EvaluationResult(True, expected)
 
 
+def test_evaluation_accepts_a_root_array():
+    assert evaluate_query(
+        {"commonQueryVersion": "0.1.0", "query": {"$get": "$$INPUT[0]"}}, ["A123"]
+    ) == EvaluationResult(True, "A123")
+
+
+def test_evaluation_distinguishes_missing_and_null():
+    assert evaluate_query(
+        {"commonQueryVersion": "0.1.0", "query": {"$get": "sku"}}, {}
+    ) == EvaluationResult(False)
+    assert evaluate_query(
+        {"commonQueryVersion": "0.1.0", "query": {"$get": "sku"}}, {"sku": None}
+    ) == EvaluationResult(True, None)
+
+
 @pytest.mark.parametrize(
     "path",
     sorted((QUERY_ROOT.parent / "invalid").glob("*.json")),

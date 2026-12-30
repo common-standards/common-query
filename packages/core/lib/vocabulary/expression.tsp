@@ -11,5 +11,6 @@ union Expression {
   null,
   Expression[],
   Structure,
+  Get,
   Literal,
 }

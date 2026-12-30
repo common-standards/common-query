@@ -1,13 +1,15 @@
 # CommonQuery for Python
 
 Call `evaluate_query` with the whole parsed query and the value you want to
-query. Here, the query is a constant, so it returns the same label for any input.
+query. Here, the input is a list and the query picks its first item.
 
 ```python
 from common_query import evaluate_query
 
-result = evaluate_query({"commonQueryVersion": "0.1.0", "query": "In stock"}, None)
-# EvaluationResult(present=True, value="In stock")
+result = evaluate_query(
+    {"commonQueryVersion": "0.1.0", "query": {"$get": "$$INPUT[0]"}}, ["A123"]
+)
+# EvaluationResult(present=True, value="A123")
 ```
 
 Check `result.present` before using `result.value`.
