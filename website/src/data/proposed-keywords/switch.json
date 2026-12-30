@@ -1,0 +1,50 @@
+{
+  "name": "$switch",
+  "category": "logic",
+  "summary": "Choose a result from several conditions without nesting `$if` expressions. This keeps decision rules readable.",
+  "behavior": "Check cases in order and evaluate the result of the first one whose condition is true. Later conditions and unselected results are not evaluated. A missing condition counts as false, as it does in `$if`. Without a match, evaluate `else`, or produce a missing result when it is omitted.",
+  "arguments": "`$switch` takes `cases` and an optional `else`. Each case has `condition` and `then`, matching the names used by `$if`. Use [`$lookup`](https://github.com/common-standards/common-query/issues/52) to match one text value against a table.",
+  "issue": 122,
+  "targetVersion": "0.2.0",
+  "input": {
+    "income": 32000,
+    "householdSize": 4
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$switch": {
+        "cases": [
+          {
+            "condition": {
+              "$is": {
+                "left": {
+                  "$get": "income"
+                },
+                "operator": "lt",
+                "right": 20000
+              }
+            },
+            "then": "full"
+          },
+          {
+            "condition": {
+              "$is": {
+                "left": {
+                  "$get": "income"
+                },
+                "operator": "lt",
+                "right": 40000
+              }
+            },
+            "then": "partial"
+          }
+        ],
+        "else": "none"
+      }
+    }
+  },
+  "output": "partial",
+  "draftTypeSpec": "@value(Switch<[\n  Case<Is<Input.income, \"lt\", 20000>, \"full\">,\n  Case<Is<Input.income, \"lt\", 40000>, \"partial\">\n], \"none\">)\nscalar Result extends string;",
+  "openQuestions": []
+}

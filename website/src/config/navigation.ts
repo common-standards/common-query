@@ -23,7 +23,6 @@ interface Section {
 const quickstart = { label: "Quickstart", href: "/getting-started/" };
 const examples = { label: "TypeSpec examples", href: "/typespec-examples/" };
 const expressions = { label: "Expressions", href: "/expressions/" };
-const proposed = { label: "Proposed vocabulary", href: "/proposals/" };
 const paths = { label: "Paths and scopes", href: "/paths/" };
 const typeSpec = { label: "TypeSpec", href: "/typespec/" };
 const sdkReference = { label: "SDKs", href: "/runtimes/" };
@@ -65,7 +64,7 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
     },
     {
       label: "Reference",
-      items: [expressions, proposed, paths, typeSpec, sdkReference],
+      items: [expressions, paths, typeSpec, sdkReference],
       sidebar: [
         {
           label: expressions.label,
@@ -73,11 +72,17 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
             { ...expressions, label: "Browse expressions" },
             ...groups.map(({ title, entries }) => ({
               label: title,
-              items: entries.map(({ name, href }) => ({ label: name, href })),
+              items: entries.map(({ name, href, status }) => ({
+                label: name,
+                href,
+                badge:
+                  status === "proposed"
+                    ? { text: "Proposed", variant: "note" as const }
+                    : undefined,
+              })),
             })),
           ],
         },
-        proposed,
         paths,
         typeSpec,
         sdkReference,

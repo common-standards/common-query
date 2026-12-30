@@ -101,13 +101,13 @@ Their behavior can still change.
 ### `$$VARS`
 
 The values named by the closest
-[`$let`](https://github.com/common-standards/common-query/issues/190), and any
+[`$let`](/expressions/let/), and any
 `$let` around it.
 
 ### `$$PARAMS`
 
 The values passed to a reusable definition by
-[`$call`](https://github.com/common-standards/common-query/issues/189).
+[`$call`](/expressions/call/).
 
 ### `$$DATA`
 

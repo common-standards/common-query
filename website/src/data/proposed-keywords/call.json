@@ -1,0 +1,46 @@
+{
+  "name": "$call",
+  "category": "composition",
+  "summary": "Define a reusable expression or constant once in the saved document and use it by name.",
+  "behavior": "- Evaluate `params` where the call is made, check them against the definition's schemas, then evaluate its `return`.\n- The definition reads them through `$$PARAMS`, which stays available inside its `$each`, `$filter`, and `$sort`. In a nested call, `$$PARAMS` always means the innermost definition.\n- A definition cannot see the caller's `$$VARS`. The caller passes anything it needs.\n- Missing, unknown, and invalid parameters are errors.\n- Definitions can call other definitions. Cycles are rejected, so a tool can check each call with its actual types.\n\nA definition with no parameters acts as a constant. Its `return` can be a `$literal` object or list, such as a table of labels.",
+  "arguments": "Each entry in `definitions` has a `return` expression and optional `params`, which maps names to JSON Schemas. `$call` takes `name` and optional `params`, matching [`$transform`](https://github.com/common-standards/common-query/issues/57). Unlike `$transform`, the values in `params` can be expressions.\n\n`name` is fixed text, not an expression. Tools can then find every definition a query uses, and input data cannot choose which logic runs. To choose between definitions, use [`$switch`](https://github.com/common-standards/common-query/issues/122) with a `$call` in each branch.\n\n`params` pass values, not unevaluated logic. To apply a condition to each item, run `$filter` or `$each` first and pass the result.\n\n**Scopes**\n\n| Where | `$$PARAMS` | `$$VARS` |\n| --- | --- | --- |\n| `params` in the call | Unchanged | Unchanged |\n| `return` in the definition | The values passed in the call | Not available from the caller |",
+  "issue": 189,
+  "targetVersion": "0.2.0",
+  "input": {
+    "quantity": 4
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "definitions": {
+      "needsReorder": {
+        "params": {
+          "quantity": {
+            "type": "number"
+          }
+        },
+        "return": {
+          "$is": {
+            "left": {
+              "$get": "$$PARAMS.quantity"
+            },
+            "operator": "lt",
+            "right": 10
+          }
+        }
+      }
+    },
+    "query": {
+      "$call": {
+        "name": "needsReorder",
+        "params": {
+          "quantity": {
+            "$get": "quantity"
+          }
+        }
+      }
+    }
+  },
+  "output": true,
+  "draftTypeSpec": "// Candidate syntax for a named query definition.\nalias NeedsReorder<Quantity> = Is<Quantity, \"lt\", 10>;\n@query(Versions.v0_2_0)\n@input(Input)\n@value(Call<NeedsReorder, Input.quantity>)\nscalar Result extends boolean;",
+  "openQuestions": []
+}

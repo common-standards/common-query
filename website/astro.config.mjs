@@ -5,6 +5,7 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: process.env.DOCS_SITE_URL || undefined,
+  redirects: { "/proposals": "/expressions/" },
   integrations: [
     starlight({
       title: "CommonQuery",

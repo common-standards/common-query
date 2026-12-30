@@ -1,0 +1,45 @@
+{
+  "name": "$entries",
+  "category": "objects",
+  "summary": "Turn an object into a list of keys and values, so a query can work with property names it does not know in advance.",
+  "behavior": "Return one object with `key` and `value` for each property. Sort entries by key, using the same text order as `$sort`, because some runtimes do not preserve the order of object properties. An empty object returns an empty list. A missing operand produces a missing result, and other types are errors.",
+  "arguments": "`$entries` takes one expression that returns an object. The result works with `$each`, `$filter`, `$sort`, and [`$object`](https://github.com/common-standards/common-query/issues/119).",
+  "issue": 114,
+  "targetVersion": "0.2.0",
+  "input": {
+    "low": 5,
+    "high": 3
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$each": {
+        "items": {
+          "$entries": {
+            "$get": "$$INPUT"
+          }
+        },
+        "return": {
+          "priority": {
+            "$get": "key"
+          },
+          "count": {
+            "$get": "value"
+          }
+        }
+      }
+    }
+  },
+  "output": [
+    {
+      "priority": "high",
+      "count": 3
+    },
+    {
+      "priority": "low",
+      "count": 5
+    }
+  ],
+  "draftTypeSpec": "model Count { priority: string; count: numeric; }\n\n@value(Each<Entries<$$INPUT<Record<numeric>>>, CountFromEntry>)\nmodel Result is Count[];",
+  "openQuestions": []
+}

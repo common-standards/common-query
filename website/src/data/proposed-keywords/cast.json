@@ -1,0 +1,26 @@
+{
+  "name": "$cast",
+  "category": "values",
+  "summary": "Convert a value between basic types, such as a number to text or numeric text to a number, when the source and target types differ.",
+  "behavior": "`$cast` handles conversions with one clear answer. A conversion that needs a format, locale, time zone, or rounding choice belongs in a transform or another keyword.\n\n| `type` | Accepts | Example |\n| --- | --- | --- |\n| `string` | Number or boolean | `12.5` becomes `\"12.5\"` |\n| `number` | Decimal text | `\"42\"` becomes `42` |\n| `integer` | Whole number, or text containing one | `\"42\"` becomes `42`, and `4.5` fails |\n| `decimal` | Number or numeric text | `12.5` becomes `\"12.5\"`, and `\"10.50\"` is unchanged |\n| `boolean` | Exactly `\"true\"` or `\"false\"` | `\"false\"` becomes `false` |\n| `date` | ISO calendar date | `\"2026-12-28\"` is unchanged |\n| `datetime` | ISO timestamp with `Z` or an offset | `\"2026-12-28T09:00:00Z\"` is unchanged |\n\n- A value that already has the requested type is unchanged.\n- `date` and `datetime` check the text without rewriting it, so later expressions can rely on it.\n- `number`, `integer`, and `decimal` also accept an exponent, so `\"1e3\"` becomes `1000` or `\"1000\"`. Commas, spaces, and empty text fail.\n- Numbers written as text use plain notation, without an exponent or unneeded zeros. Every runtime returns the same text.\n- An integer that a JSON number cannot hold exactly fails instead of changing.\n- Converting an identifier can lose information. `\"00123\"` becomes `123`.\n- Missing stays missing and null stays null. Use [`$coalesce`](https://github.com/common-standards/common-query/issues/54) to replace them.",
+  "arguments": "`$cast` takes `value`, `type`, and an optional `else`. `type` is fixed text, so the result type is always known. `else` is evaluated only when the conversion fails. Without it, a failed conversion is an error.\n\n[`$type`](https://github.com/common-standards/common-query/issues/186) reports JSON types, so it returns `string` for a decimal, date, or datetime.",
+  "issue": 247,
+  "targetVersion": "0.2.0",
+  "input": {
+    "quantity": "4"
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$cast": {
+        "value": {
+          "$get": "quantity"
+        },
+        "type": "number"
+      }
+    }
+  },
+  "output": 4,
+  "draftTypeSpec": "@value(Cast<Input.quantity, \"number\">)\nscalar Result extends numeric;",
+  "openQuestions": []
+}

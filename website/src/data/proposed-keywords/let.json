@@ -1,0 +1,42 @@
+{
+  "name": "$let",
+  "category": "composition",
+  "summary": "Give a calculated value a name, then use it as often as needed without repeating the calculation.",
+  "behavior": "- Evaluate each entry in `vars` once, in the scope around `$let`, before evaluating `return`.\n- `return` reads the values through `$$VARS`. They stay available inside a nested `$each`, `$filter`, or `$sort`.\n- Entries in the same `vars` cannot read each other, because some runtimes do not preserve the order of object properties. Use a nested `$let` or [`$pipe`](https://github.com/common-standards/common-query/issues/183) when one value depends on another.\n- A nested `$let` can also read outer names. Reusing an outer name is an error, so a reader never has to work out which value applies.\n- A definition called with [`$call`](https://github.com/common-standards/common-query/issues/189) cannot see the caller's `$$VARS`.\n\nA name can hold the item of an outer list, or a calculated list whose first item is read by path. This overlaps with [`$$PARENT`](https://github.com/common-standards/common-query/issues/182) and [`$$OUTPUT`](https://github.com/common-standards/common-query/issues/191).",
+  "arguments": "`$let` takes `vars`, an object of names and expressions, and `return`. Names are fixed text. `$$VARS` follows the normal path rules, so `$$VARS.line.sku` reads part of a value. To choose a value by a calculated name, pass `$$VARS` to the `in` argument of [`$lookup`](https://github.com/common-standards/common-query/issues/52).\n\n**Scopes**\n\n| Argument | `$$VARS` |\n| --- | --- |\n| `vars` | Unchanged |\n| `return` | Outer names, plus the names in `vars` |",
+  "issue": 190,
+  "targetVersion": "0.2.0",
+  "input": {
+    "quantity": 2,
+    "price": 5
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$let": {
+        "vars": {
+          "subtotal": {
+            "$multiply": [
+              {
+                "$get": "quantity"
+              },
+              {
+                "$get": "price"
+              }
+            ]
+          }
+        },
+        "return": {
+          "subtotal": {
+            "$get": "$$VARS.subtotal"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "subtotal": 10
+  },
+  "draftTypeSpec": "// Candidate syntax for named values.\n@value(Let<\n  #{ subtotal: Multiply<[Input.quantity, Input.price]> },\n  #{ subtotal: Vars.subtotal }\n>)\nmodel Result { subtotal: numeric; }",
+  "openQuestions": []
+}

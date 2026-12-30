@@ -1,0 +1,29 @@
+{
+  "name": "$exclude",
+  "category": "objects",
+  "summary": "Remove selected keys from an object while preserving its other fields.",
+  "behavior": "Remove exact top-level keys and keep the other fields unchanged. Define how absent keys are handled.",
+  "arguments": "`$exclude` takes `value`, an expression that returns an object, and `keys`. `keys` is a fixed list of names written in the query, so the remaining fields are known before it runs. The specification currently lists `$exclude` as deferred.",
+  "issue": 116,
+  "targetVersion": "0.2.0",
+  "input": {
+    "sku": "A123",
+    "internal": true
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$exclude": {
+        "value": {
+          "$get": "$$INPUT"
+        },
+        "keys": ["internal"]
+      }
+    }
+  },
+  "output": {
+    "sku": "A123"
+  },
+  "draftTypeSpec": "@value(Exclude<$$INPUT<Input>, [\"internal\"]>)\nmodel Result { sku: string; }",
+  "openQuestions": []
+}

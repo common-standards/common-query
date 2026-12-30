@@ -1,0 +1,32 @@
+{
+  "name": "$merge",
+  "category": "objects",
+  "summary": "Combine object values to overlay fields without manually reconstructing every property.",
+  "behavior": "The documented prototype uses a shallow overlay in which a later object replaces an earlier value for the same key. Define behavior for missing or invalid operands.",
+  "arguments": "Candidate `$merge` takes a list of object expressions. Unlike a combination of [`$entries`](https://github.com/common-standards/common-query/issues/114) and [`$object`](https://github.com/common-standards/common-query/issues/119), it keeps field names known for [type checking](https://github.com/common-standards/common-query/issues/242).",
+  "issue": 124,
+  "targetVersion": "0.2.0",
+  "input": {
+    "sku": "A123",
+    "status": "pending"
+  },
+  "query": {
+    "commonQueryVersion": "0.2.0",
+    "query": {
+      "$merge": [
+        {
+          "$get": "$$INPUT"
+        },
+        {
+          "status": "approved"
+        }
+      ]
+    }
+  },
+  "output": {
+    "sku": "A123",
+    "status": "approved"
+  },
+  "draftTypeSpec": "@value(Merge<[$$INPUT<Input>, #{ status: \"approved\" }]>)\nmodel Result { sku: string; status: string; }",
+  "openQuestions": []
+}
