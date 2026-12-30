@@ -1,15 +1,20 @@
 ---
 import { examples, examplesFor, featuredExamples } from "../../lib/playground/examples";
-import {reorderExample} from "./model/example.ts";
+import { reorderExample } from "./model/example.ts";
 import Toolbar from "./Toolbar.astro";
 import Panels from "./Panels.astro";
 import "../../styles/playground.css";
 
 interface Props { embedded?: boolean; operator?: string; fixtureId?: string }
 const { embedded = false, operator, fixtureId } = Astro.props;
-const choices = operator && fixtureId
-  ? examplesFor(operator, fixtureId)
-  : embedded ? examples.slice(0, 1) : [reorderExample, ...featuredExamples];
+const choices = embedded
+  ? operator && fixtureId
+    ? examplesFor(operator, fixtureId)
+    : fixtureId
+      ? examples.filter(({ id }) => id === fixtureId)
+      : examples.slice(0, 1)
+  : [reorderExample, ...featuredExamples];
+if (choices.length === 0) throw new Error(`Unknown playground example: ${fixtureId}`);
 const available = embedded
   ? choices
   : [...choices, ...examples.filter(({ id }) => !choices.some((example) => example.id === id))];
@@ -24,7 +29,7 @@ const available = embedded
   </footer>
   <details>
     <summary>What’s shared?</summary>
-    <p>The playground URL tracks the selected example. Edits to the input and query are compressed into the URL fragment and may appear in browser history. Anyone with the link can read both.
+    <p>{embedded ? "Open playground carries your draft to the playground URL." : "The playground URL tracks the selected example."} Edits to the input and query are compressed into the URL fragment and may appear in browser history. Anyone with the link can read both.
       Avoid sensitive data. The sharing limit is 1 MiB before compression. Very long links may be truncated by other apps. Reset restores the original example.</p>
   </details>
 </cq-playground>

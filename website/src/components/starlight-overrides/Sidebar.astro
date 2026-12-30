@@ -1,9 +1,7 @@
 ---
 import DefaultSidebar from "@astrojs/starlight/components/Sidebar.astro";
-import SiteNavigation from "../SiteNavigation.astro";
-
-const mobileOnly = Astro.locals.starlightRoute.sidebar.length === 0;
+import { sectionForPath } from "../../config/navigation";
 ---
 
-<div class="md:sl-hidden" data-mobile-only-menu={mobileOnly ? "" : undefined}><SiteNavigation compact /></div>
+{!sectionForPath(Astro.url.pathname) && <span hidden data-mobile-only-menu></span>}
 <DefaultSidebar />

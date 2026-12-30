@@ -5,7 +5,10 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: process.env.DOCS_SITE_URL || undefined,
-  redirects: { "/proposals": "/expressions/" },
+  redirects: {
+    "/proposals": "/expressions/",
+    "/runtimes": "/guides/run-a-query/#run-an-emitted-query",
+  },
   integrations: [
     starlight({
       title: "CommonQuery",
@@ -21,6 +24,7 @@ export default defineConfig({
       sidebar,
       routeMiddleware: "./src/routeData.ts",
       components: {
+        PageTitle: "./src/components/starlight-overrides/PageTitle.astro",
         Header: "./src/components/starlight-overrides/Header.astro",
         Sidebar: "./src/components/starlight-overrides/Sidebar.astro",
       },

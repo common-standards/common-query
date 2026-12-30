@@ -50,7 +50,7 @@ Browse the [searchable expression reference](https://commonquery.dev/expressions
 
 Use the [TypeSpec guide](website/src/content/docs/typespec.md) to author queries
 or follow the [worked examples](website/src/content/docs/typespec-examples.md)
-from TypeSpec to emitted JSON and evaluated results. The [runtime guide](website/src/content/docs/runtimes.md)
+from TypeSpec to emitted JSON and evaluated results. The [runtime guide](website/src/content/docs/guides/run-a-query.mdx)
 shows how to run a query in each language. See the [CommonQuery specification](SPEC.md)
 for the grammar and runtime interfaces.
 

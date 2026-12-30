@@ -36,6 +36,8 @@ const filters: CatalogFilter[] = [
       entry={{ ...entry, status: entry.status === "proposed" ? "proposed" : undefined }}
       href={entry.href}
       keywords={[title, entry.keywords]}
+      filterOptions={filters}
+      codeTitle
       filters={{ category: [id], status: [entry.status] }}
     />
   )))}

@@ -32,14 +32,13 @@ const filters: CatalogFilter[] = [
       entry={example}
       href={`/catalog/examples/${example.id}/`}
       keywords={[...example.keywords, ...example.features, ...example.transforms]}
+      filterOptions={filters}
       filters={{
         input: [example.inputType],
         output: [example.outputType],
         keyword: example.keywords,
         feature: example.features,
       }}
-    >
-      <small>{example.inputType} → {example.outputType}</small>
-    </CatalogCard>
+    />
   ))}
 </CatalogPage>

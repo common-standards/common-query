@@ -38,7 +38,8 @@ const { sdk } = Astro.props;
       <ul>
         <li><a href={sourceUrl(sdk.source.directory)}>Source code</a></li>
         <li><a href={sourceFileUrl(`${sdk.source.directory}/${sdk.source.test}`)}>Query tests</a></li>
-        <li><a href="/runtimes/">Run an emitted query</a></li>
+        <li><a href={`/reference/sdks/${sdk.id}/`}>API reference</a></li>
+        <li><a href="/guides/run-a-query/">Run a query</a></li>
       </ul>
     </>
   )}

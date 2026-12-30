@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   navigation,
   sectionForPath,
+  sidebar,
   sidebarLinks,
 } from "../src/config/navigation.ts";
 
@@ -21,6 +22,8 @@ test("each internal navigation link has a source page", () => {
       [
         `src/content/docs/${slug}.md`,
         `src/content/docs/${slug}.mdx`,
+        `src/content/docs/${slug}/index.md`,
+        `src/content/docs/${slug}/index.mdx`,
         `src/pages/${slug}/index.astro`,
       ].some((file) => existsSync(file)),
       href,
@@ -28,10 +31,23 @@ test("each internal navigation link has a source page", () => {
   }
 });
 
-test("section lookup matches routes and leaves full-width pages without a sidebar", () => {
+test("section lookup highlights the navbar only for section pages", () => {
   assert.equal(sectionForPath("/expressions/filter/")?.label, "Reference");
   assert.equal(sectionForPath("/paths")?.label, "Reference");
+  assert.equal(sectionForPath("/reference/sdks/go/")?.label, "Reference");
   assert.equal(sectionForPath("/getting-started/")?.label, "Getting started");
   assert.equal(sectionForPath("/"), undefined);
   assert.equal(sectionForPath("/playground/"), undefined);
+});
+
+test("the native sidebar includes links from each navbar section", () => {
+  function flatten(items: typeof sidebar): string[] {
+    return items.flatMap((item) =>
+      "items" in item ? flatten(item.items) : [item.link],
+    );
+  }
+
+  const links = flatten(sidebar);
+  for (const section of navigation.sections)
+    for (const { href } of section.items) assert.ok(links.includes(href), href);
 });

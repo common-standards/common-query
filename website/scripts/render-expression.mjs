@@ -1,3 +1,4 @@
+import { syntaxParts } from "../src/lib/catalog/syntax.ts";
 import { schemaFormatTabs } from "./schema-format-tabs.mjs";
 
 const expectedValues = {
@@ -28,7 +29,7 @@ export function renderExpression(expression, source, definitions) {
       arg.required ? "Yes" : "No",
       [
         arg.status && "**" + arg.status + "**.",
-        arg.description.replaceAll("<", "&lt;"),
+        formatSyntax(arg.description.replaceAll("<", "&lt;")),
       ]
         .filter(Boolean)
         .join(" "),
@@ -43,7 +44,7 @@ export function renderExpression(expression, source, definitions) {
     'import { Tabs, TabItem } from "@astrojs/starlight/components";',
     'import Playground from "../../../components/playground/Playground.astro";',
     "",
-    description,
+    formatSyntax(description),
     "",
     "**Returns** " +
       {
@@ -89,4 +90,10 @@ export function renderExpression(expression, source, definitions) {
 
 function code(text) {
   return "`" + text + "`";
+}
+
+function formatSyntax(text) {
+  return syntaxParts(text)
+    .map(({ value, code: isCode }) => (isCode ? code(value) : value))
+    .join("");
 }

@@ -1,34 +1,61 @@
 ---
 import { Icon } from "@astrojs/starlight/components";
-import type { CatalogEntry, Status } from "../../lib/catalog/types";
+import { syntaxParts } from "../../lib/catalog/syntax";
+import type { CatalogEntry, CatalogFilter, Status } from "../../lib/catalog/types";
 import StatusBadge from "./StatusBadge.astro";
 
 interface Props {
   entry: Pick<CatalogEntry, "name" | "description" | "milestone"> & { status?: Status };
   href: string;
-  filters?: Record<string, string[]>;
+  filters: Record<string, string[]>;
+  filterOptions: CatalogFilter[];
+  titleFilter?: string;
+  codeTitle?: boolean;
   keywords?: string[];
 }
 
-const { entry, href, filters, keywords = [] } = Astro.props;
+const { entry, href, filters, filterOptions, titleFilter, codeTitle, keywords = [] } = Astro.props;
+const metadata = filterOptions
+  .filter(({ id }) => id !== titleFilter && (id !== "status" || !entry.status))
+  .map(({ id, label, options }) => ({
+    id,
+    label,
+    values: options.filter(({ value }) => filters[id]?.includes(value)).map(({ label }) => label),
+  }))
+  .filter(({ values }) => values.length > 0);
 ---
 
 <li
   data-catalog-entry
   data-search={[entry.name, entry.description, ...keywords].join(" ")}
-  data-filters={JSON.stringify(filters ?? {})}
+  data-filters={JSON.stringify(filters)}
 >
   <a {href}>
     <div class="body sl-flex">
-      <h2 class="title">{entry.name}</h2>
-      {entry.description && <p>{entry.description}</p>}
+      <h2 class="title">{codeTitle ? <code>{entry.name}</code> : entry.name}</h2>
+      {entry.description && <p class="description">
+        {syntaxParts(entry.description).map(({ value, code }) => code ? <code>{value}</code> : value)}
+      </p>}
       {(entry.status || entry.milestone) && (
         <div class="metadata sl-flex">
           {entry.status && <StatusBadge status={entry.status} />}
           {entry.milestone && <span>Target v{entry.milestone}</span>}
         </div>
       )}
-      <slot />
+      {metadata.length > 0 && (
+        <dl>
+          {metadata.map(({ id, label, values }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>
+                {id === "keyword"
+                  ? values.map((value, index) => <>{index > 0 && ", "}<code>{value}</code></>)
+                  : values.join(", ")}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
     <Icon name="right-arrow" size="1.333em" class="icon rtl:flip" />
   </a>
@@ -43,7 +70,7 @@ const { entry, href, filters, keywords = [] } = Astro.props;
     border: 1px solid var(--sl-color-gray-5);
     border-radius: .5rem;
     box-shadow: var(--sl-shadow-sm);
-    color: var(--sl-color-gray-3);
+    color: var(--sl-color-gray-1);
     text-decoration: none;
   }
 
@@ -52,7 +79,13 @@ const { entry, href, filters, keywords = [] } = Astro.props;
     border-color: var(--sl-color-gray-2);
   }
 
-  .body { flex-direction: column; gap: .5rem; }
+  .body { min-width: 0; flex-direction: column; gap: .625rem; overflow-wrap: anywhere; }
+  .description { font-size: var(--sl-text-sm); line-height: 1.5; }
+  dl { display: grid; gap: .25rem; margin: auto 0 0; font-size: var(--sl-text-sm); }
+  dl > div { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
+  dt { color: var(--sl-color-gray-2); }
+  dd { margin: 0; }
+  code { font-family: var(--sl-font-mono); }
   .title {
     color: var(--sl-color-white);
     font-size: var(--sl-text-lg);
@@ -60,5 +93,6 @@ const { entry, href, filters, keywords = [] } = Astro.props;
     line-height: var(--sl-line-height-headings);
   }
   .metadata { flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .icon { color: var(--sl-color-gray-2); }
   a:hover .icon, a:focus-visible .icon { color: var(--sl-color-white); }
 </style>

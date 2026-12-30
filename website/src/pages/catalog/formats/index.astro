@@ -6,11 +6,6 @@ import { languageFilter } from "../../../lib/catalog/implementations";
 import { statusLabels, type CatalogFilter } from "../../../lib/catalog/types";
 
 const filters: CatalogFilter[] = [
-  {
-    id: "format",
-    label: "Format",
-    options: formats.map(({ id, name }) => ({ value: id, label: name })),
-  },
   languageFilter(formats),
   {
     id: "status",
@@ -33,8 +28,8 @@ const filters: CatalogFilter[] = [
     <CatalogCard
       entry={format}
       href={`/catalog/formats/${format.id}/`}
+      filterOptions={filters}
       filters={{
-        format: [format.id],
         status: [format.status],
         language: format.implementations.map(({ language }) => language),
       }}

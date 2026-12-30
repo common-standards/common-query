@@ -36,17 +36,13 @@ const filters: CatalogFilter[] = [
     <CatalogCard
       entry={sdk}
       href={`/catalog/runtimes/${sdk.id}/`}
+      filterOptions={filters}
+      titleFilter="language"
       filters={{
         language: [sdk.id],
         status: [sdk.status],
         version: ["version" in sdk ? sdk.version : "unavailable"],
       }}
-    >
-      {"version" in sdk ? (
-        <small>CommonQuery {sdk.version}</small>
-      ) : (
-        <small>Not available yet</small>
-      )}
-    </CatalogCard>
+    />
   ))}
 </CatalogPage>

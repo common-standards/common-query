@@ -26,6 +26,8 @@ const filters = [
       {entry}
       href={`/catalog/transforms/${entry.id}/`}
       keywords={entry.functions.map(({ name }) => name)}
+      filterOptions={filters}
+      titleFilter="purpose"
       filters={{
         purpose: [entry.id],
         language: entry.implementations.map(({ language }) => language),

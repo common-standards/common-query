@@ -40,3 +40,7 @@
     display: none;
   }
 }
+
+.sidebar-code > span:first-child {
+  font-family: var(--sl-font-mono);
+}

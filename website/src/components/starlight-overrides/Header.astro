@@ -9,9 +9,9 @@ import SiteNavigation from "../SiteNavigation.astro";
 
 <div class="site-header sl-flex">
   <div class="title-wrapper sl-flex"><SiteTitle /></div>
-  <div class="sl-hidden md:sl-flex print:hidden"><SiteNavigation /></div>
   <div class="search sl-flex print:hidden"><Search /></div>
   <div class="right-group sl-hidden md:sl-flex print:hidden">
+    <SiteNavigation />
     <div class="social-icons sl-flex"><SocialIcons /></div>
     <ThemeSelect />
     <LanguageSelect />

@@ -3,12 +3,14 @@ import { groups } from "../lib/catalog/expressions.ts";
 export interface NavLink {
   label: string;
   href: string;
+  code?: boolean;
   badge?: { text: string; variant: "note" };
 }
 
 interface SidebarGroup {
   label: string;
   items: SidebarItem[];
+  collapsed?: boolean;
 }
 
 type SidebarItem = NavLink | SidebarGroup;
@@ -22,10 +24,15 @@ interface Section {
 
 const quickstart = { label: "Quickstart", href: "/getting-started/" };
 const examples = { label: "TypeSpec examples", href: "/typespec-examples/" };
+const runQuery = { label: "Run a query", href: "/guides/run-a-query/" };
 const expressions = { label: "Expressions", href: "/expressions/" };
 const paths = { label: "Paths and scopes", href: "/paths/" };
 const typeSpec = { label: "TypeSpec", href: "/typespec/" };
-const sdkReference = { label: "SDKs", href: "/runtimes/" };
+const sdkReference = { label: "SDK reference", href: "/reference/sdks/" };
+const sdkReferences = ["TypeScript", "Python", "Go"].map((label) => ({
+  label,
+  href: `/reference/sdks/${label.toLowerCase()}/`,
+}));
 
 const catalogHome = { label: "Catalog overview", href: "/catalog/" };
 export const catalogs = [
@@ -59,21 +66,23 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
   sections: [
     {
       label: "Getting started",
-      items: [quickstart, examples],
-      sidebar: [{ label: "Getting started", items: [quickstart, examples] }],
+      items: [quickstart, examples, runQuery],
+      sidebar: [quickstart, examples, runQuery],
     },
     {
       label: "Reference",
       items: [expressions, paths, typeSpec, sdkReference],
       sidebar: [
+        expressions,
         {
-          label: expressions.label,
+          label: "Expression keywords",
+          collapsed: true,
           items: [
-            { ...expressions, label: "Browse expressions" },
             ...groups.map(({ title, entries }) => ({
               label: title,
               items: entries.map(({ name, href, status }) => ({
                 label: name,
+                code: true,
                 href,
                 badge:
                   status === "proposed"
@@ -85,7 +94,7 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
         },
         paths,
         typeSpec,
-        sdkReference,
+        { label: "SDKs", items: [sdkReference, ...sdkReferences] },
       ],
     },
     {
@@ -106,18 +115,35 @@ export function sidebarLinks(items: SidebarItem[]): NavLink[] {
 
 function sidebarItem(item: SidebarItem): StarlightSidebarItem {
   if ("items" in item)
-    return { label: item.label, items: item.items.map(sidebarItem) };
-  return { label: item.label, link: item.href, badge: item.badge };
+    return {
+      label: item.label,
+      items: item.items.map(sidebarItem),
+      collapsed: item.collapsed,
+    };
+  return {
+    label: item.label,
+    link: item.href,
+    badge: item.badge,
+    attrs: item.code ? { class: "sidebar-code" } : undefined,
+  };
 }
 
 type StarlightSidebarItem =
-  | { label: string; link: string; badge?: NavLink["badge"] }
-  | { label: string; items: StarlightSidebarItem[] };
+  | {
+      label: string;
+      link: string;
+      badge?: NavLink["badge"];
+      attrs?: { class: string };
+    }
+  | { label: string; items: StarlightSidebarItem[]; collapsed?: boolean };
 
-export const sidebar = navigation.sections.map(({ label, sidebar }) => ({
-  label,
-  items: sidebar.map(sidebarItem),
-}));
+export const sidebar = [
+  ...navigation.sections.map(({ label, sidebar }) => ({
+    label,
+    items: sidebar.map(sidebarItem),
+  })),
+  ...(navigation.cta ? [sidebarItem(navigation.cta)] : []),
+];
 
 export function isCurrentPage(href: string, pathname: string) {
   return href.replace(/\/$/, "") === pathname.replace(/\/$/, "");

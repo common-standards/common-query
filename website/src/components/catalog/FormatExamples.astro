@@ -1,0 +1,38 @@
+---
+import { Code, Tabs, TabItem } from "@astrojs/starlight/components";
+import type { PackageEntry } from "../../lib/catalog/implementations";
+import { languages } from "../../lib/catalog/languages";
+import { usageExamples } from "../../lib/catalog/format-examples";
+
+interface Props {
+  format: PackageEntry;
+}
+
+const { format } = Astro.props;
+const examples = usageExamples(format);
+---
+
+{examples.length > 0 && (
+  <>
+    <h2>Parse and serialize</h2>
+    {format.status === "planned" ? (
+      <p>
+        The SDK adapters for {format.name} are planned. These examples show where
+        to pass a {format.name} adapter you supply. The parsed value can be used
+        as query input.
+      </p>
+    ) : (
+      <p>
+        Each SDK includes a JSON adapter. Pass it explicitly as shown below, or
+        leave it out to use JSON by default.
+      </p>
+    )}
+    <Tabs>
+      {examples.map(({ language, lang, code }) => (
+        <TabItem label={languages[language]}>
+          <Code {lang} {code} />
+        </TabItem>
+      ))}
+    </Tabs>
+  </>
+)}
