@@ -1,0 +1,35 @@
+---
+import CatalogCard from "../../../components/catalog/CatalogCard.astro";
+import CatalogPage from "../../../layouts/CatalogPage.astro";
+import { languageFilter } from "../../../lib/catalog/implementations";
+import { transforms } from "../../../lib/catalog/transforms";
+
+const filters = [
+  {
+    id: "purpose",
+    label: "Purpose",
+    options: transforms.map(({ id, name }) => ({ value: id, label: name })),
+  },
+  languageFilter(transforms),
+];
+---
+
+<CatalogPage
+  title="Transforms"
+  description="Explore proposed packages for transforming text, dates, numbers, and other values."
+  searchLabel="Search transforms"
+  {filters}
+>
+  <p slot="intro">You can <a href="/expressions/transform/">register a custom transform</a> today.</p>
+  {transforms.map((entry) => (
+    <CatalogCard
+      {entry}
+      href={`/catalog/transforms/${entry.id}/`}
+      keywords={entry.functions.map(({ name }) => name)}
+      filters={{
+        purpose: [entry.id],
+        language: entry.implementations.map(({ language }) => language),
+      }}
+    />
+  ))}
+</CatalogPage>

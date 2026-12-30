@@ -1,0 +1,34 @@
+---
+import { languages } from "../../lib/catalog/languages";
+import type { Implementation } from "../../lib/catalog/implementations";
+import { issueUrl, sourceFileUrl } from "../../lib/catalog/types";
+import StatusBadge from "./StatusBadge.astro";
+
+interface Props {
+  implementations: Implementation[];
+}
+
+const { implementations } = Astro.props;
+---
+
+<table>
+  <thead>
+    <tr><th scope="col">Language</th><th scope="col">Status</th><th scope="col">Details</th></tr>
+  </thead>
+  <tbody>
+    {implementations.map((entry) => (
+      <tr>
+        <th scope="row">{languages[entry.language]}</th>
+        <td><StatusBadge status={entry.status} /></td>
+        <td>
+          {entry.status === "planned" ? (
+            <a href={issueUrl(entry.issue)}>Issue #{entry.issue}</a>
+          ) : (
+            <>Built in as <code>{entry.api}</code> · <a href={sourceFileUrl(entry.source)}>Source</a> · <a href={sourceFileUrl(entry.test)}>Tests</a></>
+          )}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<p>More languages will follow as their <a href="/catalog/runtimes/">SDKs</a> become available.</p>

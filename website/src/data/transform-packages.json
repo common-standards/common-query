@@ -1,0 +1,472 @@
+[
+  {
+    "id": "text",
+    "name": "Text",
+    "description": "Trim, normalize, split, and combine text.",
+    "milestone": "0.1.0",
+    "issues": {
+      "typescript": 262,
+      "python": 261,
+      "go": 260
+    },
+    "functions": [
+      {
+        "name": "text.trim",
+        "description": "Remove leading and trailing whitespace",
+        "value": "\"  Acme Clinic \"",
+        "params": "None",
+        "output": "\"Acme Clinic\""
+      },
+      {
+        "name": "text.collapse-whitespace",
+        "description": "Turn each run of whitespace into one space",
+        "value": "\"Acme \\t  Clinic\"",
+        "params": "None",
+        "output": "\"Acme Clinic\""
+      },
+      {
+        "name": "text.lower",
+        "description": "Convert to lowercase",
+        "value": "\"Acme CLINIC\"",
+        "params": "None",
+        "output": "\"acme clinic\""
+      },
+      {
+        "name": "text.upper",
+        "description": "Convert to uppercase",
+        "value": "\"id\"",
+        "params": "None",
+        "output": "\"ID\""
+      },
+      {
+        "name": "text.convert-case",
+        "description": "Convert to a naming style",
+        "value": "\"first name\"",
+        "params": "{\"style\": \"camel\"}",
+        "output": "\"firstName\""
+      },
+      {
+        "name": "text.split",
+        "description": "Split on an exact separator",
+        "value": "\"health,rural\"",
+        "params": "{\"separator\": \",\"}",
+        "output": "[\"health\", \"rural\"]"
+      },
+      {
+        "name": "text.replace",
+        "description": "Replace exact text, once or everywhere",
+        "value": "\"555-010-1234\"",
+        "params": "{\"find\": \"-\", \"with\": \"\", \"all\": true}",
+        "output": "\"5550101234\""
+      },
+      {
+        "name": "text.substring",
+        "description": "Take the characters from `start` up to, but not including, `end`",
+        "value": "\"GRANT-2026-07\"",
+        "params": "{\"start\": 6, \"end\": 10}",
+        "output": "\"2026\""
+      },
+      {
+        "name": "text.pad",
+        "description": "Pad to a minimum width",
+        "value": "\"42\"",
+        "params": "{\"width\": 6, \"with\": \"0\", \"side\": \"start\"}",
+        "output": "\"000042\""
+      },
+      {
+        "name": "text.truncate",
+        "description": "Shorten to a maximum length, which includes the suffix",
+        "value": "\"Community health outreach\"",
+        "params": "{\"length\": 12, \"suffix\": \"…\"}",
+        "output": "\"Community h…\""
+      },
+      {
+        "name": "text.normalize",
+        "description": "Convert to a Unicode normalization form",
+        "value": "\"ﬁle\"",
+        "params": "{\"form\": \"NFKC\"}",
+        "output": "\"file\""
+      },
+      {
+        "name": "text.template",
+        "description": "Fill named placeholders from an object",
+        "value": "{\"city\": \"Boise\", \"state\": \"ID\"}",
+        "params": "{\"template\": \"{city}, {state}\"}",
+        "output": "\"Boise, ID\""
+      }
+    ]
+  },
+  {
+    "id": "patterns",
+    "name": "Patterns",
+    "description": "Match, extract, split, and replace text with regular expressions.",
+    "milestone": "0.1.0",
+    "issues": {
+      "typescript": 259,
+      "python": 258,
+      "go": 257
+    },
+    "functions": [
+      {
+        "name": "patterns.matches",
+        "description": "Test whether any part of the text matches",
+        "value": "\"ORD-1042\"",
+        "params": "{\"pattern\": \"^ORD-[0-9]+$\"}",
+        "output": "true"
+      },
+      {
+        "name": "patterns.extract",
+        "description": "Get one group from the first match. Group `0` is the whole match",
+        "value": "\"https://example.com/issues/42\"",
+        "params": "{\"pattern\": \"/issues/([0-9]+)$\", \"group\": 1}",
+        "output": "\"42\""
+      },
+      {
+        "name": "patterns.extract-groups",
+        "description": "Get every named group from the first match",
+        "value": "\"2026-Q3\"",
+        "params": "{\"pattern\": \"^(?<year>[0-9]{4})-Q(?<quarter>[1-4])$\"}",
+        "output": "{\"year\": \"2026\", \"quarter\": \"3\"}"
+      },
+      {
+        "name": "patterns.extract-all",
+        "description": "Get one group from every match",
+        "value": "\"Fixes #12 and #15\"",
+        "params": "{\"pattern\": \"#([0-9]+)\", \"group\": 1}",
+        "output": "[\"12\", \"15\"]"
+      },
+      {
+        "name": "patterns.replace",
+        "description": "Replace the first match or every match",
+        "value": "\"Lovelace, Ada\"",
+        "params": "{\"pattern\": \"^([^,]+), (.+)$\", \"with\": \"$2 $1\", \"all\": false}",
+        "output": "\"Ada Lovelace\""
+      },
+      {
+        "name": "patterns.split",
+        "description": "Split wherever the pattern matches",
+        "value": "\"health; rural,youth\"",
+        "params": "{\"pattern\": \"[;,] *\"}",
+        "output": "[\"health\", \"rural\", \"youth\"]"
+      }
+    ]
+  },
+  {
+    "id": "dates",
+    "name": "Dates and times",
+    "description": "Parse, format, compare, and shift dates and times.",
+    "milestone": "0.1.0",
+    "issues": {
+      "typescript": 246,
+      "python": 245,
+      "go": 244
+    },
+    "functions": [
+      {
+        "name": "dates.parse",
+        "description": "Read a calendar date from text",
+        "value": "\"03/04/2026\"",
+        "params": "{\"pattern\": \"MM/dd/yyyy\"}",
+        "output": "\"2026-03-04\""
+      },
+      {
+        "name": "dates.parse-instant",
+        "description": "Read a timestamp from text and convert it to UTC",
+        "value": "\"03/04/2026 09:30\"",
+        "params": "{\"pattern\": \"MM/dd/yyyy HH:mm\", \"timeZone\": \"America/New_York\"}",
+        "output": "\"2026-03-04T14:30:00Z\""
+      },
+      {
+        "name": "dates.format",
+        "description": "Write a calendar date as text",
+        "value": "\"2026-03-04\"",
+        "params": "{\"pattern\": \"MMMM d, yyyy\", \"locale\": \"en-US\"}",
+        "output": "\"March 4, 2026\""
+      },
+      {
+        "name": "dates.format-instant",
+        "description": "Write a timestamp as text in a time zone",
+        "value": "\"2026-03-04T14:30:00Z\"",
+        "params": "{\"pattern\": \"MMM d, h:mm a\", \"locale\": \"en-US\", \"timeZone\": \"America/New_York\"}",
+        "output": "\"Mar 4, 9:30 AM\""
+      },
+      {
+        "name": "dates.to-date",
+        "description": "Get the calendar date of a timestamp in a time zone",
+        "value": "\"2026-03-05T02:00:00Z\"",
+        "params": "{\"timeZone\": \"America/New_York\"}",
+        "output": "\"2026-03-04\""
+      },
+      {
+        "name": "dates.add",
+        "description": "Add to a date, or subtract with a negative amount",
+        "value": "\"2026-01-31\"",
+        "params": "{\"amount\": 1, \"unit\": \"month\"}",
+        "output": "\"2026-02-28\""
+      },
+      {
+        "name": "dates.difference",
+        "description": "Count the whole units from `start` to `end`",
+        "value": "{\"start\": \"2026-03-04\", \"end\": \"2026-04-15\"}",
+        "params": "{\"unit\": \"day\"}",
+        "output": "42"
+      },
+      {
+        "name": "dates.start-of",
+        "description": "Get the first day of a period",
+        "value": "\"2026-05-14\"",
+        "params": "{\"unit\": \"quarter\"}",
+        "output": "\"2026-04-01\""
+      },
+      {
+        "name": "dates.end-of",
+        "description": "Get the last day of a period",
+        "value": "\"2026-05-14\"",
+        "params": "{\"unit\": \"quarter\"}",
+        "output": "\"2026-06-30\""
+      },
+      {
+        "name": "dates.part",
+        "description": "Get one part of a date as a number",
+        "value": "\"2026-03-04\"",
+        "params": "{\"part\": \"weekday\"}",
+        "output": "3"
+      },
+      {
+        "name": "dates.from-epoch",
+        "description": "Convert a Unix time to a timestamp",
+        "value": "1772634600",
+        "params": "{\"unit\": \"second\"}",
+        "output": "\"2026-03-04T14:30:00Z\""
+      },
+      {
+        "name": "dates.to-epoch",
+        "description": "Convert a timestamp to a Unix time",
+        "value": "\"2026-03-04T14:30:00Z\"",
+        "params": "{\"unit\": \"millisecond\"}",
+        "output": "1772634600000"
+      }
+    ]
+  },
+  {
+    "id": "numbers",
+    "name": "Numbers",
+    "description": "Parse, format, round, and convert numeric values.",
+    "milestone": "0.2.0",
+    "issues": {
+      "typescript": 256,
+      "python": 255,
+      "go": 254
+    },
+    "functions": [
+      {
+        "name": "numbers.parse",
+        "description": "Read a number written with separators",
+        "value": "\"1.234,50\"",
+        "params": "{\"decimal\": \",\", \"group\": \".\"}",
+        "output": "\"1234.50\""
+      },
+      {
+        "name": "numbers.format",
+        "description": "Write a number for a locale",
+        "value": "\"1234567.891\"",
+        "params": "{\"locale\": \"en-US\", \"places\": 2}",
+        "output": "\"1,234,567.89\""
+      },
+      {
+        "name": "numbers.format-currency",
+        "description": "Write an amount with its currency",
+        "value": "\"1234.5\"",
+        "params": "{\"locale\": \"en-US\", \"currency\": \"USD\"}",
+        "output": "\"$1,234.50\""
+      },
+      {
+        "name": "numbers.format-percent",
+        "description": "Write a ratio as a percentage",
+        "value": "0.1234",
+        "params": "{\"locale\": \"en-US\", \"places\": 1}",
+        "output": "\"12.3%\""
+      },
+      {
+        "name": "numbers.to-fixed",
+        "description": "Write a number with a fixed number of decimal places",
+        "value": "12.5",
+        "params": "{\"places\": 2}",
+        "output": "\"12.50\""
+      },
+      {
+        "name": "numbers.absolute",
+        "description": "Remove the sign",
+        "value": "\"-42.50\"",
+        "params": "None",
+        "output": "\"42.50\""
+      },
+      {
+        "name": "numbers.clamp",
+        "description": "Limit a number to a range",
+        "value": "120",
+        "params": "{\"min\": 0, \"max\": 100}",
+        "output": "100"
+      },
+      {
+        "name": "numbers.remainder",
+        "description": "Get the remainder after division",
+        "value": "17",
+        "params": "{\"by\": 5}",
+        "output": "2"
+      },
+      {
+        "name": "numbers.convert-unit",
+        "description": "Convert between units of the same kind",
+        "value": "\"10\"",
+        "params": "{\"from\": \"mi\", \"to\": \"km\"}",
+        "output": "\"16.09344\""
+      }
+    ]
+  },
+  {
+    "id": "identifiers",
+    "name": "Identifiers",
+    "description": "Generate and validate identifiers.",
+    "milestone": "0.2.0",
+    "issues": {
+      "typescript": 253,
+      "python": 252,
+      "go": 251
+    },
+    "functions": [
+      {
+        "name": "identifiers.slugify",
+        "description": "Create lowercase text that is safe in a URL",
+        "value": "\"Café & Bar: 2026\"",
+        "params": "None",
+        "output": "\"cafe-bar-2026\""
+      },
+      {
+        "name": "identifiers.sha256",
+        "description": "Get the SHA-256 digest of the text",
+        "value": "\"A123\"",
+        "params": "{\"encoding\": \"hex\"}",
+        "output": "\"44b6e7cc9a53c0a1cd5cfb7e99eb9c5ec6750f5081918177ee0bf6e0b9c4456b\""
+      },
+      {
+        "name": "identifiers.uuid-v5",
+        "description": "Create a repeatable UUID from a name and namespace",
+        "value": "\"https://example.com/grants/42\"",
+        "params": "{\"namespace\": \"6ba7b811-9dad-11d1-80b4-00c04fd430c8\"}",
+        "output": "\"1b4f50cc-191d-5afd-ae25-6a69a0ca5914\""
+      },
+      {
+        "name": "identifiers.is-uuid",
+        "description": "Test whether the text is a UUID",
+        "value": "\"A123\"",
+        "params": "None",
+        "output": "false"
+      }
+    ]
+  },
+  {
+    "id": "encoding",
+    "name": "Encoding",
+    "description": "Encode and decode text and structured values.",
+    "milestone": "0.2.0",
+    "issues": {
+      "typescript": 250,
+      "python": 249,
+      "go": 248
+    },
+    "functions": [
+      {
+        "name": "encoding.base64-encode",
+        "description": "Encode text as Base64",
+        "value": "\"Grant #42\"",
+        "params": "{\"alphabet\": \"standard\"}",
+        "output": "\"R3JhbnQgIzQy\""
+      },
+      {
+        "name": "encoding.base64-decode",
+        "description": "Decode Base64 text",
+        "value": "\"R3JhbnQgIzQy\"",
+        "params": "{\"alphabet\": \"standard\"}",
+        "output": "\"Grant #42\""
+      },
+      {
+        "name": "encoding.url-encode",
+        "description": "Encode text for use in a URL",
+        "value": "\"health & safety\"",
+        "params": "None",
+        "output": "\"health%20%26%20safety\""
+      },
+      {
+        "name": "encoding.url-decode",
+        "description": "Decode text from a URL",
+        "value": "\"health%20%26%20safety\"",
+        "params": "None",
+        "output": "\"health & safety\""
+      },
+      {
+        "name": "encoding.parse-url",
+        "description": "Split a URL into its parts",
+        "value": "\"https://example.com:8080/search?q=grants&tag=a&tag=b#top\"",
+        "params": "None",
+        "output": "{\"scheme\": \"https\", \"host\": \"example.com\", \"port\": 8080, \"path\": \"/search\", \"query\": {\"q\": [\"grants\"], \"tag\": [\"a\", \"b\"]}, \"fragment\": \"top\"}"
+      },
+      {
+        "name": "encoding.build-url",
+        "description": "Build a URL from its parts",
+        "value": "{\"scheme\": \"https\", \"host\": \"example.com\", \"port\": 8080, \"path\": \"/search\", \"query\": {\"q\": [\"grants\"], \"tag\": [\"a\", \"b\"]}, \"fragment\": \"top\"}",
+        "params": "None",
+        "output": "\"https://example.com:8080/search?q=grants&tag=a&tag=b#top\""
+      },
+      {
+        "name": "encoding.parse-query",
+        "description": "Read the values in a query string",
+        "value": "\"status=open&tag=a&tag=b\"",
+        "params": "None",
+        "output": "{\"status\": [\"open\"], \"tag\": [\"a\", \"b\"]}"
+      },
+      {
+        "name": "encoding.build-query",
+        "description": "Build a query string",
+        "value": "{\"status\": [\"open\"], \"tag\": [\"a\", \"b\"]}",
+        "params": "None",
+        "output": "\"status=open&tag=a&tag=b\""
+      },
+      {
+        "name": "encoding.parse-json",
+        "description": "Read JSON stored as text",
+        "value": "\"{\\\"sku\\\":\\\"A123\\\"}\"",
+        "params": "None",
+        "output": "{\"sku\": \"A123\"}"
+      },
+      {
+        "name": "encoding.write-json",
+        "description": "Write a value as JSON text, with sorted keys",
+        "value": "{\"sku\": \"A123\", \"qty\": 2}",
+        "params": "None",
+        "output": "\"{\\\"qty\\\":2,\\\"sku\\\":\\\"A123\\\"}\""
+      },
+      {
+        "name": "encoding.html-escape",
+        "description": "Escape text for use in an HTML element",
+        "value": "\"Fish & Chips <b>\"",
+        "params": "None",
+        "output": "\"Fish &amp; Chips &lt;b&gt;\""
+      },
+      {
+        "name": "encoding.html-unescape",
+        "description": "Decode HTML entities",
+        "value": "\"Fish &amp; Chips\"",
+        "params": "None",
+        "output": "\"Fish & Chips\""
+      },
+      {
+        "name": "encoding.strip-html",
+        "description": "Remove HTML tags",
+        "value": "\"<p>Open <b>now</b></p>\"",
+        "params": "None",
+        "output": "\"Open now\""
+      }
+    ]
+  }
+]

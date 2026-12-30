@@ -1,0 +1,45 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import ImplementationTable from "../../../components/catalog/ImplementationTable.astro";
+import StatusBadge from "../../../components/catalog/StatusBadge.astro";
+import { transforms } from "../../../lib/catalog/transforms";
+
+export function getStaticPaths() {
+  return transforms.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<StarlightPage frontmatter={{ title: `${entry.name} transforms`, description: entry.description }}>
+  <StatusBadge status={entry.status} />
+  <p>{entry.description}</p>
+  {entry.milestone && <p>Target milestone: v{entry.milestone}.</p>}
+  <h2>Language support</h2>
+  <ImplementationTable implementations={entry.implementations} />
+  <h2>Proposed functions</h2>
+  <p>These examples describe a proposed design. You can <a href="/expressions/transform/">register your own transforms</a> today.</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Function</th>
+        <th scope="col">What it does</th>
+        <th scope="col">Sample value</th>
+        <th scope="col">Sample parameters</th>
+        <th scope="col">Output</th>
+      </tr>
+    </thead>
+    <tbody>
+      {entry.functions.map((item) => (
+        <tr>
+          <th scope="row"><code>{item.name}</code></th>
+          <td>{item.description.split("`").map((part, index) => index % 2 ? <code>{part}</code> : part)}</td>
+          <td><code>{item.value}</code></td>
+          <td><code>{item.params}</code></td>
+          <td><code>{item.output}</code></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p><a href="/catalog/transforms/">Browse all transforms</a></p>
+</StarlightPage>

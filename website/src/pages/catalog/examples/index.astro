@@ -1,0 +1,45 @@
+---
+import CatalogCard from "../../../components/catalog/CatalogCard.astro";
+import CatalogPage from "../../../layouts/CatalogPage.astro";
+import { fixtureExamples, jsonTypes } from "../../../lib/catalog/examples";
+import type { CatalogFilter } from "../../../lib/catalog/types";
+
+const typeOptions = jsonTypes.map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+}));
+
+function options(values: string[]) {
+  return [...new Set(values)].sort().map((value) => ({ value, label: value }));
+}
+
+const filters: CatalogFilter[] = [
+  { id: "input", label: "Input type", options: typeOptions },
+  { id: "output", label: "Output type", options: typeOptions },
+  { id: "keyword", label: "Keyword", options: options(fixtureExamples.flatMap(({ keywords }) => keywords)) },
+  { id: "feature", label: "Grammar feature", options: options(fixtureExamples.flatMap(({ features }) => features)) },
+];
+---
+
+<CatalogPage
+  title="Examples"
+  description="Browse sample queries from the shared runtime fixtures. Each example includes its JSON input, query, and expected output."
+  searchLabel="Search examples"
+  {filters}
+>
+  {fixtureExamples.map((example) => (
+    <CatalogCard
+      entry={example}
+      href={`/catalog/examples/${example.id}/`}
+      keywords={[...example.keywords, ...example.features, ...example.transforms]}
+      filters={{
+        input: [example.inputType],
+        output: [example.outputType],
+        keyword: example.keywords,
+        feature: example.features,
+      }}
+    >
+      <small>{example.inputType} → {example.outputType}</small>
+    </CatalogCard>
+  ))}
+</CatalogPage>
