@@ -9,9 +9,10 @@ import { isCurrentPage, navigation } from "../../config/navigation";
 import SiteNavigation from "../SiteNavigation.astro";
 
 const { cta } = navigation;
+const mobileOnlyMenu = Astro.locals.starlightRoute.entry.data.template === "splash";
 ---
 
-<div class="site-header">
+<div class="site-header" data-mobile-only-menu={mobileOnlyMenu ? "" : undefined}>
   <div class="title-wrapper sl-flex"><SiteTitle /></div>
   <div class="search sl-flex print:hidden"><Search /></div>
   <div class="right-group sl-hidden md:sl-flex print:hidden">

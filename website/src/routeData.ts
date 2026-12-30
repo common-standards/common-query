@@ -5,7 +5,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
   const section = sectionForPath(context.url.pathname);
   // Use Starlight's mobile menu on full-width pages as well.
-  if (!section) route.hasSidebar = true;
+  if (route.entry.data.template === "splash") route.hasSidebar = true;
 
   for (const direction of ["prev", "next"] as const) {
     const page = route.pagination[direction];

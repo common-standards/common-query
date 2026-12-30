@@ -51,3 +51,10 @@ test("the native sidebar includes links from each navbar section", () => {
   for (const section of navigation.sections)
     for (const { href } of section.items) assert.ok(links.includes(href), href);
 });
+
+test("Getting started is a top-level sidebar link", () => {
+  const items = sidebar.filter(({ label }) => label === "Getting started");
+  assert.equal(items.length, 1);
+  assert.ok("link" in items[0]);
+  assert.equal(items[0].link, "/getting-started/");
+});

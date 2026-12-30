@@ -26,7 +26,6 @@ export default defineConfig({
       components: {
         PageTitle: "./src/components/starlight-overrides/PageTitle.astro",
         Header: "./src/components/starlight-overrides/Header.astro",
-        Sidebar: "./src/components/starlight-overrides/Sidebar.astro",
       },
     }),
   ],

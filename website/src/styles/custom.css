@@ -36,7 +36,7 @@
     --sl-content-inline-start: 0rem;
   }
 
-  .sidebar:has([data-mobile-only-menu]) {
+  :root[data-has-sidebar]:has([data-mobile-only-menu]) .sidebar {
     display: none;
   }
 }

@@ -1,7 +1,0 @@
----
-import DefaultSidebar from "@astrojs/starlight/components/Sidebar.astro";
-import { sectionForPath } from "../../config/navigation";
----
-
-{!sectionForPath(Astro.url.pathname) && <span hidden data-mobile-only-menu></span>}
-<DefaultSidebar />

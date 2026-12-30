@@ -67,40 +67,49 @@ export const navigation: { sections: Section[]; cta?: NavLink } = {
     {
       label: "Getting started",
       items: [quickstart, examples, runQuery],
-      sidebar: [quickstart, examples, runQuery],
+      sidebar: [
+        { ...quickstart, label: "Getting started" },
+        examples,
+        runQuery,
+      ],
     },
     {
       label: "Reference",
       items: [expressions, paths, typeSpec, sdkReference],
       sidebar: [
-        expressions,
         {
-          label: "Expression keywords",
-          collapsed: true,
+          label: "Reference",
           items: [
-            ...groups.map(({ title, entries }) => ({
-              label: title,
-              items: entries.map(({ name, href, status }) => ({
-                label: name,
-                code: true,
-                href,
-                badge:
-                  status === "proposed"
-                    ? { text: "Proposed", variant: "note" as const }
-                    : undefined,
-              })),
-            })),
+            expressions,
+            {
+              label: "Expression keywords",
+              collapsed: true,
+              items: [
+                ...groups.map(({ title, entries }) => ({
+                  label: title,
+                  items: entries.map(({ name, href, status }) => ({
+                    label: name,
+                    code: true,
+                    href,
+                    badge:
+                      status === "proposed"
+                        ? { text: "Proposed", variant: "note" as const }
+                        : undefined,
+                  })),
+                })),
+              ],
+            },
+            paths,
+            typeSpec,
+            { label: "SDKs", items: [sdkReference, ...sdkReferences] },
           ],
         },
-        paths,
-        typeSpec,
-        { label: "SDKs", items: [sdkReference, ...sdkReferences] },
       ],
     },
     {
       label: "Catalog",
       items: [catalogHome, ...catalogs],
-      sidebar: [catalogHome, ...catalogs],
+      sidebar: [{ label: "Catalog", items: [catalogHome, ...catalogs] }],
       prefix: catalogHome.href,
     },
   ],
@@ -138,10 +147,7 @@ type StarlightSidebarItem =
   | { label: string; items: StarlightSidebarItem[]; collapsed?: boolean };
 
 export const sidebar = [
-  ...navigation.sections.map(({ label, sidebar }) => ({
-    label,
-    items: sidebar.map(sidebarItem),
-  })),
+  ...navigation.sections.flatMap((section) => section.sidebar.map(sidebarItem)),
   ...(navigation.cta ? [sidebarItem(navigation.cta)] : []),
 ];
 
