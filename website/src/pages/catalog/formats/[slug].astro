@@ -1,0 +1,21 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import ImplementationTable from "../../../components/catalog/ImplementationTable.astro";
+import StatusBadge from "../../../components/catalog/StatusBadge.astro";
+import { formats } from "../../../lib/catalog/formats";
+
+export function getStaticPaths() {
+  return formats.map((format) => ({ params: { slug: format.id }, props: { format } }));
+}
+
+const { format } = Astro.props;
+---
+
+<StarlightPage frontmatter={{ title: format.name, description: format.description }}>
+  <StatusBadge status={format.status} />
+  <p>{format.description}</p>
+  {format.milestone && <p>Target milestone: v{format.milestone}.</p>}
+  <h2>Language support</h2>
+  <ImplementationTable implementations={format.implementations} />
+  <p><a href="/catalog/formats/">Browse all formats</a></p>
+</StarlightPage>

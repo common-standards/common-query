@@ -36,6 +36,24 @@ export const catalogs = [
     description:
       "Find an SDK and check which CommonQuery versions it supports.",
   },
+  {
+    label: "Formats",
+    href: "/catalog/formats/",
+    description:
+      "Find formats for parsing input and serializing query results.",
+  },
+  {
+    label: "Transforms",
+    href: "/catalog/transforms/",
+    description:
+      "Browse planned transform packages and see proposed function examples.",
+  },
+  {
+    label: "Examples",
+    href: "/catalog/examples/",
+    description:
+      "Find executable fixture examples by data shape, keyword, and feature.",
+  },
 ];
 
 export const navigation: { sections: Section[]; cta?: NavLink } = {
