@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "vitest";
-import { evaluateQuery } from "../dist/index.js";
+import { evaluateAt, evaluateQuery } from "../dist/index.js";
 import { fixtureTransforms } from "./transforms/index.js";
 import { object } from "./transforms/value.js";
 
@@ -66,6 +66,22 @@ test("evaluation distinguishes missing and null results", () => {
       value: null,
     },
   );
+});
+
+test("evaluates an expression in the scope of one list item", () => {
+  const input = { rate: 2, lines: [{ sku: "A123" }, { sku: "B456" }] };
+  const expression = {
+    position: { $get: "$$INDEX" },
+    sku: { $get: "sku" },
+    rate: { $get: "$$INPUT.rate" },
+  };
+  assert.deepEqual(evaluateAt(expression, input, input.lines[1], 1), {
+    present: true,
+    value: { position: 1, sku: "B456", rate: 2 },
+  });
+  assert.deepEqual(evaluateAt({ $get: "name" }, input, input.lines[1], 1), {
+    present: false,
+  });
 });
 
 const invalid = new URL(

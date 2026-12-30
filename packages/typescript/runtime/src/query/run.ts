@@ -13,13 +13,24 @@ export function evaluateQuery(
   transforms: Transforms = {},
 ): EvaluationResult {
   const prepared = prepareQuery(query, transforms);
-  const value = evaluate(
+  return evaluateAt(
     prepared.expression,
     input,
-    "$",
     input,
+    undefined,
     prepared.transforms,
   );
+}
+
+/** Preview an expression in the scope of one collection item. */
+export function evaluateAt(
+  expression: unknown,
+  input: unknown,
+  scope: unknown,
+  index?: number,
+  transforms: Transforms = {},
+): EvaluationResult {
+  const value = evaluate(expression, scope, "$", input, transforms, index);
   return value === undefined
     ? { present: false }
     : { present: true, value: normalizeJson(value) };
