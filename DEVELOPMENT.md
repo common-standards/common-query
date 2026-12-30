@@ -66,12 +66,12 @@ Docs CI runs independently of deployment. To enable publishing to the
 `common-query-docs` Worker from GitHub Actions, configure the following
 settings in GitHub.
 
-1. Create the `cloudflare-production` environment and restrict it to `main`.
+1. Create the `cloudflare-prod` environment and restrict it to `main`.
 2. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as environment
    secrets. Scope the token to Workers Scripts edits for the target account.
 3. Set the repository Actions variable `DOCS_DEPLOY_ENABLED` to `true`.
    Run **Deploy docs** on `main` for the first deployment. Subsequent
-   changes to the website or its build inputs on `main` trigger deployment.
+   pushes to `main`, including PR merges, trigger deployment.
    Production uses `https://commonquery.dev` unless `DOCS_SITE_URL` overrides it.
 
 For optional same-repository PR previews, configure the same secret names
