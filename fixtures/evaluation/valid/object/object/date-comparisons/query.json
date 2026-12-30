@@ -1,0 +1,78 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Compare dates and datetimes"
+  },
+  "query": {
+    "dueBeforeCutoff": {
+      "$is": {
+        "left": {
+          "$get": "due"
+        },
+        "operator": "lt",
+        "right": "2026-12-19",
+        "as": "date"
+      }
+    },
+    "dueOnDeadline": {
+      "$is": {
+        "left": {
+          "$get": "due"
+        },
+        "operator": "in",
+        "right": [
+          "2026-12-18",
+          "2026-12-31"
+        ],
+        "as": "date"
+      }
+    },
+    "sameInstant": {
+      "$is": {
+        "left": {
+          "$get": "submitted"
+        },
+        "operator": "eq",
+        "right": "2026-12-19T04:30:00Z",
+        "as": "datetime"
+      }
+    },
+    "updatedLater": {
+      "$is": {
+        "left": {
+          "$get": "updated"
+        },
+        "operator": "gt",
+        "right": {
+          "$get": "submitted"
+        },
+        "as": "datetime"
+      }
+    },
+    "approvedThisYear": {
+      "$is": {
+        "left": {
+          "$get": "approved"
+        },
+        "operator": "lte",
+        "right": "2026-12-31",
+        "as": "date"
+      }
+    },
+    "lowercase": {
+      "$is": {
+        "left": {
+          "$get": "submitted"
+        },
+        "operator": "eq",
+        "right": "2026-12-19t04:30:00z",
+        "as": "datetime"
+      }
+    }
+  },
+  "requires": {
+    "features": [
+      "typed-comparisons"
+    ]
+  }
+}

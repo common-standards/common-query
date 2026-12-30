@@ -30,4 +30,17 @@ export const collections = [
     { $sort: { items: root } },
     [2, 5, 8],
   ),
+  demo(
+    "sort-dates",
+    "Sort by date, latest first (experimental)",
+    [{ due: "2026-03-01" }, { due: null }, { due: "2026-11-15" }],
+    {
+      $sort: {
+        items: root,
+        by: [{ value: { $get: "due" }, order: "desc", as: "date" }],
+      },
+    },
+    [{ due: "2026-11-15" }, { due: "2026-03-01" }, { due: null }],
+    ["typed-comparisons"],
+  ),
 ];

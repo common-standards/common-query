@@ -2,6 +2,7 @@ from math import isfinite
 from typing import Any
 
 from ..blank import MISSING
+from ..interpret import INTERPRETATIONS, interpret
 from .context import EvaluationContext
 
 
@@ -25,16 +26,18 @@ def evaluate_sort(argument: Any, context: EvaluationContext) -> Any:
             not isinstance(entry, dict)
             or "value" not in entry
             or entry.get("order", "asc") not in ("asc", "desc")
+            or ("as" in entry and entry["as"] not in INTERPRETATIONS)
         ):
             raise TypeError("Invalid $sort criterion")
         present = []
         missing = []
         for i, item in rows:
-            key = context.evaluate(
-                entry["value"], item, f"{context.location}.$sort.by[{i}]", i
-            )
+            path = f"{context.location}.$sort.by[{i}]"
+            key = context.evaluate(entry["value"], item, path, i)
             if key is None or key is MISSING:
                 missing.append((i, item))
+            elif "as" in entry:
+                present.append((interpret(key, entry["as"], path), (i, item)))
             elif isinstance(key, str) or (type(key) in (float, int) and isfinite(key)):
                 present.append((key, (i, item)))
             else:

@@ -1,0 +1,25 @@
+{
+  "query": {
+    "commonQueryVersion": "0.1.0",
+    "query": {
+      "$sort": {
+        "items": {
+          "$get": "$$INPUT"
+        },
+        "by": [
+          {
+            "value": {
+              "$get": "$$CURRENT"
+            },
+            "as": "decimal"
+          }
+        ]
+      }
+    }
+  },
+  "input": [
+    "1",
+    "two"
+  ],
+  "error": "expected a decimal number"
+}

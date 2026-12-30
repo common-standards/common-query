@@ -58,8 +58,18 @@ model Filter<Items, Where> {}
  */
 model Sort<Items, By = never, Order extends "asc" | "desc" = never> {}
 
-/** A sort key in a list such as Sort<Rows, [By<Row.priority, "desc">, By<Row.name>]>. */
-model By<Value, Order extends "asc" | "desc" = never> {}
+/**
+ * A sort key in a list such as Sort<Rows, [By<Row.priority, "desc">, By<Row.name>]>.
+ * To sort text by its meaning, name an interpretation, as in
+ * By<Row.amount, As = As.decimal>.
+ */
+model By<
+  Value,
+  Order extends "asc" | "desc" = never,
+  As extends
+    | CommonQuery.Expr.As
+    | (valueof CommonQuery.Vocabulary.Interpretation) = never
+> {}
 
 /**
  * Return the array length, including entries that are null or empty. To

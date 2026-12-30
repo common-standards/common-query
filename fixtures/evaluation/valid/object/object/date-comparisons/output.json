@@ -1,0 +1,8 @@
+{
+  "dueBeforeCutoff": true,
+  "dueOnDeadline": true,
+  "sameInstant": true,
+  "updatedLater": true,
+  "approvedThisYear": false,
+  "lowercase": true
+}

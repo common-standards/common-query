@@ -3,6 +3,7 @@ using CommonQuery.Semantics;
 namespace CommonQuery.Vocabulary;
 
 alias Ordering = "lt" | "lte" | "gt" | "gte";
+alias Interpretation = "decimal" | "date" | "datetime";
 alias Comparison = "eq" | Ordering | "in" | "like";
 
 /** Test equality, ordering, array membership or a text pattern. Use like for case-sensitive matching across the whole string. % matches any sequence and _ matches one Unicode character. */
@@ -21,8 +22,22 @@ union IsArguments {
   ComparisonCase<"like", StringExpression>,
   ComparisonCase<Ordering, NumberExpression>,
   ComparisonCase<Ordering, StringExpression>,
-  DecimalComparisonCase<"eq" | Ordering, NumericExpression>,
-  DecimalComparisonCase<"in", NumericListExpression>,
+  TypedComparisonCase<"decimal", "eq" | Ordering, NumericExpression>,
+  TypedComparisonCase<
+    "decimal",
+    "in",
+    NumericExpression,
+    NumericListExpression
+  >,
+  TypedComparisonCase<"date", "eq" | Ordering, DateExpression>,
+  TypedComparisonCase<"date", "in", DateExpression, DateListExpression>,
+  TypedComparisonCase<"datetime", "eq" | Ordering, DateTimeExpression>,
+  TypedComparisonCase<
+    "datetime",
+    "in",
+    DateTimeExpression,
+    DateTimeListExpression
+  >,
 }
 
 model ComparisonCase<Operator, Left, Right = Left> {
@@ -50,30 +65,33 @@ model ComparisonCase<Operator, Left, Right = Left> {
   right: Right;
 }
 
-model DecimalComparisonCase<Operator, Right> {
-  /** Compare a number or decimal string. */
+model TypedComparisonCase<As, Operator, Left, Right = Left> {
+  /** The value to interpret and compare. */
   @evaluation(#{
     expected: OperandShape.operatorDependent,
     scope: EvaluationScope.enclosing,
     strategy: EvaluationStrategy.once,
   })
-  left: NumericExpression;
+  left: Left;
+
   @evaluation(#{
     scope: EvaluationScope.enclosing,
     strategy: EvaluationStrategy.literal,
   })
   operator: Operator;
+
   @evaluation(#{
     expected: OperandShape.operatorDependent,
     scope: EvaluationScope.enclosing,
     strategy: EvaluationStrategy.once,
   })
   right: Right;
-  /** Experimental. Interpret the operands as exact decimal values. Requires typed-comparisons. */
+
+  /** Interpret both operands as exact decimals, as calendar dates such as 2026-12-18, or as datetimes with an offset or Z. A present value that can't be interpreted is an error. Requires typed-comparisons. */
   @evaluation(#{
     scope: EvaluationScope.enclosing,
     strategy: EvaluationStrategy.literal,
   })
   @maturity(FeatureStatus.experimental)
-  as: "decimal";
+  as: As;
 }

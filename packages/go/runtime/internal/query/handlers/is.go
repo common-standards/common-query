@@ -33,10 +33,11 @@ func evaluateIs(argument any, context Context) (any, error) {
 		return false, nil
 	}
 	if interpretation, present := parts["as"]; present {
-		if interpretation != "decimal" || op == "like" {
+		as, _ := interpretation.(string)
+		if !value.IsInterpretation(as) || op == "like" {
 			return nil, fmt.Errorf("%s: invalid comparison interpretation", context.Location)
 		}
-		return decimalComparison(left, right, op, context.Location)
+		return typedComparison(left, right, op, as, context.Location)
 	}
 	switch op {
 	case "eq":
@@ -124,11 +125,11 @@ func equal(left, right any) bool {
 	}
 }
 
-func decimalComparison(left, right any, op, location string) (bool, error) {
+func typedComparison(left, right any, op, as, location string) (bool, error) {
 	if left == nil || right == nil {
 		return false, nil
 	}
-	a, err := value.Decimal(left, location)
+	a, err := value.Interpret(left, as, location)
 	if err != nil {
 		return false, err
 	}
@@ -138,22 +139,22 @@ func decimalComparison(left, right any, op, location string) (bool, error) {
 				if item == nil || item == value.Missing {
 					continue
 				}
-				b, err := value.Decimal(item, location)
+				b, err := value.Interpret(item, as, location)
 				if err != nil {
 					return false, err
 				}
-				if a.Cmp(b) == 0 {
+				if a.Compare(b) == 0 {
 					return true, nil
 				}
 			}
 			return false, nil
 		}
 	}
-	b, err := value.Decimal(right, location)
+	b, err := value.Interpret(right, as, location)
 	if err != nil {
 		return false, err
 	}
-	comparison := a.Cmp(b)
+	comparison := a.Compare(b)
 	switch op {
 	case "eq":
 		return comparison == 0, nil

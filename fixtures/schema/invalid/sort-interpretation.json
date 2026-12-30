@@ -1,0 +1,17 @@
+{
+  "sample": {
+    "$sort": {
+      "items": {
+        "$get": "rows"
+      },
+      "by": [
+        {
+          "value": {
+            "$get": "amount"
+          },
+          "as": "money"
+        }
+      ]
+    }
+  }
+}

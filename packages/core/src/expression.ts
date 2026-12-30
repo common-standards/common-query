@@ -11,17 +11,13 @@ import type {
 
 import {
   compileCollection,
+  isNever,
   knownType,
   requireBoolean,
 } from "./expression-collections.js";
 
 import { compilePath, pathStep, hasProperty } from "./expression-path.js";
-import {
-  compileOperator,
-  isNever,
-  unary,
-  named,
-} from "./expression-operators.js";
+import { compileOperator, unary, named } from "./expression-operators.js";
 
 export type Expression = Type | Value | IndeterminateEntity;
 

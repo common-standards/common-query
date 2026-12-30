@@ -40,6 +40,21 @@ export const logic = [
     ["typed-comparisons"],
   ),
   demo(
+    "datetime-comparison",
+    "Compare instants across time zones (experimental)",
+    { submitted: "2026-12-18T23:30:00-05:00" },
+    {
+      $is: {
+        left: { $get: "submitted" },
+        operator: "lt",
+        right: "2026-12-19T05:00:00Z",
+        as: "datetime",
+      },
+    },
+    true,
+    ["typed-comparisons"],
+  ),
+  demo(
     "optional-checkbox",
     "Invert an unanswered checkbox",
     {},

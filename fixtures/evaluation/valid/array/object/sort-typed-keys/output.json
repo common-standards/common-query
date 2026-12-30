@@ -1,0 +1,26 @@
+{
+  "byAmount": [
+    "D",
+    "B",
+    "C",
+    "A"
+  ],
+  "latestDue": [
+    "B",
+    "A",
+    "D",
+    "C"
+  ],
+  "firstPaid": [
+    "A",
+    "B",
+    "D",
+    "C"
+  ],
+  "asText": [
+    "D",
+    "A",
+    "C",
+    "B"
+  ]
+}

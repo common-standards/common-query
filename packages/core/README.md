@@ -57,7 +57,8 @@ Each named group includes `DynamicExpression`, so a lookup such as
 
 [Comparison rules](lib/vocabulary/logic/is.tsp) constrain the pair of operands
 according to the operator. Ordering requires two numbers or two strings.
-A decimal string counts as a string for comparisons.
+A decimal string counts as a string for comparisons, unless `as` is `decimal`.
+Declare a field as `DecimalString` to compare and sort it as a decimal by default.
 
 The schema checks known result shapes. The runtime still checks lookup
 values, selected branches, transform results and the contents of computed

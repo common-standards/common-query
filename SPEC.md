@@ -200,7 +200,7 @@ The TypeScript, Python, and Go runtimes implement the expressions below.
 | `$count` | An expression that evaluates to a list | The array length, including entries that are null or empty |
 | `$each` | `{ items, return? }` | A list: `return` once per item, in its scope, or the items themselves |
 | `$filter` | `{ items, where }` | The original items for which `where` evaluates to true, in input order |
-| `$sort` | `{ items, by? }` | Supply a nonempty list of `{ value, order? }` criteria. Ascending by default. Null and missing tie for last in either direction. Equal keys retain input order. |
+| `$sort` | `{ items, by? }` | Supply a nonempty list of `{ value, order?, as? }` criteria in priority order. Ascending by default. Null and missing tie for last in either direction. Equal keys retain input order. |
 | `$transform` | `{ name, value, params? }` | The value, changed by a transform the program registered |
 
 Use `$$INDEX` for collection positions. Arithmetic or a transform can derive other numbering formats.
@@ -218,7 +218,7 @@ To count only matching items, pass a `$filter` expression to `$count`.
 
 `$each`, `$filter`, and `$sort` preserve an empty input array as an empty result, and a missing source produces no value. A filter predicate must return a boolean or missing. `$and` of an empty array is true, and `$or` of an empty array is false.
 
-The draft `$sort` supports one key per item. Keys must be all numbers or all strings. Numbers sort numerically and strings sort by Unicode code point. Missing keys, null keys, and mixed key types produce an error. An empty list returns an empty list. A global sort may need the full collection before it can return a result.
+`$sort` compares items by each criterion in order, and uses the next one when two items tie. Without `as`, the keys for a criterion must be all numbers or all strings. Numbers sort numerically and strings sort by Unicode code point. Mixed key types produce an error. Null and missing keys are last, whether the order is ascending or descending. With `as`, each key is [interpreted](#value-interpretation) before it is compared. An empty list returns an empty list. A global sort may need the full collection before it can return a result.
 
 Arithmetic is intended to use exact decimal values. A numeric input can be represented as a JSON number or, where an operator accepts it, as a decimal string to preserve precision.
 
@@ -236,24 +236,38 @@ explicitly when they want to record a query revision. The emitted
 
 ## Open design work
 
-### Value interpretation and conversion
+### Value interpretation
 
-An experimental optional `as` argument on `$is` specifies how
-both operands are interpreted. The first supported interpretation is `decimal`,
-which requires the `typed-comparisons` capability. The TypeSpec emitter adds
-this requirement automatically. Explore the same argument on each `$sort`
-criterion. Preserve type-sensitive equality and membership by default, so
-numeric-looking identifiers retain their meaning.
+An experimental optional `as` argument specifies how `$is` interprets both
+operands, and how a `$sort` criterion interprets its keys. It requires the
+`typed-comparisons` capability, which the TypeSpec emitter adds automatically.
+Without `as`, comparisons remain type-sensitive, so numeric-looking identifiers
+retain their meaning.
+
+| `as` | Accepts | Compares |
+|---|---|---|
+| `decimal` | A number or decimal string, such as `"19.95"` or `".5"` | Exact numeric value |
+| `date` | A `YYYY-MM-DD` string | Calendar date, without a time zone |
+| `datetime` | An RFC 3339 string with seconds and an offset or `Z` | Instant, across time zone offsets |
 
 ```json
 { "$is": { "left": { "$get": "amount" }, "operator": "gt", "right": 0, "as": "decimal" } }
 ```
 
-Decimal interpretation compares exact numeric values using the existing
-decimal parsing rules. Date and datetime interpretation are anticipated, with
-calendar dates and instants treated separately. The first implementation
-supports equality, array membership and ordering.
-Date interpretations and typed sorting remain open.
+```json
+{ "$sort": { "items": { "$get": "orders" }, "by": [{ "value": { "$get": "due" }, "as": "date" }] } }
+```
+
+- `$is` supports `as` with `eq`, `in`, and the ordering operators. It does not support `like`.
+- Decimal text can have a leading minus sign, but not a plus sign or an exponent. JSON numbers can use an exponent.
+- A `DecimalString` field in TypeSpec uses `decimal` by default. Testing it for null or an empty string stays untyped.
+- There is no `as` for text or approximate numbers. Text already compares by character, and `decimal` compares numeric strings exactly.
+- Dates must exist on the calendar, from year 0001 to 9999. Leap seconds are not accepted.
+- Fractions of a second are compared exactly, with any number of digits.
+- A date is not a datetime. A timestamp compared as `date`, a date compared as `datetime`, and a timestamp without an offset are errors. Convert other formats with a transform first.
+- A missing or null operand makes `$is` false. A missing or null key sorts last.
+
+### Value conversion
 
 A future `$cast` expression could explicitly convert an output value using
 `{ value, type }`. Standard transforms are another option for conversions that
@@ -321,7 +335,7 @@ missing, missing takes precedence regardless of operand order.
 For the experimental `as` argument, TypeSpec diagnoses operands known to be
 incompatible with the selected interpretation at compile time. The runtime
 reports an error for a present non-null operand that cannot be interpreted as
-a decimal. Revisit this behavior before stabilization if practical usage
+the selected type. Revisit this behavior before stabilization if practical usage
 suggests a better way to prevent silent incorrect comparisons. Missing operands
 continue to make comparisons false, independently of the selected type.
 

@@ -68,9 +68,8 @@ subexpressions reusable across queries.
 
 ## Further design work
 
-- Explicit decimal interpretation with `$is.as` is already
-  [experimental](/expressions/is/). Date and datetime interpretations
-  and typed sorting are proposed.
+- Comparing text as a decimal, date, or datetime with `as` is already
+  experimental in [`$is`](/expressions/is/) and [`$sort`](/expressions/sort/).
 - `$cast` is a proposed direction for explicit value
   conversion. Standard transforms are another option.
 - Named scope bindings, grouped collections and object exclusion have

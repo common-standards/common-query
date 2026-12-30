@@ -1,0 +1,17 @@
+{
+  "query": {
+    "commonQueryVersion": "0.1.0",
+    "query": {
+      "$sum": [
+        {
+          "$get": "amount"
+        },
+        1
+      ]
+    }
+  },
+  "input": {
+    "amount": "+1"
+  },
+  "error": "expected a decimal number"
+}

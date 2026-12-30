@@ -75,15 +75,32 @@ A missing precision argument to `$round` defaults to zero. Missing array
 entries retain their positions and become null in returned JSON and in
 arguments passed to external transforms.
 
-### Decimal comparisons
+### Typed comparisons
 
-Use `as: "decimal"` in `$is` to compare numbers and decimal strings by exact
-numeric value. Ordinary comparisons remain type-sensitive.
+Use `as` to compare text by its meaning. It works in `$is` and in each `$sort`
+criterion. Comparisons without it remain type-sensitive.
+
+| `as` | Accepts | Compares |
+| --- | --- | --- |
+| `decimal` | Numbers, and decimal strings such as `"19.95"` without an exponent or plus sign | Exact numeric value |
+| `date` | Calendar dates such as `"2026-12-18"` | Calendar date, without a time zone |
+| `datetime` | Timestamps with an offset or `Z`, such as `"2026-12-18T23:30:00-05:00"` | Instant, across time zone offsets |
 
 ```json
-{ "$is": { "left": { "$get": "amount" }, "operator": "gt", "right": 0, "as": "decimal" } }
+{ "$is": { "left": { "$get": "due" }, "operator": "lt", "right": "2026-12-19", "as": "date" } }
 ```
 
-This experimental comparison mode requires the `typed-comparisons` feature.
-TypeSpec adds this requirement to emitted queries. Invalid present decimal
-operands report errors, and missing or null operands return false.
+```json
+{
+  "$sort": {
+    "items": { "$get": "payments" },
+    "by": [{ "value": { "$get": "amount" }, "as": "decimal" }]
+  }
+}
+```
+
+This experimental argument requires the `typed-comparisons` feature. TypeSpec
+adds this requirement to emitted queries. A present value that doesn't match the
+type is an error. In TypeSpec, fields of type `DecimalString` use `decimal` by
+default. In `$is`, a missing or null operand returns false. In `$sort`,
+a missing or null key is last.

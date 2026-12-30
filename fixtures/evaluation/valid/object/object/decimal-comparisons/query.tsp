@@ -25,5 +25,9 @@ namespace Output {
     exact: boolean;
     @value(Is<Input.Document.code, Op.eq, "2134">)
     codeMatches: boolean;
+    @value(Is<Sum<[".5", "0.25"]>, Op.eq, ".750", As.decimal>)
+    leadingPoint: boolean;
+    @value(Is<"1000", Op.eq, 1e3, As.decimal>)
+    numberExponent: boolean;
   }
 }

@@ -51,8 +51,16 @@ union StringExpression {
   DynamicExpression,
 }
 
-@pattern("^[+-]?[0-9]+(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?$")
+@pattern("^-?(?:[0-9]+(?:[.][0-9]+)?|[.][0-9]+)$")
 scalar DecimalString extends string;
+
+/** A calendar date without a time zone, such as 2026-12-18. */
+@pattern("^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$")
+scalar DateString extends string;
+
+/** An RFC 3339 timestamp with an offset or Z, such as 2026-12-18T23:30:00-05:00. */
+@pattern("^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:[.][0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$")
+scalar DateTimeString extends string;
 
 /** Arithmetic also accepts decimal strings and propagates null. */
 union NumericExpression {
@@ -97,4 +105,32 @@ union NumericListExpression {
 union NumericOrListExpression {
   NumericExpression,
   NumericListExpression,
+}
+
+/** Text interpreted as a calendar date. */
+union DateExpression {
+  DateString,
+  null,
+  LiteralOf<DateString | null>,
+  DynamicExpression,
+}
+
+/** Text interpreted as an instant. */
+union DateTimeExpression {
+  DateTimeString,
+  null,
+  LiteralOf<DateTimeString | null>,
+  DynamicExpression,
+}
+
+union DateListExpression {
+  DateExpression[],
+  LiteralOf<(DateString | null)[]>,
+  ComputedList,
+}
+
+union DateTimeListExpression {
+  DateTimeExpression[],
+  LiteralOf<(DateTimeString | null)[]>,
+  ComputedList,
 }

@@ -1,3 +1,7 @@
+function isTyped(value: unknown) {
+  return !!value && typeof value === "object" && "as" in value;
+}
+
 /** Collect required capabilities from evaluated expression syntax. */
 export function expressionFeatures(query: unknown): string[] {
   const features = new Set<string>();
@@ -8,7 +12,9 @@ export function expressionFeatures(query: unknown): string[] {
       if (Object.hasOwn(value, "$literal")) return;
       const fields = value as Record<string, unknown>;
       const comparison = fields.$is;
-      if (comparison && typeof comparison === "object" && "as" in comparison)
+      const sort = fields.$sort as { by?: unknown } | undefined;
+      const criteria = Array.isArray(sort?.by) ? sort.by : [];
+      if ([comparison, ...criteria].some(isTyped))
         features.add("typed-comparisons");
       if ("$transform" in fields) {
         const transform = fields.$transform as { value: unknown };

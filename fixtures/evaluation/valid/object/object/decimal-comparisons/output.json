@@ -3,5 +3,7 @@
   "equal": true,
   "member": true,
   "exact": true,
-  "codeMatches": false
+  "codeMatches": false,
+  "leadingPoint": true,
+  "numberExponent": true
 }

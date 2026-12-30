@@ -1,8 +1,14 @@
 import { isDataObject } from "../value.js";
+import {
+  compareInterpreted,
+  interpret,
+  isInterpretation,
+  type Interpreted,
+} from "../interpret.js";
 import { order } from "../order.js";
 import type { EvaluationContext } from "./context.js";
 
-type Key = string | number | null | undefined;
+type Key = string | number | Interpreted | null | undefined;
 
 function criteria(by: unknown) {
   if (!Array.isArray(by) || by.length === 0)
@@ -16,13 +22,18 @@ function criteria(by: unknown) {
         entry.order !== "desc")
     )
       throw new Error("Invalid $sort criterion");
-    return { value: entry.value, direction: entry.order === "desc" ? -1 : 1 };
+    const { value, as } = entry;
+    if (as !== undefined && !isInterpretation(as))
+      throw new Error("Invalid $sort criterion");
+    return { value, as, direction: entry.order === "desc" ? -1 : 1 };
   });
 }
 
 function compare(a: Key, b: Key, direction: number) {
   if (a == null || b == null) return Number(a == null) - Number(b == null);
-  return direction * order(a, b);
+  if (typeof a === "object" && typeof b === "object")
+    return direction * compareInterpreted(a, b);
+  return direction * order(a as string | number, b as string | number);
 }
 
 export function evaluateSort(
@@ -41,14 +52,11 @@ export function evaluateSort(
   if (!Array.isArray(items)) throw new Error("$sort expects a list");
   const types: string[] = [];
   const rows = items.map((item, index) => {
-    const keys = by.map(({ value }, i) => {
-      const key = evaluate(
-        value,
-        item,
-        location + ".$sort.by[" + i + "]",
-        index,
-      );
+    const keys = by.map(({ value, as }, i): Key => {
+      const path = location + ".$sort.by[" + i + "]";
+      const key = evaluate(value, item, path, index);
       if (key == null) return key;
+      if (as) return interpret(key, as, path);
       if (
         typeof key !== "string" &&
         (typeof key !== "number" || !Number.isFinite(key))
