@@ -1,0 +1,107 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+import { isCurrentPage, sectionForPath, type NavLink } from "../config/navigation";
+
+interface Props {
+  label: string;
+  items: NavLink[];
+  compact?: boolean;
+}
+
+const { label, items, compact } = Astro.props;
+const pathname = Astro.url.pathname;
+const active = sectionForPath(pathname)?.label === label;
+const menuId = `site-menu-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+---
+
+{compact ? (
+  <div class="compact">
+    <p class:list={{ active }}>{label}</p>
+    <ul>
+      {items.map(({ label, href }) => (
+        <li><a href={href} aria-current={isCurrentPage(href, pathname) ? "page" : undefined}>{label}</a></li>
+      ))}
+    </ul>
+  </div>
+) : (
+  <cq-nav-menu>
+    <button type="button" aria-expanded="false" aria-controls={menuId} class:list={{ active }}>
+      {label} <Icon name="down-caret" size="0.8rem" />
+    </button>
+    <ul id={menuId} hidden>
+      {items.map(({ label, href }) => (
+        <li><a href={href} aria-current={isCurrentPage(href, pathname) ? "page" : undefined}>{label}</a></li>
+      ))}
+    </ul>
+  </cq-nav-menu>
+)}
+
+<script>
+  class NavMenu extends HTMLElement {
+    private listeners?: AbortController;
+
+    connectedCallback() {
+      this.listeners = new AbortController();
+      const button = this.querySelector("button")!;
+      const list = this.querySelector("ul")!;
+      const setOpen = (open: boolean) => {
+        button.setAttribute("aria-expanded", String(open));
+        list.hidden = !open;
+      };
+
+      button.onclick = () => setOpen(list.hasAttribute("hidden"));
+      this.onkeydown = (event) => {
+        if (event.key === "Escape" && !list.hidden) {
+          event.stopPropagation();
+          setOpen(false);
+          button.focus();
+        }
+      };
+      this.addEventListener("focusout", (event) => {
+        if (!this.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }, { signal: this.listeners.signal });
+    }
+
+    disconnectedCallback() {
+      this.listeners?.abort();
+    }
+  }
+
+  customElements.define("cq-nav-menu", NavMenu);
+</script>
+
+<style>
+  cq-nav-menu { display: block; position: relative; }
+  button {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    background: transparent;
+    border: none;
+    color: var(--cq-ink);
+    font: inherit;
+    cursor: pointer;
+    padding: .4rem;
+    border-radius: .35rem;
+  }
+
+  button:hover, button[aria-expanded="true"], a:hover { background: var(--cq-selected); color: var(--cq-on-selected); }
+  .active, a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  cq-nav-menu ul {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    min-inline-size: max-content;
+    padding: .35rem;
+    border: 1px solid var(--cq-line);
+    border-radius: var(--cq-radius);
+    background: var(--cq-surface);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  a { display: block; padding: .3rem .5rem; border-radius: .35rem; color: var(--cq-ink); text-decoration: none; }
+  .compact p { color: var(--cq-ink); font-weight: 600; }
+  .compact ul { margin-inline-start: .5rem; }
+</style>

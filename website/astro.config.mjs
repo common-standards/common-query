@@ -1,4 +1,4 @@
-import { groups } from "./src/lib/catalog/expressions.ts";
+import { sidebar } from "./src/config/navigation.ts";
 import process from "node:process";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
@@ -17,38 +17,12 @@ export default defineConfig({
         },
       ],
       customCss: ["./src/styles/custom.css"],
-      sidebar: [
-        {
-          label: "Welcome",
-          items: [
-            { label: "Getting started", slug: "getting-started" },
-            { label: "Playground", slug: "playground" },
-          ],
-        },
-        {
-          label: "Expressions",
-          items: [
-            { label: "Browse expressions", slug: "expressions" },
-            { label: "Proposed vocabulary", slug: "proposals" },
-            ...groups.map(({ title, entries }) => ({
-              label: title,
-              items: entries.map(({ name, href }) => ({
-                label: name,
-                link: href,
-              })),
-            })),
-          ],
-        },
-        {
-          label: "Reference",
-          items: [
-            { label: "Paths and scopes", slug: "paths" },
-            { label: "TypeSpec", slug: "typespec" },
-            { label: "TypeSpec examples", slug: "typespec-examples" },
-            { label: "Runtimes", slug: "runtimes" },
-          ],
-        },
-      ],
+      sidebar,
+      routeMiddleware: "./src/routeData.ts",
+      components: {
+        Header: "./src/components/starlight-overrides/Header.astro",
+        Sidebar: "./src/components/starlight-overrides/Sidebar.astro",
+      },
     }),
   ],
 });

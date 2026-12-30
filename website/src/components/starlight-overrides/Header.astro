@@ -1,0 +1,35 @@
+---
+import LanguageSelect from "@astrojs/starlight/components/LanguageSelect.astro";
+import Search from "@astrojs/starlight/components/Search.astro";
+import SiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
+import SocialIcons from "@astrojs/starlight/components/SocialIcons.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import SiteNavigation from "../SiteNavigation.astro";
+---
+
+<div class="site-header sl-flex">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <div class="sl-hidden md:sl-flex print:hidden"><SiteNavigation /></div>
+  <div class="search sl-flex print:hidden"><Search /></div>
+  <div class="right-group sl-hidden md:sl-flex print:hidden">
+    <div class="social-icons sl-flex"><SocialIcons /></div>
+    <ThemeSelect />
+    <LanguageSelect />
+  </div>
+</div>
+
+<style>
+  @layer starlight.core {
+    .site-header, .right-group, .social-icons { align-items: center; }
+    .site-header { height: 100%; gap: var(--sl-nav-gap); }
+    .title-wrapper { overflow: clip; min-width: 0; padding: .25rem; margin: -.25rem; }
+    .search { margin-inline-start: auto; min-width: 0; max-width: 10rem; }
+    .right-group { gap: .65rem; }
+    .social-icons::after {
+      content: "";
+      height: 2rem;
+      margin-inline-start: .65rem;
+      border-inline-end: 1px solid var(--sl-color-gray-5);
+    }
+  }
+</style>
