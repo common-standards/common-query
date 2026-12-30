@@ -1,0 +1,21 @@
+{
+  "sample": {
+    "$divide": {
+      "value": {
+        "$get": "quantity"
+      },
+      "by": 2
+    }
+  },
+  "nested": {
+    "$divide": {
+      "value": {
+        "$sum": [
+          4,
+          2
+        ]
+      },
+      "by": 3
+    }
+  }
+}

@@ -19,3 +19,26 @@ test("literal dollar keys do not change scope", () => {
     ),
   ).toEqual({ present: true, value: { $result: 1, other: 2 } });
 });
+test("scalar and computed deductions preserve null and missing", () => {
+  const minus = (minus: unknown) => ({ $subtract: { value: "10.1", minus } });
+  expect(
+    run(
+      {
+        a: minus("0.1"),
+        b: minus({ $get: "fees" }),
+        c: minus(null),
+        d: minus({ $get: "absent" }),
+      },
+      { fees: ["1.1", 2] },
+    ),
+  ).toEqual({ present: true, value: { a: 10, b: 7, c: null, d: 10.1 } });
+  expect(() => run(minus(""))).toThrow();
+});
+test("boolean lists are eager and if branches are lazy", () => {
+  const bad = { $divide: { value: 1, by: 0 } };
+  expect(() => run({ $or: [true, bad] })).toThrow();
+  expect(run({ $if: { condition: true, then: 0, else: bad } })).toEqual({
+    present: true,
+    value: 0,
+  });
+});

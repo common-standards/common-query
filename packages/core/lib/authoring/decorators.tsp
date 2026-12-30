@@ -114,7 +114,7 @@ namespace CommonQuery {
   );
   /**
    * Say how to fill this field or produce the whole query result. You can
-   * use a field reference, a literal, or an expression.
+   * use a field reference, a literal, or a calculation.
    *
    * @param expression Source property, literal, or template from `CommonQuery.Expr`.
    */

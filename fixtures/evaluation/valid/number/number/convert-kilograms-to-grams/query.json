@@ -1,0 +1,14 @@
+{
+  "commonQueryVersion": "0.1.0",
+  "metadata": {
+    "title": "Convert kilograms to grams"
+  },
+  "query": {
+    "$multiply": [
+      {
+        "$get": "$$CURRENT"
+      },
+      1000
+    ]
+  }
+}

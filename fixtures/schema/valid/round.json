@@ -1,0 +1,24 @@
+{
+  "sample": {
+    "$round": {
+      "value": {
+        "$divide": {
+          "value": 7,
+          "by": 3
+        }
+      },
+      "places": 2
+    }
+  },
+  "defaultPlaces": {
+    "$round": {
+      "value": "1.25"
+    }
+  },
+  "negativePlaces": {
+    "$round": {
+      "value": 123,
+      "places": -1
+    }
+  }
+}

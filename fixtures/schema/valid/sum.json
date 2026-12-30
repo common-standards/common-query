@@ -1,0 +1,15 @@
+{
+  "sample": {
+    "$sum": [
+      {
+        "$get": "quantity"
+      },
+      "1.25"
+    ]
+  },
+  "fieldList": {
+    "$sum": {
+      "$get": "quantities"
+    }
+  }
+}

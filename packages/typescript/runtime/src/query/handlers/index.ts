@@ -1,6 +1,9 @@
+import { evaluateDivide, evaluateSubtract } from "./arithmetic.js";
+import { evaluateMultiply, evaluateSum } from "./aggregate.js";
 import { evaluateLookup } from "./lookup.js";
 import { evaluateIs } from "./is.js";
 import { evaluateAnd, evaluateNot, evaluateOr } from "./logic.js";
+import { evaluateRound } from "./round.js";
 import { evaluateTransform } from "./transform.js";
 import { evaluateLiteral } from "./literal.js";
 import { evaluateExists } from "./exists.js";
@@ -16,7 +19,12 @@ export const handlers = new Map<string, KeywordHandler>([
   ["$and", evaluateAnd],
   ["$is", evaluateIs],
   ["$lookup", evaluateLookup],
+  ["$multiply", evaluateMultiply],
   ["$not", evaluateNot],
   ["$or", evaluateOr],
+  ["$divide", evaluateDivide],
+  ["$subtract", evaluateSubtract],
+  ["$round", evaluateRound],
+  ["$sum", evaluateSum],
   ["$transform", evaluateTransform],
 ]);

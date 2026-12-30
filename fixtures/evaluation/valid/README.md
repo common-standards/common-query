@@ -97,8 +97,26 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
 
 ## Calculate and summarize
 
+- [Calculate a field in an object projection](object/object/convert-units/README.md) (object → object)
+  Export package weights in grams.
+- [Calculate the remaining balance](object/number/remaining-balance/README.md) (object → number)
+  Subtract each amount from a starting value. An empty list leaves it unchanged.
+- [Calculate a unit price](object/number/unit-price/README.md) (object → number)
+  Divide one number by another. A zero divisor raises an error.
+- [Arithmetic boundaries](object/object/arithmetic-boundaries/README.md) (object → object)
+  Divide one by three and subtract an empty list. The missing adjustment omits the ratio and leaves the balance unchanged.
+- [Add values from sibling fields](object/number/sum-fields/README.md) (object → number)
+  Add materials and labor costs on an estimate.
 - [Group and sum by a field](array/object/group-rows-by-warehouse/README.md) (array → object)
   Report total stock per warehouse.
+- [Sum a list of numbers](array/number/sum-numbers/README.md) (array → number)
+  Total inventory adjustments, including deductions.
+- [Convert units on a scalar input](number/number/convert-kilograms-to-grams/README.md) (number → number)
+  Convert a standalone package weight to grams.
+- [Round a number](number/number/round-decimal/README.md) (number → number)
+  Report a measurement to one decimal place.
+
+See the [proposed output dependency cases](../proposed/README.md) for calculations that read other calculated fields.
 
 ## Choose, convert, and format values
 

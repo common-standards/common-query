@@ -3,6 +3,7 @@
 - [`evaluation/`](evaluation/) exercises the public evaluators in TypeScript, Python, and Go.
   - [`valid/`](evaluation/valid/README.md) pairs queries and inputs with expected outputs. The TypeSpec suite also validates and emits these queries.
   - [`invalid/`](evaluation/invalid/) pairs evaluator calls with expected errors, such as [a missing required transform](evaluation/invalid/missing-transform.json).
+  - [`proposed/`](evaluation/proposed/README.md) records example inputs and expected behavior for capabilities still under design.
 - [`schema/`](schema/) exercises the generated query schema.
   - [`valid/`](schema/valid/README.md) provides one sample per keyword, such as [`$literal`](schema/valid/literal.json). The TypeSpec suite also nests these samples in expression arguments.
   - [`invalid/`](schema/invalid/README.md) covers rejection cases such as [malformed `$literal` syntax](schema/invalid/literal.json) and [a bare expression without the query wrapper](schema/invalid/array-at-root.json).

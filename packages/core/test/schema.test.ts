@@ -47,6 +47,11 @@ const expressionSlots = {
   not: [[]],
   if: [["condition"], ["then"], ["else"]],
   lookup: [["value"], ["in"], ["else"]],
+  sum: [[]],
+  subtract: [["value"], ["minus"], ["minus", 0]],
+  multiply: [[], [0]],
+  divide: [["value"], ["by"]],
+  round: [["value"]],
   transform: [["value"]],
 };
 
@@ -101,6 +106,16 @@ const expressions = {
 // and conditional results can fit any slot until the input is known.
 const dynamic = ["get", "transform", "if", "lookup"];
 const boolean = [...dynamic, "boolean", "is", "exists", "not", "and", "or"];
+const numeric = [
+  ...dynamic,
+  "number",
+  "null",
+  "multiply",
+  "sum",
+  "subtract",
+  "divide",
+  "round",
+];
 const computedList = [...dynamic];
 const allowed: Record<string, string[]> = {
   $and: computedList,
@@ -111,6 +126,15 @@ const allowed: Record<string, string[]> = {
   "$if.condition": boolean,
   "$lookup.in": [...dynamic, "structure", "literal"],
   "$lookup.value": [...dynamic, "string"],
+  $multiply: computedList,
+  "$multiply.0": numeric,
+  $sum: computedList,
+  "$subtract.value": numeric,
+  "$subtract.minus": [...numeric, ...computedList],
+  "$subtract.minus.0": numeric,
+  "$divide.value": numeric,
+  "$divide.by": numeric,
+  "$round.value": numeric,
 };
 
 for (const [outer, paths] of Object.entries(expressionSlots)) {
