@@ -1,22 +1,14 @@
 ---
-import { LinkButton } from "@astrojs/starlight/components";
-import { isCurrentPage, navigation } from "../config/navigation";
+import { navigation } from "../config/navigation";
 import NavMenuItem from "./NavMenuItem.astro";
 
-const { sections, cta } = navigation;
+const { sections } = navigation;
 ---
 
 <nav aria-label="Site navigation" class="sl-flex">
   {sections.map(({ label, items }) => <NavMenuItem {label} {items} />)}
-  {cta && (
-    <LinkButton class="cta" href={cta.href} aria-current={isCurrentPage(cta.href, Astro.url.pathname) ? "page" : undefined}>
-      {cta.label}
-    </LinkButton>
-  )}
 </nav>
 
 <style>
   nav { align-items: center; gap: .25rem; font-size: var(--sl-text-sm); }
-  .cta { padding: .4em .75em; white-space: nowrap; }
-  .cta:hover, .cta[aria-current="page"] { text-decoration: underline; text-underline-offset: .25em; }
 </style>
