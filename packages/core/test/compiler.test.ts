@@ -168,6 +168,45 @@ test("rejects recursive output models without an explicit value", async (t) => {
   );
 });
 
+test("checks registered transform call types", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    enum Text {
+      @transform(string, { times: integer })
+      repeat,
+    }
+
+    @transforms(Text)
+    namespace Output {
+      @query(Versions.v0_1_0)
+      @input(numeric)
+      @value(Transform<Text.repeat, $$INPUT<numeric>, #{ times: 2 }>)
+      scalar WrongInput extends string;
+
+      @query(Versions.v0_1_0)
+      @input(string)
+      @value(Transform<Text.repeat, $$INPUT<string>, #{ times: "two" }>)
+      scalar WrongParams extends string;
+
+      @query(Versions.v0_1_0)
+      @input(string)
+      @value(Transform<"unregistered", $$INPUT<string>>)
+      scalar UnknownTransform extends string;
+    }
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ message }) => message),
+    [
+      "Transform 'repeat' input does not match its declaration.",
+      "Transform 'repeat' parameters do not match its declaration.",
+      "Transform 'unregistered' has no registered declaration.",
+    ],
+  );
+});
+
 test("decimal comparisons diagnose known incompatible operands", async (t) => {
   const { program } = await compileDocument(
     t,

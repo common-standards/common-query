@@ -6,6 +6,7 @@ import {
   listItems,
   requireBoolean,
 } from "./expression-collections.js";
+import { acceptsTransformInput, transformDeclaration } from "./transforms.js";
 
 type ScalarResult = "numeric" | "boolean";
 
@@ -22,6 +23,7 @@ export const named = new Map<
 >([
   ["Is", ["$is", "boolean", ["left", "operator", "right", "as"]]],
   ["Lookup", ["$lookup", undefined, ["value", "in", "else"]]],
+  ["Transform", ["$transform", undefined, ["name", "value", "params"]]],
 ]);
 
 export function isNever(arg: Expression) {
@@ -103,6 +105,38 @@ export function compileOperator(
     checkLiteral(parts.left);
     if (Array.isArray(parts.right)) parts.right.forEach(checkLiteral);
     else checkLiteral(parts.right);
+  }
+  if (name === "Transform") {
+    if (typeof parts.name !== "string" || !parts.name)
+      throw new Error("Transform needs a nonempty name.");
+    if (parts.params === null) delete parts.params;
+
+    const member = operands[0]?.type;
+    const declaration =
+      member?.kind === "EnumMember"
+        ? transformDeclaration(program, member)
+        : undefined;
+    if (declaration) {
+      const value = operands[1] && knownType(program, operands[1]);
+      if (
+        value &&
+        !(value.kind === "Intrinsic" && value.name === "unknown") &&
+        !acceptsTransformInput(program, value, declaration.input)
+      )
+        throw new Error(
+          `Transform '${parts.name}' input does not match its declaration.`,
+        );
+      const params = operands[2] && knownType(program, operands[2]);
+      if (
+        declaration.params
+          ? !params ||
+            !$(program).type.isAssignableTo(params, declaration.params)
+          : parts.params !== undefined
+      )
+        throw new Error(
+          `Transform '${parts.name}' parameters do not match its declaration.`,
+        );
+    }
   }
   return {
     json: { [word]: parts },

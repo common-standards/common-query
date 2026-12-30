@@ -110,3 +110,26 @@ model Get<Path extends valueof string, Value = unknown> {}
  * Input `{}` gives you `{"$get":"sku"}`.
  */
 model Literal<Value extends valueof unknown> {}
+
+/**
+ * Call a named runtime callback. Use an enum member for a typed contract
+ * and attach its registry with @transforms. Params supplies literal named
+ * arguments.
+ *
+ * @example Use this expression in `@value`
+ * ```typespec
+ * alias ContainsA = Transform<"contains-text", $$INPUT<string>, #{ text: "A" }>;
+ * ```
+ *
+ * Emitted expression
+ * ```json
+ * {"$transform":{"name":"contains-text","value":{"$get":"$$INPUT"},"params":{"text":"A"}}}
+ * ```
+ *
+ * Input `"A123"` gives you `true` when the registered callback checks for the supplied text.
+ */
+model Transform<
+  Name extends EnumMember | string,
+  Value,
+  Params extends valueof Record<unknown> | null = null
+> {}

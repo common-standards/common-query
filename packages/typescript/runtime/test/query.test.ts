@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "vitest";
 import { evaluateQuery } from "../dist/index.js";
+import { fixtureTransforms } from "./transforms/index.js";
+import { object } from "./transforms/value.js";
 
 const fixtures = new URL(
   "../../../../fixtures/evaluation/valid/",
@@ -15,7 +17,21 @@ for (const path of cases) {
     const directory = new URL(`${name}/`, fixtures);
     const read = (role: string): unknown =>
       JSON.parse(readFileSync(new URL(`${role}.json`, directory), "utf8"));
-    assert.deepEqual(evaluateQuery(read("query"), read("input")), {
+    const saved = object(read("query"));
+    const required =
+      saved.requires === undefined
+        ? {}
+        : (object(saved.requires).transforms ?? {});
+    const transforms = Object.fromEntries(
+      Object.keys(object(required)).map((name) => {
+        assert.ok(
+          Object.hasOwn(fixtureTransforms, name),
+          `Missing fixture transform: ${name}`,
+        );
+        return [name, fixtureTransforms[name]];
+      }),
+    );
+    assert.deepEqual(evaluateQuery(saved, read("input"), transforms), {
       present: true,
       value: read("output"),
     });
@@ -59,8 +75,16 @@ const invalid = new URL(
 for (const path of globSync("*.json", { cwd: invalid }).sort()) {
   test(`rejects invalid evaluation: ${path}`, () => {
     const fixture = JSON.parse(readFileSync(new URL(path, invalid), "utf8"));
+    const transforms = Object.fromEntries(
+      (fixture.register ?? []).map((name: string) => [
+        name,
+        () => {
+          throw new Error("Invalid transform should not run");
+        },
+      ]),
+    );
     assert.throws(
-      () => evaluateQuery(fixture.query, fixture.input),
+      () => evaluateQuery(fixture.query, fixture.input, transforms),
       (error: Error) => error.message.toLowerCase().includes(fixture.error),
     );
   });

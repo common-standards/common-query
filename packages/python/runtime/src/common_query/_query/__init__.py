@@ -4,6 +4,7 @@ from typing import Any
 from .blank import MISSING, normalize_json
 from .evaluate import evaluate
 from .prepare import prepare_query
+from .transform import Transforms
 
 
 @dataclass(frozen=True)
@@ -14,9 +15,12 @@ class EvaluationResult:
     value: Any = None
 
 
-def evaluate_query(query: Any, input_data: Any) -> EvaluationResult:
+def evaluate_query(
+    query: Any, input_data: Any, transforms: Transforms | None = None
+) -> EvaluationResult:
     """Evaluate one decoded query against a decoded input value."""
-    value = evaluate(prepare_query(query), input_data, "$", input_data)
+    expression, registered = prepare_query(query, transforms or {})
+    value = evaluate(expression, input_data, "$", input_data, registered)
     return (
         EvaluationResult(False)
         if value is MISSING

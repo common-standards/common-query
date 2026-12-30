@@ -15,7 +15,8 @@ output, present, err := commonquery.EvaluateQuery(query, []any{"A123"})
 ```
 
 Handle `err`, then check `present` before using the result. If `present` is
-true and the value is `nil`, the query returned JSON null.
+true and the value is `nil`, the query returned JSON null. If your query
+calls a named transform, pass `commonquery.EvaluateOptions{Transforms: registry}`.
 
 Use `ParseData` to read JSON and `SerializeData` to write it. For another
 format, pass a `DataParser` to `ParseDataWith` or a `DataSerializer` to

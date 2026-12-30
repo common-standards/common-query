@@ -1,6 +1,7 @@
 import { evaluateLookup } from "./lookup.js";
 import { evaluateIs } from "./is.js";
 import { evaluateAnd, evaluateNot, evaluateOr } from "./logic.js";
+import { evaluateTransform } from "./transform.js";
 import { evaluateLiteral } from "./literal.js";
 import { evaluateExists } from "./exists.js";
 import { evaluateGet } from "./get.js";
@@ -17,4 +18,5 @@ export const handlers = new Map<string, KeywordHandler>([
   ["$lookup", evaluateLookup],
   ["$not", evaluateNot],
   ["$or", evaluateOr],
+  ["$transform", evaluateTransform],
 ]);

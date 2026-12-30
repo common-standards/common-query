@@ -1,10 +1,11 @@
 namespace CommonQuery.Vocabulary;
 
-/** The input or selected branch determines the result. */
+/** The input, selected branch or registered transform determines the result. */
 union DynamicExpression {
   Get,
   If,
   Lookup,
+  Transform,
 }
 
 /** The payload is opaque data. Nested keywords are never evaluated. */

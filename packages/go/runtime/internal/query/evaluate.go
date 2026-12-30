@@ -9,7 +9,8 @@ import (
 )
 
 type evaluator struct {
-	root any
+	root       any
+	transforms map[string]handlers.Transform
 }
 
 // evaluate walks the target shape and omits missing object properties.
@@ -29,7 +30,8 @@ func (e evaluator) evaluate(expression, scope any, location string) (any, error)
 				}
 				return handler(argument, handlers.Context{
 					Root: e.root, Scope: scope,
-					Location: location, Evaluate: e.evaluate,
+					Location: location, Transforms: e.transforms,
+					Evaluate: e.evaluate,
 				})
 			}
 		}
