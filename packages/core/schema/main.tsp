@@ -7,3 +7,8 @@ import "./examples.mjs";
   CommonQuery.Vocabulary.Query,
   "Query.json"
 );
+@@TypeSpec.JsonSchema.extension(
+  CommonQuery.Vocabulary.Structure,
+  "propertyNames",
+  #{ pattern: "^(?!\\$(?!\\$))" }
+);

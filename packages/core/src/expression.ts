@@ -1,4 +1,4 @@
-import { serializeValueAsJson } from "@typespec/compiler";
+import { getNamespaceFullName, serializeValueAsJson } from "@typespec/compiler";
 import { $ } from "@typespec/compiler/typekit";
 import type {
   IndeterminateEntity,
@@ -7,11 +7,14 @@ import type {
   Value,
 } from "@typespec/compiler";
 
+import { knownType } from "./expression-collections.js";
+
 export type Expression = Type | Value | IndeterminateEntity;
 
 export interface CompiledExpression {
   json: unknown;
   type?: Type;
+  itemTypes?: readonly Type[];
 }
 
 export function compileExpression(
@@ -25,11 +28,10 @@ export function compileExpression(
   )
     return { json: arg, type: $(program).literal.create(arg) };
   if (arg === null) return { json: null, type: $(program).intrinsic.null };
+  if (!("entityKind" in arg)) return { json: { $literal: arg } };
   if (arg.entityKind === "Indeterminate")
     return compileExpression(program, arg.type);
   if (arg.entityKind === "Value") {
-    if (arg.valueKind === "ArrayValue" || arg.valueKind === "ObjectValue")
-      throw new Error("Lists and objects are not supported yet.");
     const json = serializeValueAsJson(program, arg, arg.type);
     if (json === undefined)
       throw new Error("Expression argument could not be represented as JSON.");
@@ -53,6 +55,28 @@ export function compileExpression(
       break;
     case "EnumMember":
       return { json: arg.value ?? arg.name, type: arg };
+    case "Tuple": {
+      const items = arg.values.map((value) =>
+        compileExpression(program, value),
+      );
+      return {
+        json: items.map(({ json }) => json),
+        itemTypes: items.flatMap((item) => {
+          const type = knownType(program, item);
+          return type ? [type] : [];
+        }),
+      };
+    }
+    case "Model":
+      if (
+        arg.namespace &&
+        getNamespaceFullName(arg.namespace) === "CommonQuery.Expr" &&
+        arg.templateMapper &&
+        arg.name === "Literal"
+      ) {
+        const value = compileExpression(program, arg.templateMapper.args[0]);
+        return { ...value, json: { $literal: value.json } };
+      }
   }
-  throw new Error("Use a literal string, number, boolean, or null.");
+  throw new Error("Use a literal, tuple, or CommonQuery expression template.");
 }

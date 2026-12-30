@@ -107,6 +107,7 @@ for (const [target, { status }] of getAutoDecoratorTargets(
     schemaRef: `${schema}#/$defs/${target.name}`,
   });
 }
+if (!expressions.length) throw new Error("No annotated expressions");
 await writeFile(
   "dist/reference.json",
   JSON.stringify({ schema, expressions, proposals }, serializeEnum, 2) + "\n",

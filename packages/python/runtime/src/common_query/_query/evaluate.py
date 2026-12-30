@@ -1,8 +1,46 @@
 from typing import Any
 
+from .blank import MISSING
+from .handlers import HANDLERS
+from .handlers.context import EvaluationContext
 
-def evaluate(expression: Any, location: str) -> Any:
-    """Evaluate an expression. A string, number, boolean, or null is a constant."""
-    if isinstance(expression, (list, dict)):
-        raise TypeError(f"{location}: unsupported expression")
-    return expression
+
+def evaluate(
+    expression: Any,
+    scope: Any,
+    location: str,
+    root: Any,
+) -> Any:
+    """Walk the target shape and omit missing object properties."""
+
+    def child(expression: Any, scope: Any, path: str) -> Any:
+        return evaluate(expression, scope, path, root)
+
+    if isinstance(expression, list):
+        result = []
+        for i, item in enumerate(expression):
+            value = child(item, scope, f"{location}[{i}]")
+            result.append(value)
+        return result
+    if not isinstance(expression, dict):
+        return expression
+
+    word = next(
+        (key for key in expression if key.startswith("$") and not key.startswith("$$")),
+        None,
+    )
+    if word is None:
+        result = {}
+        for key, expr in expression.items():
+            value = child(expr, scope, f"{location}.{key}")
+            if value is not MISSING:
+                result[key[1:] if key.startswith("$$") else key] = value
+        return result
+
+    handler = HANDLERS.get(word)
+    if len(expression) != 1 or handler is None:
+        raise TypeError(f"{location}: invalid or unsupported word {word}")
+    return handler(
+        expression[word],
+        EvaluationContext(scope, root, location, child),
+    )

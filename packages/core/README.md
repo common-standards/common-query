@@ -2,7 +2,8 @@
 
 Start with the type you want back. Put `@query` on it, use `@input` to show
 what goes in, and use `@value` to show how to fill the result. Pick the
-grammar version from `CommonQuery.Versions`.
+grammar version from `CommonQuery.Versions` and find expression templates
+in `CommonQuery.Expr`.
 
 [Decorator guide](../../website/src/content/docs/typespec.md) · [TypeSpec, JSON, and sample results](../../website/src/content/docs/typespec-examples.md)
 

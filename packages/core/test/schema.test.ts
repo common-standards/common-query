@@ -11,7 +11,10 @@ import {
 type ExpressionFixture = { sample: Record<string, unknown> };
 
 const fixtureRoot = new URL("../../../fixtures/", import.meta.url);
-for (const [pattern, valid] of [["schema/invalid/*.json", false]] as const) {
+for (const [pattern, valid] of [
+  ["schema/valid/*.json", true],
+  ["schema/invalid/*.json", false],
+] as const) {
   const paths = globSync(pattern, { cwd: fixtureRoot }).sort();
   assert.ok(paths.length, `Expected at least one fixture matching ${pattern}`);
 

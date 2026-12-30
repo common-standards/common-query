@@ -12,3 +12,5 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
 
 - [Return a constant](null/string/return-constant/README.md) (null → string)
   Return a plain string without wrapping it in a keyword.
+- [Return a fixed label](string/string/fixed-label/README.md) (string → string)
+  Return the same label regardless of the input.
