@@ -1,0 +1,9 @@
+{
+  "sample": {
+    "$each": {
+      "return": {
+        "$get": "sku"
+      }
+    }
+  }
+}

@@ -12,11 +12,12 @@ def evaluate(
     location: str,
     root: Any,
     transforms: Transforms,
+    index: Any = MISSING,
 ) -> Any:
     """Walk the target shape and omit missing object properties."""
 
-    def child(expression: Any, scope: Any, path: str) -> Any:
-        return evaluate(expression, scope, path, root, transforms)
+    def child(expression: Any, scope: Any, path: str, item_index: Any = index) -> Any:
+        return evaluate(expression, scope, path, root, transforms, item_index)
 
     if isinstance(expression, list):
         result = []
@@ -44,5 +45,5 @@ def evaluate(
         raise TypeError(f"{location}: invalid or unsupported word {word}")
     return handler(
         expression[word],
-        EvaluationContext(scope, root, transforms, location, child),
+        EvaluationContext(scope, root, transforms, location, child, index),
     )

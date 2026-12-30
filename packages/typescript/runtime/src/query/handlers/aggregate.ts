@@ -1,6 +1,13 @@
 import { decimal, reduceDecimal } from "../decimal.js";
 import type { EvaluationContext } from "./context.js";
 
+export function evaluateCount(
+  argument: unknown,
+  context: EvaluationContext,
+): number | undefined {
+  return list(argument, context, "$count")?.length;
+}
+
 export function evaluateSum(
   argument: unknown,
   context: EvaluationContext,

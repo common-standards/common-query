@@ -10,7 +10,7 @@ import (
 	"github.com/common-standards/common-query/packages/go/runtime/internal/query/value"
 )
 
-var scopePrefix = regexp.MustCompile("^[\\$]{2}(INPUT|CURRENT)(?:$|[.\\[])")
+var scopePrefix = regexp.MustCompile("^[\\$]{2}(INPUT|CURRENT|INDEX)(?:$|[.\\[])")
 var pathStep = regexp.MustCompile("^(?:([^.[\\]]+)|\\[(\"(?:[^\"\\\\]|\\\\.)*\")\\]|\\[(-?[0-9]+)\\])")
 
 func evaluateGet(argument any, context Context) (any, error) {
@@ -23,8 +23,14 @@ func evaluateGet(argument any, context Context) (any, error) {
 	prefix := scopePrefix.FindStringSubmatch(path)
 	if prefix != nil {
 		path = path[2+len(prefix[1]):]
-		if prefix[1] == "INPUT" {
+		switch prefix[1] {
+		case "INPUT":
 			current = context.Root
+		case "INDEX":
+			current = value.Missing
+			if context.Index != nil {
+				current = float64(*context.Index)
+			}
 		}
 	} else if strings.HasPrefix(path, "$$") || path[0] == '.' {
 		return invalid()

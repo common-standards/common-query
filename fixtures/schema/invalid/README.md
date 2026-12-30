@@ -4,7 +4,9 @@ These cases cover malformed expressions and bare expressions that require a wrap
 
 - [`and`](and.json) — The operand must be a valid expression. Boolean item types are checked separately from expression syntax.
 - [`array-at-root`](array-at-root.json) — An array is valid as a bare expression. A saved query must wrap it in an object with `commonQueryVersion` and `query`.
+- [`count`](count.json) — The list expression is a field lookup with an invalid array path.
 - [`divide`](divide.json) — The divisor argument is required.
+- [`each`](each.json) — The source list expression is required even when a map expression is present.
 - [`exists`](exists.json) — An existence check takes an expression, so an unknown nested operator is rejected.
 - [`get`](get.json) — A field path must be a non-empty string.
 - [`if`](if.json) — A conditional expression requires a condition. This case supplies only the then branch.

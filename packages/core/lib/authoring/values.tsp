@@ -21,7 +21,8 @@ namespace CommonQuery.Expr;
 model Item<Source extends ModelProperty, Index extends valueof int32> {}
 
 /**
- * Refer to the original query input. Value is its TypeSpec type.
+ * Refer to the original query input, including inside a collection
+ * expression. Value is its TypeSpec type.
  *
  * @example Use this expression in `@value`
  * ```typespec
@@ -38,20 +39,20 @@ model Item<Source extends ModelProperty, Index extends valueof int32> {}
 model $$INPUT<Value> {}
 
 /**
- * Get the current value. Outside a collection expression, this gives you
- * the query input.
+ * Get the whole item you're on in `Each`, `Filter`, or `Sort`. Outside a
+ * collection expression, this gives you the query input.
  *
  * @example Use this expression in `@value`
  * ```typespec
- * alias Copy = $$CURRENT<string>;
+ * alias CopyNumbers = Each<$$INPUT<numeric[]>, $$CURRENT<numeric>>;
  * ```
  *
  * Emitted expression
  * ```json
- * {"$get":"$$CURRENT"}
+ * {"$each":{"items":{"$get":"$$INPUT"},"return":{"$get":"$$CURRENT"}}}
  * ```
  *
- * Input `"A123"` gives you `"A123"`.
+ * Input `[2,3]` gives you `[2,3]`.
  */
 model $$CURRENT<Value> {}
 
@@ -74,6 +75,9 @@ model $$CURRENT<Value> {}
  * Input `{"item":{"sku":"A123"}}` gives you `"A123"`.
  */
 model Path<Steps> {}
+
+/** Zero-based index in the current collection. */
+model $$INDEX {}
 
 /**
  * Read a serialized path directly. Value optionally declares the result

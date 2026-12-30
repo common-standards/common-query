@@ -1,0 +1,14 @@
+{
+  "sample": {
+    "$count": {
+      "$get": "items"
+    }
+  },
+  "inlineList": {
+    "$count": [
+      null,
+      0,
+      false
+    ]
+  }
+}

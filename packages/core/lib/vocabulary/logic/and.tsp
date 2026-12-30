@@ -6,7 +6,7 @@ namespace CommonQuery.Vocabulary;
 @expression(#{
   category: Category.logic,
   result: ResultShape.boolean,
-  example: "evaluation/valid/object/boolean/check-all-flags",
+  example: "evaluation/valid/array/boolean/check-all-rows",
 })
 model And {
   /** An expression producing an array of booleans. */

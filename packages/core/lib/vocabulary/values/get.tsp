@@ -2,7 +2,7 @@ using CommonQuery.Semantics;
 
 namespace CommonQuery.Vocabulary;
 
-/** Read a path from the current value. Use $$INPUT for the original input and $$CURRENT for the current value. Scopes apply only at the start of a path. */
+/** Read a path from the current value. Use $$INPUT for the original input, $$CURRENT for the current item and $$INDEX for its zero-based index. Scopes apply only at the start of a path. */
 @expression(#{
   category: Category.values,
   result: ResultShape.value,

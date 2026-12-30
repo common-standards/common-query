@@ -1,0 +1,31 @@
+{
+  "sample": {
+    "$each": {
+      "items": {
+        "$get": "items"
+      },
+      "return": {
+        "$get": "sku"
+      }
+    }
+  },
+  "noMap": {
+    "$each": {
+      "items": {
+        "$get": "items"
+      }
+    }
+  },
+  "structureMap": {
+    "$each": {
+      "items": {
+        "$get": "items"
+      },
+      "return": {
+        "code": {
+          "$get": "sku"
+        }
+      }
+    }
+  }
+}

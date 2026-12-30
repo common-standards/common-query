@@ -1,7 +1,31 @@
 import { isArrayModelType } from "@typespec/compiler";
 import type { Program, Type } from "@typespec/compiler";
 import { $ } from "@typespec/compiler/typekit";
-import type { CompiledExpression } from "./expression.js";
+import type { CompiledExpression, Expression } from "./expression.js";
+
+export function compileCollection(
+  program: Program,
+  name: "Each",
+  source: Expression,
+  mapper: Expression | undefined,
+  scope: Type | undefined,
+  visit: (expression: Expression, scope?: Type) => CompiledExpression,
+): CompiledExpression {
+  const items = visit(source, scope);
+  const itemTypes = listItems(program, items, name);
+  const item = itemTypes.length === 1 ? itemTypes[0] : undefined;
+  const inItemScope = mapper === undefined ? undefined : visit(mapper, item);
+  const mappedType = inItemScope && knownType(program, inItemScope);
+  return {
+    json: {
+      $each: {
+        items: items.json,
+        ...(inItemScope && { return: inItemScope.json }),
+      },
+    },
+    itemTypes: inItemScope ? (mappedType ? [mappedType] : []) : itemTypes,
+  };
+}
 
 export function knownType(
   program: Program,

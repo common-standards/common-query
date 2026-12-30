@@ -1,7 +1,7 @@
 import { isDataObject } from "../value.js";
 import type { EvaluationContext } from "./context.js";
 
-const scopePrefix = /^\$\$(INPUT|CURRENT)(?=$|\.|\[)/;
+const scopePrefix = /^\$\$(INPUT|CURRENT|INDEX)(?=$|\.|\[)/;
 const step = /(?:([^.[\]]+)|\[("(?:[^"\\]|\\.)*")\]|\[(-?\d+)(?=\])\])/y;
 
 /** Read a path from the item scope or the original input. */
@@ -13,7 +13,12 @@ export function evaluateGet(
   if (typeof argument !== "string")
     throw new Error(`${location}: expected a field path`);
   const prefix = scopePrefix.exec(argument);
-  let value = prefix?.[1] === "INPUT" ? root : scope;
+  let value =
+    prefix?.[1] === "INPUT"
+      ? root
+      : prefix?.[1] === "INDEX"
+        ? context.index
+        : scope;
   let offset = prefix?.[0].length ?? 0;
   const badPath = () =>
     new Error(

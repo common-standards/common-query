@@ -4,6 +4,46 @@ import { join } from "node:path";
 import { test } from "vitest";
 import { compileDocument } from "./compile.js";
 
+test("compiles the shared inventory query", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Variant { label: string; }
+    model Input { sku: string; bin?: string; variants: Variant[]; }
+    @query(Versions.v0_1_0, #{title: "Inventory field selection", version: "2.0.0"})
+    @input(Input)
+    model Output {
+      @value(Input.sku)
+      code: string;
+
+      @value(If<Exists<Input.bin>, Input.bin>)
+      location?: string;
+
+      @value(Each<Input.variants, Variant.label>)
+      labels: string[];
+    }
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ code, message }) => ({ code, message })),
+    [],
+  );
+  const document = JSON.parse(
+    await readFile(join(output, "Output.query.json"), "utf8"),
+  );
+  const fixture = JSON.parse(
+    await readFile(
+      new URL(
+        "../../../fixtures/evaluation/valid/object/object/inventory/query.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  assert.deepEqual(document, fixture);
+});
+
 test("requires an explicit query input", async (t) => {
   const { program, output } = await compileDocument(
     t,
@@ -151,6 +191,81 @@ test("rejects a typed property path with a member from a different model", async
   );
 });
 
+test("checks source ownership and destination types and cardinality", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Row { label: string; labels: string[]; }
+    model Other { label: string; }
+    model Result {
+      @query(Versions.v0_1_0)
+      @input(Row) @value(Other.label) outside: string;
+      @query(Versions.v0_1_0)
+      @input(Row) @value(Row.label) wrongType: numeric;
+      @query(Versions.v0_1_0)
+      @input(Row) @value(Row.labels) manyToOne: string;
+      @query(Versions.v0_1_0)
+      @input(Row) @value(Row.label) oneToMany: string[];
+      @query(Versions.v0_1_0)
+      @input(Row[])
+      @value(Each<$$INPUT<Row[]>>)
+      wrongItemType: { @value(Row.label) label: numeric }[];
+    }
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ message }) => message),
+    [
+      "Get reference does not belong to the query source model.",
+      "Expression type does not fit the query output.",
+      "A list expression requires a list target.",
+      "Expression type does not fit the query output.",
+      "Expression type does not fit the query output.",
+    ],
+  );
+});
+
+test("maps sub-model fields in array item scope and honors explicit values", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Row { name: string; address: { zip: string }; }
+    model Details {
+      @value(Row.name) label: string;
+      @value(Row.address) address: { zip: string };
+    }
+
+    @query(Versions.v0_1_0)
+    @input(Row[])
+    @value(Each<$$INPUT<Row[]>>)
+    model Result is { details: Details }[];
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ message }) => message),
+    [],
+  );
+  assert.deepEqual(
+    JSON.parse(await readFile(join(output, "Result.query.json"), "utf8")),
+    {
+      commonQueryVersion: "0.1.0",
+      query: {
+        $each: {
+          items: { $get: "$$INPUT" },
+          return: {
+            details: {
+              label: { $get: "name" },
+              address: { $get: "address" },
+            },
+          },
+        },
+      },
+    },
+  );
+});
+
 test("rejects recursive output models without an explicit value", async (t) => {
   const { program } = await compileDocument(
     t,
@@ -165,6 +280,28 @@ test("rejects recursive output models without an explicit value", async (t) => {
   assert.deepEqual(
     program.diagnostics.map(({ message }) => message),
     ["Recursive output model 'Node' needs an explicit @value."],
+  );
+});
+
+test("rejects an array projection whose fields belong to a different input item", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Row { name: string; }
+    model Other { name: string; }
+
+    @query(Versions.v0_1_0)
+    @input(Row[])
+    @value(Each<$$INPUT<Row[]>>)
+    model Result is {
+      @value(Other.name) label: string;
+    }[];
+  `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map(({ message }) => message),
+    ["Get reference does not belong to the query source model."],
   );
 });
 

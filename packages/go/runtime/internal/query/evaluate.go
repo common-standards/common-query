@@ -10,6 +10,7 @@ import (
 
 type evaluator struct {
 	root       any
+	index      *int
 	transforms map[string]handlers.Transform
 }
 
@@ -29,9 +30,9 @@ func (e evaluator) evaluate(expression, scope any, location string) (any, error)
 					return nil, fmt.Errorf("%s: invalid or unsupported word %s", location, word)
 				}
 				return handler(argument, handlers.Context{
-					Root: e.root, Scope: scope,
+					Root: e.root, Scope: scope, Index: e.index,
 					Location: location, Transforms: e.transforms,
-					Evaluate: e.evaluate,
+					Evaluate: e.evaluate, EvaluateItem: e.evaluateItem,
 				})
 			}
 		}
@@ -64,4 +65,9 @@ func (e evaluator) evaluateList(items []any, scope any, location string) ([]any,
 		result[index] = itemResult
 	}
 	return result, nil
+}
+
+func (e evaluator) evaluateItem(expression, scope any, location string, index int) (any, error) {
+	e.index = &index
+	return e.evaluate(expression, scope, location)
 }

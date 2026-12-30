@@ -9,9 +9,14 @@ export function evaluate(
   location: string,
   root: unknown,
   transforms: Transforms,
+  index?: number,
 ): unknown {
-  const child = (expression: unknown, scope: unknown, path: string) =>
-    evaluate(expression, scope, path, root, transforms);
+  const child = (
+    expression: unknown,
+    scope: unknown,
+    path: string,
+    itemIndex = index,
+  ) => evaluate(expression, scope, path, root, transforms, itemIndex);
   if (Array.isArray(expression)) {
     return expression.map((item, index) =>
       child(item, scope, `${location}[${index}]`),
@@ -43,6 +48,7 @@ export function evaluate(
   }
   return handler(expression[word], {
     scope,
+    index,
     root,
     location,
     transforms,

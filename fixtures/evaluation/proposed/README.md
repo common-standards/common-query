@@ -4,5 +4,7 @@ These cases describe expected behavior for capabilities still under design.
 
 - [Calculate dependent invoice fields](calculate-dependent-fields/README.md) (object → object)
   Calculate a subtotal, total, and balance in dependency order.
+- [Return calculated rows and sum their values](sum-output-row-values/README.md) (object → object)
+  Calculate a total from the line values already produced in the same query.
 - [Reject a cycle between output fields](cyclic-output-fields.json)
   Report a cycle when the total depends on the subtotal and the subtotal depends on the total.

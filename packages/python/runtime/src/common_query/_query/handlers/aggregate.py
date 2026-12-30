@@ -7,6 +7,11 @@ from ..decimal import as_number, decimal
 from .context import EvaluationContext
 
 
+def evaluate_count(argument: Any, context: EvaluationContext) -> Any:
+    values = _list(argument, context, "$count")
+    return MISSING if values is MISSING else len(values)
+
+
 def evaluate_sum(argument: Any, context: EvaluationContext) -> Any:
     values = _list(argument, context, "$sum")
     if values is MISSING:

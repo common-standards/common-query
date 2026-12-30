@@ -25,5 +25,7 @@ union Expression {
   Multiply,
   Divide,
   Round,
+  Count,
+  Each,
   Transform,
 }

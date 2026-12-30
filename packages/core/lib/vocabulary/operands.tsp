@@ -24,6 +24,7 @@ union BooleanExpression {
 
 /** Comparisons distinguish JSON numbers from numeric strings by default. */
 union ComputedNumber {
+  Count,
   Sum,
   Subtract,
   Multiply,
@@ -62,6 +63,7 @@ union NumericExpression {
 }
 
 union ComputedList {
+  Each,
   DynamicExpression,
 }
 

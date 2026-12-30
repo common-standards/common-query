@@ -15,7 +15,7 @@ test("vocabulary models accept compatible expressions before schema emission", a
 });
 
 for (const [target, value, expected] of [
-  ["Multiply", "#{ $multiply: 2 }", "NumericListExpression"],
+  ["Multiply", "#{ $multiply: #{ $count: #[1] } }", "NumericListExpression"],
   ["Is", '#{ $is: #{ left: 1, operator: "lt", right: "two" } }', "IsArguments"],
 ]) {
   test(target + " rejects incompatible operands in TypeSpec", async (t) => {

@@ -7,6 +7,17 @@ import (
 	"github.com/common-standards/common-query/packages/go/runtime/internal/query/value"
 )
 
+func evaluateCount(argument any, context Context) (any, error) {
+	values, missing, err := evaluateListArgument(argument, context, "$count")
+	if err != nil {
+		return nil, err
+	}
+	if missing {
+		return value.Missing, nil
+	}
+	return float64(len(values)), nil
+}
+
 func evaluateSum(argument any, context Context) (any, error) {
 	values, missing, err := evaluateListArgument(argument, context, "$sum")
 	if err != nil {

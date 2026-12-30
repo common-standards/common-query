@@ -29,3 +29,28 @@ model Output {
   expect(query.work.$if.condition).toEqual({ $exists: { $get: "work" } });
   expect(query.work.$if.then.$if.else.label).toEqual({ $get: "work.city" });
 });
+
+test("recursive items prefer local fields and allow explicit root selection", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+ using CommonQuery.Expr;
+ model Row { name: string; children: Row[]; }
+ @query(Versions.v0_1_0) @input(Row)
+ model Output {
+   @value(Row.children) rows: {
+     @value(Row.name) local: string;
+     @value($$INPUT<Row.name>) root: string;
+   }[];
+ }
+ `,
+  );
+  expect(program.diagnostics.map((d) => d.message)).toEqual([]);
+  const { query } = JSON.parse(
+    await readFile(join(output, "Output.query.json"), "utf8"),
+  );
+  expect(query.rows.$each.return).toEqual({
+    local: { $get: "name" },
+    root: { $get: "$$INPUT.name" },
+  });
+});

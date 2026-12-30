@@ -15,6 +15,7 @@ export const unary = new Map<string, [string, ScalarResult]>([
   ["Not", ["$not", "boolean"]],
   ["And", ["$and", "boolean"]],
   ["Or", ["$or", "boolean"]],
+  ["Count", ["$count", "numeric"]],
   ["Sum", ["$sum", "numeric"]],
   ["Multiply", ["$multiply", "numeric"]],
 ]);
@@ -50,9 +51,11 @@ export function compileOperator(
   if (single) {
     const [word, result] = single;
     const operand = visit(args[0], scope);
-    if (name === "And" || name === "Or") {
-      for (const item of listItems(program, operand, name))
-        requireBoolean(program, item, `${name} needs boolean list items.`);
+    if (name === "And" || name === "Or" || name === "Count") {
+      const items = listItems(program, operand, name);
+      if (name !== "Count")
+        for (const item of items)
+          requireBoolean(program, item, `${name} needs boolean list items.`);
     }
     return {
       json: { [word]: operand.json },
