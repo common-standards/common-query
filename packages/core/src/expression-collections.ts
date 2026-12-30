@@ -2,6 +2,7 @@ import { getNamespaceFullName, isArrayModelType } from "@typespec/compiler";
 import type { Program, Type } from "@typespec/compiler";
 import { $ } from "@typespec/compiler/typekit";
 import type { CompiledExpression, Expression } from "./expression.js";
+import { checkInterpretation, interpretationOf } from "./interpretation.js";
 
 export function compileCollection(
   program: Program,
@@ -16,7 +17,9 @@ export function compileCollection(
   const itemTypes = listItems(program, items, name);
   const item = itemTypes.length === 1 ? itemTypes[0] : undefined;
   if (name === "Sort") {
-    const by = sortCriteria(mapper, ordering, (expr) => visit(expr, item).json);
+    const by = sortCriteria(program, mapper, ordering, item, (expr) =>
+      visit(expr, item),
+    );
     return {
       json: { $sort: { items: items.json, ...(by && { by }) } },
       itemTypes,
@@ -49,25 +52,31 @@ export function compileCollection(
 }
 
 function sortCriteria(
+  program: Program,
   by: Expression | undefined,
   order: Expression | undefined,
-  read: (value: Expression) => unknown,
+  item: Type | undefined,
+  read: (value: Expression) => CompiledExpression,
 ) {
   function criterion(
     value: Expression | undefined,
     ordering: Expression | undefined,
+    interpretation?: Expression,
   ) {
-    const direction =
-      ordering?.entityKind === "Type" &&
-      ordering.kind === "Intrinsic" &&
-      ordering.name === "never"
-        ? undefined
-        : ordering && read(ordering);
+    const option = (arg: Expression | undefined) =>
+      arg && !isNever(arg) ? read(arg).json : undefined;
+    const direction = option(ordering);
     if (direction !== undefined && direction !== "asc" && direction !== "desc")
       throw new Error("Sort order must be 'asc' or 'desc'.");
+    const key = value
+      ? read(value)
+      : { json: { $get: "$$CURRENT" }, type: item };
+    const as = interpretationOf(program, option(interpretation), [key]);
+    if (as !== undefined) checkInterpretation(program, as, key);
     return {
-      value: value ? read(value) : { $get: "$$CURRENT" },
+      value: key.json,
       ...(direction && { order: direction }),
+      ...(as !== undefined && { as }),
     };
   }
   if (by?.entityKind === "Type" && by.kind === "Tuple") {
@@ -82,11 +91,20 @@ function sortCriteria(
         !key.templateMapper
       )
         throw new Error("Sort criteria must use By.");
-      const [value, direction] = key.templateMapper.args;
-      return criterion(value, direction);
+      const [value, direction, interpretation] = key.templateMapper.args;
+      return criterion(value, direction, interpretation);
     });
   }
-  return by || order ? [criterion(by, order)] : undefined;
+  const single = criterion(by, order);
+  return by || order || single.as ? [single] : undefined;
+}
+
+export function isNever(arg: Expression) {
+  return (
+    arg.entityKind === "Type" &&
+    arg.kind === "Intrinsic" &&
+    arg.name === "never"
+  );
 }
 
 export function knownType(

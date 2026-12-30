@@ -74,6 +74,27 @@ Explicit decimal interpretation compares numeric values exactly while ordinary s
         "operator": "eq",
         "right": "2134"
       }
+    },
+    "leadingPoint": {
+      "$is": {
+        "left": {
+          "$sum": [
+            ".5",
+            "0.25"
+          ]
+        },
+        "operator": "eq",
+        "right": ".750",
+        "as": "decimal"
+      }
+    },
+    "numberExponent": {
+      "$is": {
+        "left": "1000",
+        "operator": "eq",
+        "right": 1e3,
+        "as": "decimal"
+      }
     }
   },
   "requires": { "features": ["typed-comparisons"] }
@@ -88,7 +109,9 @@ Explicit decimal interpretation compares numeric values exactly while ordinary s
   "equal": true,
   "member": true,
   "exact": true,
-  "codeMatches": false
+  "codeMatches": false,
+  "leadingPoint": true,
+  "numberExponent": true
 }
 ```
 

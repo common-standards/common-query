@@ -1,0 +1,12 @@
+{
+  "sample": {
+    "$is": {
+      "left": {
+        "$get": "due"
+      },
+      "operator": "lt",
+      "right": "12/18/2026",
+      "as": "date"
+    }
+  }
+}

@@ -7,9 +7,10 @@ import (
 	"math/big"
 	"regexp"
 	"strconv"
+	"strings"
 )
 
-var decimalPattern = regexp.MustCompile(`^[+-]?\d+(?:\.\d+)?(?:[eE]([+-]?\d+))?$`)
+var decimalPattern = regexp.MustCompile(`^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE]([+-]?\d+))?$`)
 
 // Number recognizes the native representations accepted as JSON numbers.
 func Number(input any) (float64, bool) {
@@ -53,7 +54,9 @@ func Decimal(input any, location string) (*big.Rat, error) {
 		}
 	}
 	match := decimalPattern.FindStringSubmatch(text)
-	if match != nil {
+	// Only JSON numbers can have an exponent or a plus sign.
+	invalidText := explicit && strings.ContainsAny(text, "+eE")
+	if match != nil && !invalidText {
 		exponent, err := strconv.Atoi(match[1])
 		if match[1] == "" || err == nil && exponent >= -308 && exponent <= 308 {
 			if result, ok := new(big.Rat).SetString(text); ok {

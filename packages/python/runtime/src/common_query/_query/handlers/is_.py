@@ -2,7 +2,7 @@ import operator
 from typing import Any
 
 from ..blank import MISSING
-from ..decimal import decimal
+from ..interpret import INTERPRETATIONS, interpret
 from .context import EvaluationContext
 from .like import like
 
@@ -31,23 +31,24 @@ def evaluate_is(argument: Any, context: EvaluationContext) -> bool:
     if left is MISSING or right is MISSING:
         return False
     if "as" in argument:
-        if argument["as"] != "decimal" or op == "like":
+        as_ = argument["as"]
+        if as_ not in INTERPRETATIONS or op == "like":
             raise TypeError(f"{location}: invalid comparison interpretation")
         if left is None or right is None:
             return False
-        number = decimal(left, location)
+        value = interpret(left, as_, location)
         if op == "in" and isinstance(right, list):
             return any(
                 item is not MISSING
                 and item is not None
-                and number == decimal(item, location)
+                and value == interpret(item, as_, location)
                 for item in right
             )
-        other = decimal(right, location)
+        other = interpret(right, as_, location)
         if op == "eq":
-            return number == other
+            return value == other
         if op in _ORDERED:
-            return _ORDERED[op](number, other)
+            return _ORDERED[op](value, other)
         raise TypeError(f"{location}: invalid comparison operator")
     if op == "eq":
         return _equal(left, right)

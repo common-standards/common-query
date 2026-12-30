@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "vitest";
@@ -460,6 +461,129 @@ test("decimal comparisons diagnose known incompatible operands", async (t) => {
     program.diagnostics.map((d) => d.message),
     [
       "Decimal comparisons need numeric or string operands.",
+      "Decimal comparison requires a valid decimal string.",
+    ],
+  );
+});
+
+test("typed comparisons and sort keys diagnose incompatible operands", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Row { flag: boolean; day: plainDate; at: utcDateTime; }
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.at, Op.eq, "2026-12-18", As.date>)
+    scalar InstantAsDate extends boolean;
+
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.day, Op.eq, "2026-12-18T00:00:00Z", As.datetime>)
+    scalar DateAsInstant extends boolean;
+
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.day, Op.in, ["2026-02-28", "2026-02-29"], As.date>)
+    scalar ImpossibleDate extends boolean;
+
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.at, Op.eq, "2026-12-18T00:00:00", As.datetime>)
+    scalar NoOffset extends boolean;
+
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.day, Op.like, "2026-%", As.date>)
+    scalar Pattern extends boolean;
+
+    @query(Versions.v0_1_0) @input(Row[])
+    @value(Sort<$$INPUT<Row[]>, [By<Row.flag, As = As.date>]>)
+    model SortKey is Row[];
+    `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map((d) => d.message),
+    [
+      "Date comparisons need plainDate or string operands.",
+      "Datetime comparisons need utcDateTime, offsetDateTime, or string operands.",
+      "Date comparison requires a calendar date such as 2026-12-18.",
+      "Datetime comparison requires a timestamp with an offset or Z.",
+      "Typed comparisons do not support like.",
+      "Date comparisons need plainDate or string operands.",
+    ],
+  );
+});
+
+test("DecimalString fields compare and sort as decimals by default", async (t) => {
+  const { program, output } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    scalar Money extends DecimalString;
+    model Row { amount: Money | null; limit: DecimalString; name: string; }
+    model Input { rows: Row[]; allowed: DecimalString[]; amount: Money; code: string; }
+    @query(Versions.v0_1_0)
+    @input(Input)
+    model Result {
+      @value(Is<Input.amount, Op.gt, 1000>) large: boolean;
+      @value(Is<"5", Op.in, Input.allowed, As = As.decimal>) member: boolean;
+      @value(Is<If<true, Input.amount, "0">, Op.eq, 0>) branch: boolean;
+      @value(Is<Input.amount, Op.in, [null, ""]>) blank: boolean;
+      @value(Is<Input.amount, Op.eq, "">) empty: boolean;
+      @value(Is<Input.amount, Op.like, "%.00">) pattern: boolean;
+      @value(Is<Input.code, Op.eq, "5">) text: boolean;
+      @value(Each<Sort<Input.rows, Row.amount, "desc">, Row.name>) rows: string[];
+      @value(Sort<Input.allowed>) allowed: DecimalString[];
+      @value(Input.amount) copied: string;
+    }
+    `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map((d) => d.message),
+    [],
+  );
+  const [file] = readdirSync(output);
+  const { query } = JSON.parse(readFileSync(join(output, file), "utf8"));
+  const as = (name: string) => query[name].$is.as;
+  assert.deepEqual(["large", "member", "branch"].map(as), [
+    "decimal",
+    "decimal",
+    "decimal",
+  ]);
+  assert.deepEqual(["blank", "empty", "pattern", "text"].map(as), [
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ]);
+  assert.deepEqual(query.rows.$each.items.$sort.by, [
+    { value: { $get: "amount" }, order: "desc", as: "decimal" },
+  ]);
+  assert.deepEqual(query.allowed.$sort.by, [
+    { value: { $get: "$$CURRENT" }, as: "decimal" },
+  ]);
+});
+
+test("DecimalString fields reject other interpretations and invalid text", async (t) => {
+  const { program } = await compileDocument(
+    t,
+    `
+    using CommonQuery.Expr;
+    model Row { amount: DecimalString; }
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.amount, Op.eq, "2026-12-18", As.date>)
+    scalar Conflict extends boolean;
+
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.amount, Op.gt, "1,000">)
+    scalar InvalidText extends boolean;
+
+    @query(Versions.v0_1_0) @input(Row)
+    @value(Is<Row.amount, Op.gt, "1e3">)
+    scalar ExponentText extends boolean;
+    `,
+  );
+  assert.deepEqual(
+    program.diagnostics.map((d) => d.message),
+    [
+      "DecimalString values compare as decimal. Remove the interpretation or use As.decimal.",
+      "Decimal comparison requires a valid decimal string.",
       "Decimal comparison requires a valid decimal string.",
     ],
   );

@@ -12,6 +12,7 @@ These cases cover malformed expressions and bare expressions that require a wrap
 - [`get`](get.json) — A field path must be a non-empty string.
 - [`if`](if.json) — A conditional expression requires a condition. This case supplies only the then branch.
 - [`is`](is.json) — The comparison operator must be one of the vocabulary's comparison tokens. The token => is rejected.
+- [`is-date`](is-date.json) — A literal compared as a date must use the `YYYY-MM-DD` format.
 - [`literal`](literal.json) — A literal can hold any JSON value, while its operator wrapper must have exactly one key.
 - [`lookup`](lookup.json) — The in expression must produce a dictionary. A literal list is rejected.
 - [`missing-required-argument`](missing-required-argument.json) — A conditional expression requires a then branch.
@@ -21,6 +22,7 @@ These cases cover malformed expressions and bare expressions that require a wrap
 - [`or`](or.json) — The operand must be a valid expression. Boolean item types are checked separately from expression syntax.
 - [`round`](round.json) — The optional places argument must be an integer.
 - [`sort`](sort.json) — Sort requires items and accepts ascending or descending order.
+- [`sort-interpretation`](sort-interpretation.json) — A sort key can be interpreted as a decimal, date, or datetime.
 - [`subtract`](subtract.json) — The amounts argument must be a list of expressions. A single number is rejected.
 - [`sum`](sum.json) — A sum accepts a list expression. This case supplies an unknown operator.
 - [`transform`](transform.json) — The transform name must be a non-empty string.

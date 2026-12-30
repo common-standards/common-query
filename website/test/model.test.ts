@@ -145,3 +145,24 @@ test("collapsing a focused multiline value keeps focus and folds its preview", (
   assert.deepEqual(editor.state.at, row.path);
   assert.equal(editor.state.col, "v");
 });
+
+test("typed sort keys print as By templates and compile to the same query", async () => {
+  const input = [{ amount: "10", due: "2026-03-01" }];
+  const query = {
+    commonQueryVersion: "0.1.0",
+    query: {
+      $sort: {
+        items: { $get: "$$INPUT" },
+        by: [
+          { value: { $get: "due" }, order: "desc", as: "date" },
+          { value: { $get: "amount" }, as: "decimal" },
+        ],
+      },
+    },
+    requires: { features: ["typed-comparisons"] },
+  };
+  const program = outline(input, query).program();
+  assert.match(program, /\.due, "desc", "date">/);
+  assert.match(program, /\.amount, As = "decimal">/);
+  assert.deepEqual(JSON.parse(await compileQuery(program)), query);
+});

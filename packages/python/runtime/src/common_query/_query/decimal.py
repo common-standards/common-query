@@ -4,13 +4,15 @@ from fractions import Fraction
 from math import isfinite
 from typing import Any
 
-_DECIMAL = re.compile(r"[+-]?\d+(?:\.\d+)?(?:[eE]([+-]?\d+))?", re.ASCII)
+_DECIMAL = re.compile(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE]([+-]?\d+))?", re.ASCII)
 
 
 def decimal(value: Any, location: str) -> Fraction:
     text = str(value) if type(value) in (float, int, str) else ""
     match = _DECIMAL.fullmatch(text)
-    if match is None or abs(int(match[1] or 0)) > 308:
+    # Only JSON numbers can have an exponent or a plus sign.
+    invalid_text = isinstance(value, str) and any(char in value for char in "+eE")
+    if match is None or invalid_text or abs(int(match[1] or 0)) > 308:
         raise ValueError(f"{location}: expected a decimal number")
     return Fraction(Decimal(text))
 

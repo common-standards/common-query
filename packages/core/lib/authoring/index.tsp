@@ -1,3 +1,4 @@
+import "./types.tsp";
 import "./values.tsp";
 import "./logic.tsp";
 import "./arithmetic.tsp";

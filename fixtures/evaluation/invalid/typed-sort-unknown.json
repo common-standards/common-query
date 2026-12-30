@@ -1,0 +1,24 @@
+{
+  "query": {
+    "commonQueryVersion": "0.1.0",
+    "query": {
+      "$sort": {
+        "items": {
+          "$get": "$$INPUT"
+        },
+        "by": [
+          {
+            "value": {
+              "$get": "$$CURRENT"
+            },
+            "as": "money"
+          }
+        ]
+      }
+    }
+  },
+  "input": [
+    "1"
+  ],
+  "error": "invalid $sort criterion"
+}

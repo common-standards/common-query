@@ -1,4 +1,4 @@
-interface Decimal {
+export interface Decimal {
   digits: bigint;
   scale: number;
 }
@@ -9,8 +9,12 @@ export function decimal(value: unknown, location: string): Decimal {
     typeof value === "string"
       ? String(value)
       : "";
-  const match = /^([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(text);
-  if (!match || Math.abs(Number(match[4] ?? 0)) > 308)
+  const match = /^([+-]?)(?=\.?\d)(\d*)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(
+    text,
+  );
+  // Only JSON numbers can have an exponent or a plus sign.
+  const invalidText = typeof value === "string" && /[+e]/i.test(value);
+  if (!match || invalidText || Math.abs(Number(match[4] ?? 0)) > 308)
     throw new Error(`${location}: expected a decimal number`);
   const fraction = match[3] ?? "";
   return {

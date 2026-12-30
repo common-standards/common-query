@@ -15,12 +15,13 @@ type sortRow struct {
 type criterion struct {
 	expression any
 	direction  int
+	as         string
 }
 
 func criteria(parts map[string]any) ([]criterion, error) {
 	by, exists := parts["by"]
 	if !exists {
-		return []criterion{{map[string]any{"$get": "$$CURRENT"}, 1}}, nil
+		return []criterion{{expression: map[string]any{"$get": "$$CURRENT"}, direction: 1}}, nil
 	}
 	entries, ok := by.([]any)
 	if !ok || len(entries) == 0 {
@@ -34,7 +35,14 @@ func criteria(parts map[string]any) ([]criterion, error) {
 		if !ok || explicit && order != "asc" && order != "desc" {
 			return nil, fmt.Errorf("invalid $sort criterion")
 		}
-		result[i] = criterion{expr, 1}
+		as, typed := fields["as"]
+		if typed && !value.IsInterpretation(as) {
+			return nil, fmt.Errorf("invalid $sort criterion")
+		}
+		result[i] = criterion{expression: expr, direction: 1}
+		if typed {
+			result[i].as = as.(string)
+		}
 		if order == "desc" {
 			result[i].direction = -1
 		}
@@ -73,6 +81,14 @@ func evaluateSort(argument any, context Context) (any, error) {
 			if key == nil || key == value.Missing {
 				continue
 			}
+			if c.as != "" {
+				interpreted, err := value.Interpret(key, c.as, path)
+				if err != nil {
+					return nil, err
+				}
+				keys[j] = interpreted
+				continue
+			}
 			if samples[j] == nil {
 				samples[j] = key
 			}
@@ -95,7 +111,7 @@ func evaluateSort(argument any, context Context) (any, error) {
 			if y == nil {
 				return -1
 			}
-			if diff, _ := ordered(x, y); diff != 0 {
+			if diff := compareKeys(x, y); diff != 0 {
 				return c.direction * diff
 			}
 		}
@@ -106,4 +122,12 @@ func evaluateSort(argument any, context Context) (any, error) {
 		result[i] = row.item
 	}
 	return result, nil
+}
+
+func compareKeys(x, y any) int {
+	if a, ok := x.(value.Interpreted); ok {
+		return a.Compare(y.(value.Interpreted))
+	}
+	result, _ := ordered(x, y)
+	return result
 }

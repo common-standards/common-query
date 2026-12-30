@@ -1,0 +1,19 @@
+{
+  "query": {
+    "commonQueryVersion": "0.1.0",
+    "query": {
+      "$is": {
+        "left": {
+          "$get": "at"
+        },
+        "operator": "eq",
+        "right": "1",
+        "as": "money"
+      }
+    }
+  },
+  "input": {
+    "at": "1"
+  },
+  "error": "invalid comparison interpretation"
+}

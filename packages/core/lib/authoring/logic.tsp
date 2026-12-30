@@ -2,7 +2,8 @@ namespace CommonQuery.Expr;
 
 /**
  * Compare two values using a CommonQuery comparison operator. The result
- * is Boolean. Pass As.decimal to interpret numeric strings as exact decimals.
+ * is Boolean. Pass As.decimal, As.date, or As.datetime to interpret text before
+ * comparing it.
  *
  * @example Use this expression in `@value`
  * ```typespec
@@ -21,7 +22,9 @@ model Is<
   Left,
   Operator extends Op | valueof CommonQuery.Vocabulary.Comparison,
   Right,
-  Interpretation extends As | valueof "decimal" = never
+  As extends
+    | CommonQuery.Expr.As
+    | (valueof CommonQuery.Vocabulary.Interpretation) = never
 > {}
 
 /**
@@ -137,5 +140,5 @@ model Lookup<Value, In, Else = never> {}
 
 enum Op { eq, lt, lte, gt, gte, in, like }
 
-/** Explicit interpretation of comparison operands. */
-enum As { decimal }
+/** Explicit interpretation of comparison operands and sort keys. */
+enum As { decimal, date, datetime }

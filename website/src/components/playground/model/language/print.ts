@@ -69,9 +69,13 @@ export function printer(TYPES: Models, ROOT: Environment) {
       )
         return raw();
       const v = inside(a.items, env),
-        one = a.by.length === 1,
+        one = a.by.length === 1 && !a.by[0].as,
         by = a.by.map((b) =>
-          [P(b.value, v), ...(b.order ? [quote(b.order)] : [])].join(", "),
+          [
+            P(b.value, v),
+            ...(b.order ? [quote(b.order)] : []),
+            ...(b.as ? [(b.order ? "" : "As = ") + quote(b.as)] : []),
+          ].join(", "),
         );
       return (
         "Sort<" +

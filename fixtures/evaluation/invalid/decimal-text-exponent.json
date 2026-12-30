@@ -1,0 +1,19 @@
+{
+  "query": {
+    "commonQueryVersion": "0.1.0",
+    "query": {
+      "$is": {
+        "left": {
+          "$get": "amount"
+        },
+        "operator": "eq",
+        "right": 1000,
+        "as": "decimal"
+      }
+    }
+  },
+  "input": {
+    "amount": "1e3"
+  },
+  "error": "expected a decimal number"
+}

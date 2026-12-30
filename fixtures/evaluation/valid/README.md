@@ -14,6 +14,8 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Check whether the label is present. Remove the key to return false.
 - [Check which fields exist](object/object/inventory-presence/README.md) (object → object)
   Distinguish missing inventory fields from explicit nulls and empty values.
+- [Compare dates and datetimes](object/object/date-comparisons/README.md) (object → object)
+  Compare calendar dates by day, and datetimes by instant, across time zone offsets.
 - [Compare equality and inequality](object/object/compare-equality/README.md) (object → object)
   Check whether an order status matches or differs from a known status.
 - [Compare numeric order and thresholds](object/object/compare-order/README.md) (object → object)
@@ -124,6 +126,8 @@ All cases run in TypeScript, Python, and Go. The test hosts supply the transform
   Combine lines from several orders into one shipment list.
 - [Slice a range of items](array/array/slice-items/README.md) (array → array)
   Preview a short window of rows from an export.
+- [Sort by decimals, dates, and datetimes](array/object/sort-typed-keys/README.md) (array → object)
+  Order text by its value instead of its characters.
 - [Sort by priority, then name](array/array/sort-priority/README.md) (array → array)
   Sort higher priorities first. When priorities tie, sort by name in ascending order.
 - [Sort rows by a field](array/array/sort-rows/README.md) (array → array)

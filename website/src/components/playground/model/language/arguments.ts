@@ -2,8 +2,8 @@ import { FORMS } from "./templates.ts";
 
 // Most names match the JSON keys. Use the TypeSpec parameter where they differ.
 const parameters: Record<string, string[]> = {
-  Is: ["left", "operator", "right", "interpretation"],
-  By: ["value", "order"],
+  Is: ["left", "operator", "right", "as"],
+  By: ["value", "order", "as"],
   Get: ["path", "value"],
 };
 

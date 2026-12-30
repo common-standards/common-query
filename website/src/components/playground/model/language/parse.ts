@@ -29,7 +29,7 @@ export function parser(TYPES: Models, ROOT: Environment) {
   const { pathType, inside } = inference(TYPES, ROOT);
   const parse = (src: string, env: Environment): ExpressionNode => {
     const re =
-        /\s+|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|#\{|#\[|(?:\$\$)?[A-Za-z_]\w*(?:\.(?:[A-Za-z_]\w*|`[^`]*`))*|`[^`]*`|[<>,[\]{}:]/y,
+        /\s+|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|#\{|#\[|(?:\$\$)?[A-Za-z_]\w*(?:\.(?:[A-Za-z_]\w*|`[^`]*`))*|`[^`]*`|[<>,[\]{}:=]/y,
       T: { t: string; s: number; e: number }[] = [];
     for (let i = 0; i < src.length;) {
       re.lastIndex = i;
@@ -174,7 +174,7 @@ export function parser(TYPES: Models, ROOT: Environment) {
       if (t === "$$INDEX") return done(get(t));
       if (!eat("<")) {
         if (t.startsWith("Op.")) return done(t.slice(3));
-        if (t === "As.decimal") return done("decimal");
+        if (/^As\.(decimal|date|datetime)$/.test(t)) return done(t.slice(3));
         return done(ref(t, v));
       }
       N.name = t;
@@ -211,7 +211,15 @@ export function parser(TYPES: Models, ROOT: Environment) {
         const x = node(v, t, 0),
           b: Record<string, unknown> = { value: x.ast };
         N.args.push(x);
-        if (eat(",")) b.order = node(v, t, 1).ast;
+        for (let i = 1; eat(","); i++) {
+          const named = T[n + 1]?.t === "=" ? peek() : "";
+          if (named) n += 2;
+          if (i > 2 || (named && named !== "As"))
+            fail("By takes a value, an order, and an interpretation.");
+          const typed = named || i === 2;
+          b[typed ? "as" : "order"] = node(v, t, typed ? 2 : 1).ast;
+          if (typed) break;
+        }
         need(">");
         N.by = b;
         return done(b);
