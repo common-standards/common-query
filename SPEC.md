@@ -81,7 +81,7 @@ This illustrative document selects rows whose quantity is below their reorder th
 
 The runtime evaluates a parsed query against parsed input in memory. Runtimes currently support `commonQueryVersion` `0.1.0`. The runtime checks required features before it evaluates the expression. It returns a parsed result and its presence. It has no responsibility for opening files, choosing formats, or writing bytes.
 
-A codec decodes text or bytes into a JSON-compatible value and encodes a value back into text or bytes. Bundled and third-party codecs use the same interface. A caller such as a CLI, REST API, or ETL pipeline chooses formats for the query, input, and result. For example, a CLI can parse a query from JSON, parse CSV rows into an array of objects, evaluate that array, and serialize the result with a JSON format.
+A format uses `parse` to turn text or bytes into a JSON-compatible value and `serialize` to turn a value back into text or bytes. Bundled and third-party formats use the same interface. A caller such as a CLI, REST API, or ETL pipeline chooses formats for the query, input, and result. For example, a CLI can parse a query from JSON, parse CSV rows into an array of objects, evaluate that array, and serialize the result with a JSON format.
 
 When evaluation produces no value, the caller handles the absence without calling `serialize`. A CLI can create a zero-byte file in that case. An empty file contains no JSON value. An explicit `null` result goes through the JSON serializer and is written as `null`.
 

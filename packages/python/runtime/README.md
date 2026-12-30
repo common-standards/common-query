@@ -14,8 +14,8 @@ Check `result.present` before using `result.value`.
 
 Reading JSON from a file? Use `parse_data` to turn the text into a value and
 `serialize_data` to turn the result back into JSON. For another format,
-pass your codec as the second argument. It can implement `decode(source)`,
-`encode(value)`, or both. [Built-in JSON codec](src/common_query/_document/formats/json.py)
+pass your format as the second argument. It can implement `parse(source)`,
+`serialize(value)`, or both. [Built-in JSON format](src/common_query/_format_json.py)
 
 For an example that starts with a query file and prints the result, see
 the runtime guide. [Run an emitted query](../../../website/src/content/docs/runtimes.md#run-an-emitted-query)

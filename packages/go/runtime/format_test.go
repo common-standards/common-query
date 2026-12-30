@@ -31,41 +31,53 @@ func TestParseDataRejectsInvalidInput(t *testing.T) {
 	}
 }
 
-func TestDataWithCodec(t *testing.T) {
-	codec := codeCodec{}
-	document, err := ParseDataWith([]byte("A123"), codec)
+func TestDataWithFormat(t *testing.T) {
+	format := codeFormat{}
+	document, err := ParseDataWith([]byte("A123"), format)
 	if err != nil {
 		t.Fatal(err)
 	}
-	encoded, err := SerializeDataWith(document, codec)
-	if err != nil || string(encoded) != "A123" {
-		t.Fatalf("SerializeDataWith() = %q, %v", encoded, err)
+	serialized, err := SerializeDataWith(document, format)
+	if err != nil || string(serialized) != "A123" {
+		t.Fatalf("SerializeDataWith() = %q, %v", serialized, err)
 	}
-	encoded, err = SerializeData(document)
-	if err != nil || string(encoded) != `["A123"]` {
-		t.Fatalf("SerializeData() = %q, %v", encoded, err)
+	serialized, err = SerializeData(document)
+	if err != nil || string(serialized) != `["A123"]` {
+		t.Fatalf("SerializeData() = %q, %v", serialized, err)
 	}
 }
 
-type codeCodec struct{}
+type codeFormat struct{}
 
-func (codeCodec) Decode(source []byte) (any, error) {
+func (codeFormat) Parse(source []byte) (any, error) {
 	return []any{string(source)}, nil
 }
 
-func (codeCodec) Encode(value any) ([]byte, error) {
+func (codeFormat) Serialize(value any) ([]byte, error) {
 	return []byte(value.([]any)[0].(string)), nil
 }
 
 func TestDataRoundTripsRootArraysAndScalars(t *testing.T) {
 	for _, want := range []any{[]any{"A123"}, "A123", float64(1), false, nil} {
-		encoded, err := SerializeData(want)
+		serialized, err := SerializeData(want)
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := ParseData(encoded)
+		got, err := ParseData(serialized)
 		if err != nil || !reflect.DeepEqual(got, want) {
-			t.Errorf("ParseData(%q) = %#v, %v, want %#v", encoded, got, err, want)
+			t.Errorf("ParseData(%q) = %#v, %v, want %#v", serialized, got, err, want)
 		}
+	}
+}
+
+func TestJSONFormatRoundTrip(t *testing.T) {
+	var format Format = JSONFormat{}
+	source, err := SerializeDataWith("item", format)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value, err := ParseDataWith(source, format)
+	if err != nil || value != "item" {
+		t.Fatalf("round trip = %v, %v", value, err)
 	}
 }

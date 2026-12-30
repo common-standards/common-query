@@ -2,11 +2,11 @@ import json
 from typing import Any, Never
 
 
-class JsonCodec:
-    def decode(self, source: str) -> Any:
+class JsonFormat:
+    def parse(self, source: str) -> Any:
         return json.loads(source, parse_constant=_reject_non_json_constant)
 
-    def encode(self, value: Any) -> str:
+    def serialize(self, value: Any) -> str:
         return json.dumps(value, allow_nan=False)
 
 
